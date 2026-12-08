@@ -1,0 +1,950 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>找店工具 · 抖音商家</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:#f5f0e9;color:#3f2f24;font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;font-size:15px;line-height:1.5}
+.wrap{max-width:640px;margin:0 auto;padding:14px 14px 80px}
+h1{font-size:19px;margin:2px 0 3px;font-weight:600}
+.sub{font-size:12px;color:#8a6f5c;margin-bottom:12px}
+.tabs{display:flex;gap:4px;background:#ece2d6;border-radius:10px;padding:4px;margin-bottom:12px;position:sticky;top:0;z-index:5;box-shadow:0 2px 8px rgba(90,68,51,.12)}
+.tab{flex:1;text-align:center;padding:9px 2px;border-radius:8px;font-size:13px;color:#7a6352;cursor:pointer}
+.tab.on{background:#fff;color:#4a3527;font-weight:600;box-shadow:0 1px 3px rgba(90,68,51,.08)}
+.box{background:#fff;border:1px solid #e3d8cb;border-radius:12px;padding:13px;margin-bottom:12px}
+.box h2{font-size:15px;margin:0 0 8px;font-weight:600}
+.tip{font-size:12px;color:#8a6f5c;line-height:1.6;margin-bottom:10px}
+.row{display:flex;gap:8px;margin-bottom:8px;flex-wrap:wrap}
+input,select,button{font-family:inherit;font-size:14px;border-radius:9px;border:1px solid #d8c9b8;background:#fff;color:#3f2f24;padding:10px;outline:none}
+input,select{flex:1;min-width:120px}
+button{cursor:pointer;background:#efe6dc;white-space:nowrap}
+button.pri{background:#6b5240;color:#fff;border-color:#6b5240}
+button.sm{padding:6px 10px;font-size:12px}
+.card{border:1px solid #ecdfd0;border-radius:10px;padding:11px;margin-bottom:8px;background:#fdfbf8;position:relative}
+.card-head{display:flex;align-items:flex-start;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:8px}
+.card-head .nm{flex:1 1 200px;font-weight:600;font-size:14px;margin-bottom:4px;line-height:1.45;word-break:break-all}
+.card-top{display:flex;align-items:center;gap:6px;flex-wrap:wrap;flex:none}
+.btn-success{border:1px solid #d8c9b8;background:#fff;color:#7a6352;padding:4px 9px;font-size:11px;border-radius:8px;cursor:pointer;white-space:nowrap}
+.card.gone .btn-success{background:#6b5240;color:#fff;border-color:#6b5240}
+.card .tags{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-bottom:6px}
+.card .meta{font-size:12px;color:#8a6f5c;line-height:1.7}
+.card .acts{display:flex;gap:6px;margin-top:8px;flex-wrap:wrap}
+.badge{display:inline-block;font-size:11px;padding:2px 7px;border-radius:20px;white-space:nowrap}
+.b-hot{background:#f6e3dc;color:#a23f28}
+.b-ok{background:#e7efe0;color:#4f6b3c}
+.b-no{background:#ebe5de;color:#8a7a6a}
+.rank{font-size:11px;font-weight:600;padding:2px 7px;border-radius:6px;white-space:nowrap;display:inline-block}
+.r1{background:#8f3b25;color:#fff}
+.r2{background:#a77b3a;color:#fff}
+.r3{background:#7d7166;color:#fff}
+.r4{background:#9a8b7a;color:#fff}
+.card.gone{opacity:.62;background:#f2ece5}
+.gone-tag{display:inline-block;font-size:11px;padding:2px 7px;border-radius:20px;background:#6b5240;color:#fff;white-space:nowrap}
+.cat-tag{display:inline-block;font-size:11px;padding:2px 7px;border-radius:6px;background:#e9dfd2;color:#7a6350;white-space:nowrap}
+.btn-gone{border:1px solid #d8c9b8;background:#fff;color:#7a6352;padding:5px 10px;font-size:12px;border-radius:8px;cursor:pointer}
+.card.gone .btn-gone{background:#6b5240;color:#fff;border-color:#6b5240}
+.btn-addr{border:1px solid #c9b49b;background:#fbf6ef;color:#6b5240;padding:5px 10px;font-size:12px;border-radius:8px;cursor:pointer}
+.addr-fixed-tag{display:inline-block;font-size:11px;padding:1px 6px;border-radius:6px;background:#e7efe0;color:#4f6b3c;margin-left:5px}
+.addr-rough-tag{display:inline-block;font-size:11px;padding:1px 6px;border-radius:6px;background:#f6e3dc;color:#a23f28;margin-left:5px}
+.addr-off-tag{display:inline-block;font-size:11px;padding:1px 6px;border-radius:6px;background:#f6e3dc;color:#a23f28;margin-left:5px}
+.btn-act{display:inline-block;border:1px solid #d8c9b8;background:#fff;color:#7a6352;padding:5px 10px;font-size:12px;border-radius:8px;cursor:pointer;text-decoration:none}
+.map-sheet{position:fixed;inset:0;z-index:999}
+.map-mask{position:absolute;inset:0;background:rgba(0,0,0,.35)}
+.map-panel{position:absolute;left:0;right:0;bottom:0;background:#fff;border-radius:16px 16px 0 0;padding:12px 14px 20px;display:flex;flex-direction:column;gap:8px;max-height:70vh;overflow:auto}
+.map-opt{border:1px solid #e2d6c7;background:#fdfaf6;color:#5d4d3f;padding:12px;font-size:15px;border-radius:10px;cursor:pointer}
+.map-opt:active{background:#f3e9dd}
+.map-cancel{border:none;background:transparent;color:#9a8b7c;padding:10px;font-size:14px;cursor:pointer}
+.addr-edit{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px;padding-top:8px;border-top:1px dashed #e3d8cb}
+.addr-edit input{flex:1;min-width:150px;font-size:13px;padding:8px}
+.addr-edit button{padding:8px 12px;font-size:12px}
+.cat-edit{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px;padding-top:8px;border-top:1px dashed #e3d8cb}
+.cat-edit select{flex:1;min-width:130px;font-size:13px;padding:8px}
+.cat-edit button{padding:8px 12px;font-size:12px}
+.mark-list{margin:0 0 12px;max-height:280px;overflow:auto}
+.mark-item{border-bottom:1px dashed #e3d8cb;padding:8px 2px;font-size:13px;line-height:1.6}
+.mark-item:last-child{border-bottom:0}
+.mark-item .mt-t{font-size:11px;color:#a08e7e}
+.mark-item .mt-v{color:#6b5240}
+.mark-kind{display:inline-block;font-size:11px;padding:1px 7px;border-radius:6px;background:#e9dfd2;color:#7a6350;margin-right:6px}
+.ico{display:inline-block;width:20px;height:20px;vertical-align:middle;flex:none;border-radius:4px}
+.ms{position:relative;flex:1;min-width:120px}
+.ms-btn{width:100%;text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ms-panel{position:absolute;top:calc(100% + 4px);left:0;right:0;z-index:30;background:#fff;border:1px solid #d8c9b8;border-radius:10px;padding:6px;box-shadow:0 4px 14px rgba(90,68,51,.18)}
+.ms-panel label{display:flex;align-items:center;gap:8px;padding:8px 6px;font-size:14px;cursor:pointer;border-radius:7px}
+.ms-panel label:hover{background:#f6efe6}
+.ms-panel input{flex:none;min-width:0;width:16px;height:16px;accent-color:#6b5240}
+.grade-bar{display:flex;align-items:center;gap:5px;flex-wrap:wrap}
+.grade-lab{font-size:12px;color:#8a6f5c}
+.gbtn{border:1px solid #d8c9b8;background:#fff;color:#7a6352;padding:5px 13px;font-size:13px;font-weight:600;border-radius:8px;cursor:pointer}
+.gbtn.on-a{background:#8f3b25;color:#fff;border-color:#8f3b25}
+.gbtn.on-b{background:#a77b3a;color:#fff;border-color:#a77b3a}
+.gbtn.on-c{background:#7d7166;color:#fff;border-color:#7d7166}
+.gfill{font-size:11px;color:#a08e7e;margin-left:2px}
+.note-line{font-size:13px;color:#4a3527;background:#f6efe6;border-radius:8px;padding:7px 9px;margin-top:8px;line-height:1.6;word-break:break-all}
+.note-by{display:block;font-size:11px;color:#a08e7e;margin-top:2px}
+.photo-thumb{display:block;max-width:100%;max-height:260px;border-radius:10px;margin-top:8px;cursor:pointer}
+.note-edit{margin-top:8px;padding-top:8px;border-top:1px dashed #e3d8cb;display:flex;flex-direction:column;gap:6px}
+.note-edit textarea{font-family:inherit;font-size:13px;border:1px solid #d8c9b8;border-radius:9px;padding:8px;min-height:56px;outline:none;background:#fff;color:#3f2f24;width:100%}
+.note-edit input{font-size:13px;padding:8px;max-width:180px}
+.note-edit .rowbtns{display:flex;gap:6px}
+.btn-note{border:1px solid #c9b49b;background:#fbf6ef;color:#6b5240;padding:5px 10px;font-size:12px;border-radius:8px;cursor:pointer}
+.import-box{margin-top:8px;padding:10px;background:#faf5ee;border:1px dashed #d8c9b8;border-radius:10px}
+.import-grid{display:flex;flex-direction:column;gap:6px}
+.import-grid input,.import-grid select{width:100%;min-width:0;font-size:13px;padding:8px}
+.imp-addr-line{display:flex;gap:6px;align-items:center}
+.imp-addr-line input{flex:1}
+.imp-addr-line .btn-note{flex:0 0 auto;white-space:nowrap}
+.import-checks{display:flex;gap:14px;margin:8px 0;font-size:13px;color:#6b5240;flex-wrap:wrap}
+.import-checks label{display:flex;align-items:center;gap:4px}
+.import-checks input{width:16px;height:16px;min-width:0;accent-color:#6b5240}
+.import-actions{display:flex;gap:6px}
+.import-actions button{flex:1;padding:8px;font-size:13px}
+.empty{text-align:center;color:#a08e7e;padding:22px;font-size:13px}
+.hide{display:none}
+.hr{height:1px;background:#eee2d4;margin:10px 0}
+a{color:#6b5240}
+.sect{font-size:12px;color:#8a6f5c;font-weight:600;margin:12px 0 6px}
+.foot{position:fixed;bottom:0;left:0;right:0;background:#fff;border-top:1px solid #e3d8cb;padding:9px;text-align:center;font-size:11px;color:#a08e7e}
+</style>
+</head>
+<body>
+<!-- 官方 App 图标（内嵌 WebP，不依赖外链）：抖音 / 美团 / 大众点评 / 抖省省 -->
+<svg style="display:none" aria-hidden="true">
+<symbol id="app-dy" viewBox="0 0 96 96"><image href="data:image/webp;base64,UklGRmIEAABXRUJQVlA4IFYEAAAwGACdASpgAGAAPm0ylEckIyIhKBOb2IANiWgA0QXmXv6fUUXi/wL0KJrewr9R9zva68VLpU+YD9ZP2O94DpAP7N/metZ/Y72M/1u9Mj9efhC/df9jPZwu/j7xXmb7sspgnps5ovlF+mjKyU5fLb7/aSgyanhLGLs9f78EmqqbU/Wu7IbxNeiSLb1rh+vgI+3ZI5SkEqzHLlbSjoNBH3DIkLVT+5F8hxy0Xs7Qtm1DogaHe3LW8sc0VT8GBJbJrXypeyEdnKpszoAAAP78ROdYLewCA0RtaFoPAafzf0P07X1L1TA5PgxYUr1oxD9C3jaddQl2GG+WllsXb/zac2Fw+0qDQZWjEn/zGv/DXIzwfqPBu4+YOjfL7Icer8bqiWvbY+YYvxGEKS6oh6/cLLEfkFR/8H47xNergHJ5gLxBzFvxXyZK/Io0FnUo6DzM+jFVh4bgR3axqGGcxWlogF6YBs8zjVi9UJHN5zXmUdf3RoAHL/xew87AhK4/EDfChn4VNs/omCreWPq4kc5D1WyM1L8lEpr0mKTIgxsaeBKRDJ5iBg9X7GR+GsG8lhMESBS3RpRhzS6VIv/hq52TMYA9Fa7S29ft3tMm/1qLgd/1xcJfBbZmed9HCftTkavXr/FsSjIzXBM9/38lksv2BRSWqqdPo8kMYbgbP+diAXluSjrlaIpf/cUYe6cQz335D6wucv6Jp652hhui8j/n25evmEfIdk7m/lkqNxjqx55J2m6WyefyeTobSXG/QavGaWFbsY22LG7GPPPCA9lt4z3Wk33dDWGjKqlxDKdMSg0AAO7JpZJjoRKiW3TKErTFO/LXF1qraHie+IfucVG6oXtx+OjB/C6g39T76aQV/3B+9rkIZ82t4h/SPYHx+0+9pn7ue0EUxy0Oi/581XXtQ2q/p2r+ZLYMyOSNs7PwcQLeu+e4/TmPKO4gbrNfzzUmmQ5Yi7hLFLYXSJ3cwjpvTPTddDBFubKb114rMl5APTMVam1IihEq7wQtO/sf8+IFU9Ns2njTJWLgulhAynPrAoISoD9YeoVQqFGYRiahyBoIJzQ8Yi8wQ+STQYGD//iZeR1AhAO7dhR/U+f1nusSUqqsYrG78uhM9eyjf+Y3O+MYCtTwjFeauEMNHL0QerBy1zhaO1fCI40eNiUnEu4yRk0g5doxri986/6zdq+GG2CDrp6Y394CodoAklVZFDOAHWasGZjSz9VYv22GZ7qoN1VmxdKebOHde9Do2WDwq527PxjB7rCcetQrBOPSAqOBcQijUbPxvHuOdtLA0Prgi6cvyG5S38NW4bluk0/H+Lv9LkPBDH8Ox76jZXdsyKXgTtSqab/vGFyPVIx7RqIDyh7FN3F0BYuzAJ6aZqEZfrKprOjJpZCRA4quOc+EtLZ7qqwiGK8dxxx/O/zcdIetj3Oa5Fg7bnwjsN63p4bSeA5r5hciEBcnqahj13FkjQnlh/PFCgAAAAA=" width="96" height="96"/></symbol>
+<symbol id="app-mt" viewBox="0 0 96 96"><image href="data:image/webp;base64,UklGRqYFAABXRUJQVlA4IJoFAACwHQCdASpgAGAAPm0wlEakIyIhKPZsSIANiWgA0X14/tfYyXP7V+UvPG9BQzntnLXzAfOn/G+or8yewB+m/+A6oH7K+oD9eP039qr9bvel/ovUA/rv+k6zD9o/Yr8sj9uvhB/cX9vPZk//F6V/cukT84H534XwAPyA7U3yJ/RFxUGRP8xxgdyBxSUY3nlfPfo8+kv+16ru+Vohr3ve3uHx90KvadByrUfuCUFZzOIijxNAKKFEd3M9xUuziV4pCYqTZd6dL98v+sfAm8X0h22oGdz8rvajZl/N89Hb6lBv2ps3QFFJHhIKKR/8SGafGqjHsw2i0AAA/vj3h+KR/FI/ikf8Uj1TA9zsQACMAIFB2D//y41ZC/DZL/kTQLmF3toE0iE0rFCUjHEfg2WdpTQyUlpOYv8L/rWB8/7CdVvKu1lUnacsEgV7At/rAglpE7wGPup8EfMw1vuoc425f1WdTnuvgitAnqbu4I10CIRw4r610aRXY9pG9XDfJKOvsU+iP3kGlyut/ZH8H+/2yU7oEwKAN/13gn5A0qg78Hp8bX4oNo/tb8GNy/VpjCHl3ybZoI001vvmUq0f/g/yG9JnRF6J39xyvB6C7TzAb5Ov4IaGBZX13nRYtmF30TPjBa/ZZqULuTPpbpVHuoms5qTJQ9RZ9445L0qL4H2jhEXjwMV2pCj1pv8vAtwSsi1hEC5C00j7dPHCrTpU6O8/ui8K+wChblj9MpoR+h+/iIoo60aZ4NsES9QutD4OEBDdKVl1izlvF6VxeL+Ng5z1puFPkodU1oR7z28Q3saP6vAyHrfGcy707e+plrEPyqtpElrhuBup+U+WvsXY0NoTxbenG3cM5RxwJn3zwbiY0Up887id0bfS+IdJ4N8PdbItSLGUFSr/dyfkt3KLSKgnyK1Sb/UdgRn0T5vu1njhP1XHHq7Er/QjbP8Riz/U1U9oh/7Jj+4vg/1udEOjtc0OFb1qaydpiQlp5bBQLm1qkiEZxA8z4P35fM3y9Pu8y2RRVzMf+jd39GfPef3WFm9n9EsHYAHizlqKnawJEIVpADTqIetUf39umCnkW3dvDwFq5NinHELfR84f+J8Lbl0GNWgZ6YGT2DpBfi8elzI87fafUDCYklkJ5bM+t/FeRh/94etjpTAE5G2yazuYEhwgCcz3yQg6r0r5dgeGwZ41P57UBPvyst8mNk74JzEyJ69xL8Z4Mg21zydxfe3xy3/C/CG+GBvqyEETi9tpWxTS7tsQdFisRxEfMrwApw0AaDUh9KGJWfGN+euXViUat8uTxv53q0QugMWwLf8pOGGh5q15LkvR9NPsy7YLv0sOEeoXUrOWHYvuIuGUJuUcRDUGZsTl+yubTMuzLHmxzniEYlvMVZmJz+4wzSM52Xt6HJOtYUtXbCG/F4uSrM3oBtIcibhRN/a+qk1ZbQuUK2uBUABZHmSlftiL/Qv72aPrXfsGMhOjJ+fMTZGRuLFb7LwX36TahWA4pv8ixtfMmcrXTEEp/HbHHqGaLEPd7fkz6V6eOkxAsqLuTAxfGAtLxwnHZrE08DpGHgxIII9/ZmnQ8T4KLekBuLO6JUCOMtR08aDhsKW9PrbTVRAU0rpWAsusGcGLlHoggyMItNz2+AA0EON1f0UqKHhyqt6rQpybXreAESDt5ka44S/P8MjhD09FV9P/MNVllV+IJNvwY+hY4XIU4e/AEfV5wk8IWth1wdq1OyMPoRkf4TPkvji54B8NDbEcVg4JzSxq7XuAzVisOVV6cKF1vKfVFH7Ewyi46+PGDr/TxmBLvuX1/TsmoC8Dzw03QyrjHh3zxZBQJb3zWu/XbqLg1DKn2F0KNHdRVHoQEWRIkapgJKb/TcALX2elUoNCdg/WveRZ73HZGQtyXlOSKQx1d+JqAAAAAAA=" width="96" height="96"/></symbol>
+<symbol id="app-dp" viewBox="0 0 96 96"><image href="data:image/webp;base64,UklGRuYHAABXRUJQVlA4INoHAABwIwCdASpgAGAAPm0uk0WkIqGYCj3EQAbEtgBmwNU/YOqAtF2j8efyZ+TGsf2n8H8cieDry/heeT1I+YB+q/SL/qH/C9Qn7eesH6Bf8F6gH93/3XWKegB5cnsl/uL+2ntP5pL2WdAL7ulyUff57hL2tf8Bvi3Gv6j/tONvSg6AH8p/vfoSaAfrX/we4d+tTBCGSXUg3t2hstlSAbY6g2HK2eXZLMnsYHk6XJzsuBl9eHrX6BA/u37CyH+OYM6n7ev0quGIE/kEcUlHEuxbOPPdfRklvt/Vrh/gG54WG0kC53ONflTqBzLz6dV03p+boVdZ+Cie63lO1U+mALZ1XM+OML0orzc6fYI2/9FtWrGsJVylTZUnFkBrvNdkVT9pmWcNqmSAAP7mad3czP3FTiy/StvpW30rb6c6G33+6lqDuRsK59I3mh1vVsshb9JCf6s/jbPh+hcDK44ccNeMScaXSskDeWw586PMtaDvkYT1so0IHDNSWNjG4/NonBXDghJZcBtInSJmkI5hkSVyaK17hPv2pB5uHev8IcfEkoyFwAKGXV1g10ribC3OwRGU8ploj8Z0KgnKBOzspVr+UqH27LzjHAATRwDZKO08ni9VoHV/JJexWOtn8uTq2C52uID5U8LOqt/rnkHKH80cmqi8F4zOHLK3SsSxoYFnV4/0J8d3wwzWgkqH9HUjDPHoVAM2yrsPZN09JZH6mTyYvyAdwjhBX9DsVtEBTRKcT8gOGAM/wFmMkSre1VzQaWAIf7KEMmYur//RSlXYoJ8ZjnyPoEoaqgajG1n4Jam6On8dhPFjXWjyQX+RVkshJBDczU3S+PmniIo825CmWUOEE3glhbVk6Za2I6eXd7kpxnuzC1tSAMNJHpKdGmJN0X+765FjKfzrvzB4bLZZXOh5UFaIBm2q0XD9c7CmNYG5m+5jd3x06i0cq3hQ19jeabGj0W8Bn7XEfclo93nfEfDH5m8G8TSZ0tysL9TTdNCPcO4Y9lzJUaY6I3j9GabGzZLtbN6SaWQKMawpi/SEbAufnx+6hHyvFgbWVj2wM8tIAos7UltWiUEf0tf7FyS3fd6ouuoo3/iKYJXGh8mzqnNd1VRRTC1sz0tQzncq+7vCG/2Mp1lPtr0ZRWTC8EidPgqBSL6gQGluEvKDXFmLmZgeB2i65tuoHF/rjxVTUOYit7Ce1tVQUjEv5zXOFD2hIEBY8u/M7gKm9mojPjUtQuH5GlNolwofV0HZ5H4W8NWghe9+jBFd9xEGBE7Es/NqYvIq/WtjIqXHzTxGsCVSANR7T+vUTYqK6JAK84iFTzXFaWVkpNX7qfEPCmCoYCtqee8UDPN4b88sX5MHrckkTa5jUyhpbCbQGi8/WyffxE+e8QDzLeRarKCsoiA5FumEJOfwR58LMlIC1O/6HNfh/K+f2w6885/vdqYFZi/cY2KJ8b/XZoy+HPwu2PFsmGYbRtH5NMdq/ihdgLlPB9w69CO3JxCCeaomLPqVpAuAu6szexUjAq/KbNHIoHhN26MMA7ZPvoXuxN3NrNIABx+XpQlPEFzpgyFL6hkizpDTjj69PGyCYB0qpKN3Md/0X80v99rOyDeUYvE0GCrOp7+jw+JQWlEJvbkP0PNQpPrCPV8/jTwq6iNbDRqS15tLl7k7KsH9/9pfwd0pbLIcNwh2hGAHNgWWWKhtykfq/BgESGYU+djz1j5TqFZokAc+LU0M4fC4afs07j+Dqj+5aRNX4OfLWR5c2cEk0oNxLw38RK2p38cYZUU8V3KNi+N0SPJS66muFWPJnvbFcNkhrxdwVQ0Mm68U7A43IIXlsm9wfeI7gDYYBI7wMtuVP3+TYgvYXpXf09TpndxJDqrydv8GlgRLxp4eVKLX3JXMWg+FTJ32TxcMorm/yDr2WXlUU21+LT7+esBw0w4pYvZjsBuY/haZPrjgCCAmfbjs0xcKlUnL126VldOAXdka6tZqG6T4AZ1ijudPQvJLj39VQ9Jlck+ZyPYehLVMbYqh2F+G70b+gos4TFiKP18lf9BB85kKyqgpewMwpi9nLt/k+2hHGp8OvsUAz2DbkglwUm1hI6J2aJ4Ov0/PJE7i3rf8/icYguk3J48WScsGwQru4UaPmSFInFzhaMGFf+9OtSPjAz7X8o8uDeqnFPwFf+Dw8ueH9KDHPRUsoFM0arUtrfomGxeHsl/oul4L3D3+enPn/Dd/2HVTadL3rwUX952bqFGD+N/zkcfw7WXUD36CKp4zeZiXTWHM1kkRAtwSV+NzRXxgrx3VpgHHKwZZ9Rx8NLxlVJsWv2sWy/+oI61uc4L+0Y3x1UjAulmCf4YQKmB3iEF1D4J+xHpFB0k9rbWJtedxnA+dGPIr6+V5IyrIoH1t91l4s69veD1t3t6WVXhUNER0gowtzXPbksfwzPuqyjXeDzye03r3IFbW+OtG53+omb89MeMCRhvnR2PP0Iagp3l+ip2ncjcBiDmJ584/x2ltj+jjdX1vu9O1Drwaz92j/asT/ybcsH5s1HCBB1S7uLDHEjeLBG8L6vZgVlzqtO8gN3Zx/70RYtwFlBEqHuZYSiAOP55Q896Ovkw5asvut/sNL8oag85csJWUo9BP3y+T0n/7YKFYTBkXD9Tr869P96KMZKWS4u1v+aAvGkyD6jo0Z+HPCPhUqxDqApsAAAA=" width="96" height="96"/></symbol>
+<symbol id="app-tg" viewBox="0 0 96 96"><image href="data:image/webp;base64,UklGRmQHAABXRUJQVlA4IFgHAABwJACdASpgAGAAPm0wlEakIyIhKPgMAIANiWIAyjSrj++7/jBuKMOz/AfblutfVE8wH6bfqr7AHqY9AD/K/zPrAPQa/YD0tvZC/Zz0k7xG/J+F/ge79+zO5hZnfsH+m8IrwB9tH8z6gX4t/Mv7x+WnAr1o/2HqBeqHzP/K/ml5wWpHeef5PjfaAH5B/7X23fGt/z/6H0DfnH+E/7nuG/y3+u/8X85GICOwl0O6s3SRUfqXM2qZfDQx4yqFEHoYt/F13GtfFwUdXIflMBUlpmpxXz62AmitJsIrWe+2xObGfvnHwxuylA9xnh2V3urLq045tx9mV3XYZH7lDRRcwWQodmRas6YaNMJnNK2Hzg6AnWjvp1vyQ/iLue/TzuEUyb0eLN1JSQ4CBGzFo2AA/uHDfNhU3c3/+n1fT6vp9X6fNnwxNwivFfGzSqidk4ir5PvjQBL5RN03Uy+Drcb9u2L71aW3KhIv7SHEZvRcRfqLQeYfQfezyCifFzleTyA598Mo+/jLkrO54M6HDU/NV7htiJ+ImXSE5IcmFFbG1mp9O1O3upJ8vAH6Bgh4lxMx5gjHcJB/z7S+N4L1flNT1MG0N3Egk37i+VLZnN/dawzSRlp+YN+d57AfvcSO5hB1rZPYoira7WK2o3tb7lXtABUSZAhffLKiXAf/3SCfBemP4LWq7J82q/BSiXomzCKESg/1Njn7k9Usi9b8pUR74g7SJiwqRShhmB7/4ARzulvNQXtibckA3LcmEEDZcNlMRXEUza3Ulc8JyrGI98dJ3As8A919SZAMO2W6vGg/CX2bCCsdXOB0NC9r0cN9jDEUx0ci9xaU4lTH2PKz9V4hawOKm4NllgAq5fc+aEyLuo9EFNhl90o4nrVV4a8/hnTGLsDg3Wf3ySJB0dvUuSqAf4Lr1PgsJVqH99lESTfJsvLEscCZalPI/diKzEl6SvyvbKTsQ8Pv9gioS+yxlvd4FinzIyqj9Q7lClvF5+XAs2Gz6b8npetY95BKR/DcwT9XGkHGk3DqoHewTFmIJjJJFj2K247pTdOsVy3hTaZnqm1bKOdoXLH7TD2xa4mhy9OiEFNpeeAku+aHIrq0EI+YjowaVzHcnUQp83gZD2imgnF7fgIx/m38aQtTj4Nh5xhKUQWaVwJ5Mn49yFWhu8xZQc3Qa7A94Iyl4W95wg5GCRpdZP0xh4FuiaVG++cQHvwK7/fyygX2vJ7cXuLSlZPS0v6tpQJ64vD0aI+fXIvoKuWnnk310Cp1hlHhh3wmehxjvK3XAW/Bt0XRk9rJubqm/gSjQGytpsvZ4V4WICwAWam76ye+vXNEgtuMYKuZw2FTLgvbhCdwmz7bd5irG6IvAGYwRqAannjoLzg4pHsHMBIV5m0buC6Mp+pvyUIqTxaZe385Rtq+Vo+o1/eY2rGGKBVVRD46Uhm6bv6r5eVQ3Nul6+Q5gZDEOOPlnCF1Ud+7buAxlvA2gH8R77Qw+3viVcMUdX8+t3JgjsVeBSDh1x5u80CMheqoE7/8lpTps9YceSFqJsRZG8+QdX+HwQi4c/IfaoJwFM5iRMBahZo2l/0Lxm+G4+6BDdQMkSpWmgsiz32ZSj/Gn9KJSewAdsPtr/4xHvUHaXUQw9EfjFWL0dgARAdjEXBQeSJp5F+dWqPIrHb9USDmtRFtUAQwP42UGZy0xZ+YT+pheWr/Hvc5jOrUdPs90dndnrheEYY2aTopAst4b5EwQP51l0YI0TkiivzRXt4OVyupsKaI/PgesbiXBk329JxIkIqFzHpmtJtNqMgYJYij1SInaAUMjP5S7CmtBr2MdDBFUF5nIPfTswPn/YptlwgX+1CT9C3JX4hat55lYMJ9OGcfFVV5NPLwJE0VcwFJOyC1m2ks/nZ7wV4YLyabeGR5PwMEdC+jorbsgHACtj3SAdjEJbAY8u4TBzNybzuuMa2sr55D3G2R/YODkOctRJtC7OBB1oXL+Axi2Ty6k9BPR3JIm7rDFuB8k3SWNwc40tTW3EHG009KHJeHeo0zfjVBKV+PMZvfX/f+4UMDRVHRI4oD0Wbyz1Y5zXvDeSCXldVYicYN/hxpeoavHhp4NDzEba6/FW+kIo6eYro43IjVji1FPntqjnct7nYPqsXzhDlN81IbaF/2sxfMEe4aKPbqC6xhntBlJV4FWdEer/t/Lkchc/MBPpj17pjvKTrqK+rMuCVJ94NenE0IBDVYRUHUU7eCVLX26eNTvsRkoJwJl03yDLOMVWjY1Cro5hNNEsso1K3E6HhdZD5GU8z5k0Sy1z60vE6Uo3t62BerfFs6XEfPcF2uIKsS38E93AjX9bxk0MP1+XbSkf5VUklT+XkUDHsFS2kodPnNnmHNsO8MoX7XkKkpM/aRc8ZpuyG7vgXOT+ADANvMNNvDM0OwIfwo3A9wz9eonkpEE8xVkywuE56BIwvDA3rHkTsiTcctgL4/QWaz4vobOP+/kR+nExFOZjTbfJJfUBK+b75DR/ZLbwAAAA==" width="96" height="96"/></symbol>
+</svg>
+<div class="wrap">
+<h1>找店工具 · 抖音商家</h1>
+
+<div class="tabs">
+  <div class="tab on" data-p="find">按街找店</div>
+  <div class="tab" data-p="data">数据</div>
+</div>
+
+<!-- 按街找店 -->
+<div class="panel" id="p-find">
+  <div class="box">
+    <h2>按街道 / 商圈找店</h2>
+    <div class="row">
+      <input id="fq" placeholder="如：五台山路">
+      <button class="pri" id="fBtn" style="max-width:80px">挖店</button>
+    </div>
+    <div class="row">
+      <input id="ftype" placeholder="只挖某一类（可选），如：美甲店">
+    </div>
+    <div class="row">
+      <div class="ms" id="msFd"><button type="button" class="ms-btn" id="fdBtn">全部 ▾</button>
+        <div class="ms-panel hide" id="fdPanel">
+          <label><input type="checkbox" value="meituan"> 美团</label>
+          <label><input type="checkbox" value="dianping"> 大众点评</label>
+          <label><input type="checkbox" value="douyin"> 抖音</label>
+          <label><input type="checkbox" value="dss"> 抖省省</label>
+        </div>
+      </div>
+      <select id="fc"><option value="all">全部分类</option></select><select id="fsc" class="hide"><option value="all">全部小类</option></select>
+    </div>
+    <div class="msg" id="fMsg" style="font-size:12px;color:#8a6f5c;margin:6px 0"></div>
+    <div class="row" style="margin:4px 0 8px">
+      <button class="btn-note" id="impToggle">＋ 人工导入</button>
+    </div>
+    <div class="import-box hide" id="impBox">
+      <div class="tip" style="margin-bottom:8px">地图没收录、自动没挖到的店，在这里手动补进来。</div>
+      <div class="import-grid">
+        <input id="impName" placeholder="店名（必填）">
+        <div class="imp-addr-line"><input id="impAddr" placeholder="地址（可选，定位自动填）"><button type="button" class="btn-note" id="impLoc">📍 定位</button></div>
+        <input id="impPhone" placeholder="电话（可选）">
+        <select id="impCat"><option value="餐饮">餐饮</option><option value="美业/生活服务">美业/生活服务</option><option value="零售/生鲜">零售/生鲜</option><option value="其他服务">其他服务</option></select>
+      </div>
+      <div class="import-checks">
+        <label><input type="checkbox" id="impDy"> 抖音</label>
+        <label><input type="checkbox" id="impGroup"> 团购</label>
+        <label><input type="checkbox" id="impMt"> 美团/点评</label>
+      </div>
+      <div class="import-actions"><button class="pri" id="impSave">导入</button><button id="impCancel">取消</button></div>
+    </div>
+    <div id="fList"><div class="empty">输街道点「挖店」</div></div>
+  </div>
+</div>
+
+<!-- 数据 -->
+<div class="panel hide" id="p-data">
+  <div class="box">
+    <h2>数据 / 导入导出</h2>
+    <div class="row" style="margin-bottom:10px">
+      <input type="date" id="markDate" style="flex:1;min-width:140px;font-size:13px;padding:8px">
+      <button class="btn-gone" id="markBtn">查标记</button>
+    </div>
+    <div id="markList" class="mark-list"><div class="empty">选日期点「查标记」</div></div>
+    <div class="row">
+      <button class="ok" id="expBtn">导出当前结果</button>
+    </div>
+  </div>
+</div>
+
+</div>
+<div class="foot"><div class="maxw">抖音信号后台自动查 · 输街道尽量写全</div></div>
+
+<script>
+var WorkBuddyCloud=(()=>{var ie=Object.defineProperty;var _t=Object.getOwnPropertyDescriptor;var Tt=Object.getOwnPropertyNames;var Ot=Object.prototype.hasOwnProperty;var a=(r,e)=>ie(r,"name",{value:e,configurable:!0});var At=(r,e)=>{for(var t in e)ie(r,t,{get:e[t],enumerable:!0})},Rt=(r,e,t,s)=>{if(e&&typeof e=="object"||typeof e=="function")for(let n of Tt(e))!Ot.call(r,n)&&n!==t&&ie(r,n,{get:()=>e[n],enumerable:!(s=_t(e,n))||s.enumerable});return r};var $t=r=>Rt(ie({},"__esModule",{value:!0}),r);var nr={};At(nr,{AuthModule:()=>D,CLOUD_MODULE_PATHS:()=>R,CLOUD_PATH_PREFIX:()=>j,CloudOpenAIError:()=>x,CloudStoragePathError:()=>w,DEFAULT_SIGNED_URL_TTL_SECONDS:()=>ge,LlmModule:()=>M,MAX_SIGNED_URL_TTL_SECONDS:()=>ye,PUBLISHABLE_KEY_HEADER:()=>be,RUNTIME_STORAGE_BUCKET:()=>W,WorkBuddyCloudClient:()=>se,WorkBuddyCloudConfigError:()=>T,WorkBuddyDatabaseModule:()=>J,WorkBuddyStorageBucket:()=>H,WorkBuddyStorageDownload:()=>te,WorkBuddyStorageModule:()=>re,anonymousTokenProvider:()=>oe,createMemoryStorage:()=>ke,createWorkBuddyCloud:()=>vt,getModelCapability:()=>Oe,getModelDisplayName:()=>Te,shouldClearCredentials:()=>Pt});var T=class extends Error{static{a(this,"WorkBuddyCloudConfigError")}constructor(e){super(e),this.name="WorkBuddyCloudConfigError"}};var Ut=/^wbpk_/;function Le(r,e){if(typeof r!="string"||r.trim()==="")throw new T(`${e} is required and must be a non-empty string.`);let t=r.trim(),s;try{s=new URL(t)}catch{throw new T(`${e} must be an absolute URL, received: ${t}`)}if(s.protocol!=="https:"&&s.protocol!=="http:")throw new T(`${e} must use http(s), received protocol: ${s.protocol}`);return t.replace(/\/+$/,"")}a(Le,"normalizeHttpUrl");function It(r){if(r!=null&&r!=="")return Le(r,"endpoint");let e=globalThis.location?.origin;if(typeof e!="string"||e==="")throw new T("endpoint is required outside browsers (no location.origin to fall back to).");return e.replace(/\/+$/,"")}a(It,"resolveEndpoint");function Ct(r){if(typeof r!="string"||r.trim()==="")throw new T("publishableKey is required and must be a non-empty string.");let e=r.trim();if(!Ut.test(e))throw new T('publishableKey must start with "wbpk_".');return e}a(Ct,"normalizePublishableKey");function Lt(r){if(r)return r;if(typeof globalThis.fetch!="function")throw new T("Global fetch is unavailable in this runtime; pass options.fetch explicitly.");return globalThis.fetch.bind(globalThis)}a(Lt,"resolveFetch");function je(r){if(!r||typeof r!="object")throw new T("createWorkBuddyCloud requires publishableKey.");return Object.freeze({endpoint:It(r.endpoint),oauthRelayBaseUrl:r.oauthRelayBaseUrl?Le(r.oauthRelayBaseUrl,"oauthRelayBaseUrl"):"",publishableKey:Ct(r.publishableKey),fetch:Lt(r.fetch)})}a(je,"resolveRuntimeConfig");var be="x-wb-webapp-access-key";function we(r,e){return async(t,s)=>{let n=new Headers(s?.headers);if(n.set(be,r.publishableKey),!n.has("Authorization")){let i=await e();i&&n.set("Authorization",`Bearer ${i}`)}return r.fetch(t,{...s,headers:n})}}a(we,"createCloudFetch");var oe=a(()=>Promise.resolve(void 0),"anonymousTokenProvider");var j="/.cloud",R=Object.freeze({auth:`${j}/auth`,database:`${j}/database/rest`,storage:`${j}/storage`,llm:`${j}/llm`});var jt="workbuddy-cloud.pkce.workbuddy.",Bt="workbuddy-cloud.pkce-done.workbuddy.";function Be(r){let e="";for(let t of r)e+=String.fromCharCode(t);return btoa(e).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"")}a(Be,"base64UrlEncode");function De(){let r=globalThis.crypto;return typeof r?.getRandomValues=="function"&&typeof r?.subtle?.digest=="function"&&typeof globalThis.btoa=="function"}a(De,"hasWebCrypto");function Ne(){let r=new Uint8Array(32);return globalThis.crypto.getRandomValues(r),Be(r)}a(Ne,"createCodeVerifier");async function Me(r){let e=new TextEncoder().encode(r),t=await globalThis.crypto.subtle.digest("SHA-256",e);return Be(new Uint8Array(t))}a(Me,"computeS256Challenge");var ae=class{static{a(this,"WorkBuddyPkceStore")}verifierKey;consumedKey;constructor(e){this.verifierKey=jt+e,this.consumedKey=Bt+e}usable(){let e=this.storage();if(!e)return!1;try{let t=`${this.verifierKey}.probe`;return e.setItem(t,"1"),e.removeItem(t),!0}catch{return!1}}saveVerifier(e){try{let t=this.storage();return t?(t.setItem(this.verifierKey,e),t.removeItem(this.consumedKey),!0):!1}catch{return!1}}readVerifier(){try{return this.storage()?.getItem(this.verifierKey)??null}catch{return null}}clearVerifier(){try{this.storage()?.removeItem(this.verifierKey)}catch{}}markConsumed(e){try{this.storage()?.setItem(this.consumedKey,e)}catch{}}isConsumed(e){try{return!!e&&this.storage()?.getItem(this.consumedKey)===e}catch{return!1}}storage(){try{return globalThis.sessionStorage??null}catch{return null}}};var b={signUp:"/v1/signup",signIn:"/v1/signin",signInWithProvider:"/v1/signin/with/provider",token:"/v1/token",loginWechat:"/v1/login-wechat",loginWechatWeb:"/v1/login-wechat-web",loginWorkBuddy:"/v1/login-workbuddy",loginWorkBuddyMiniProgram:"/v1/login-workbuddy-miniprogram",signOut:"/v1/user/signout",userMe:"/v1/user/me",verification:"/v1/verification",verificationVerify:"/v1/verification/verify",resetPassword:"/v1/reset",sudo:"/v1/user/sudo",userPassword:"/v1/user/password"};function Se(r,e){let t=r??{},s=typeof t.access_token=="string"?t.access_token:"";if(!s)throw Mt("response has no access_token");let n=typeof t.refresh_token=="string"?t.refresh_token:"",i=typeof t.expires_in=="number"?t.expires_in:0;return{accessToken:s,refreshToken:n,expiresAt:e+i*1e3,user:Dt(t)}}a(Se,"parseSession");function Dt(r){let e=r.is_anonymous===!0;return{id:typeof r.sub=="string"?r.sub:"",name:O(r.name),avatarUrl:O(r.avatar_url),isAnonymous:e,raw:r}}a(Dt,"userFromSessionPayload");function Fe(r){let e=r??{},t=typeof e.sub=="string"?e.sub:typeof e.uid=="string"?e.uid:"",s=e.user_metadata??{};return{id:t,email:O(e.email)??O(s.email),phone:O(e.phone_number)??O(e.phone),name:O(e.name),avatarUrl:O(e.avatar_url),isAnonymous:e.is_anonymous===!0||e.scope==="anonymous",raw:e}}a(Fe,"parseUser");function O(r){return typeof r=="string"&&r!==""?r:void 0}a(O,"pickString");function qe(r,e){let t=e??{},s=typeof t.error=="string"?t.error:void 0,n=O(t.error_description)??O(t.message)??O(t.msg)??`HTTP ${r}`;return{kind:Nt(r,s),message:n,status:r,code:s,cause:e}}a(qe,"normalizeHttpError");function Nt(r,e){if(e==="invalid_grant")return"unauthenticated";switch(r){case 400:return"invalid-request";case 401:return"unauthenticated";case 403:return"permission-denied";case 404:return"not-found";case 429:return"rate-limited";case 501:return"unimplemented";case 503:return"backend-unavailable";default:return r>=500?"backend-unavailable":"unknown"}}a(Nt,"errorKind");function K(r){return{kind:"network",message:`request failed before a response was received: ${r instanceof Error?r.message:String(r)}`,status:0,cause:r}}a(K,"normalizeNetworkError");function Mt(r){let e=new Error(`workbuddy-cloud auth: ${r}`);return e.kind="unknown",e.status=0,e}a(Mt,"sessionShapeError");var ce=class{static{a(this,"SessionManager")}store;refresh;emit;isCredentialsRejected;now;inflight=null;signOutEpoch=0;lastFailure=null;constructor(e){this.store=e.store,this.refresh=e.refresh,this.emit=e.emit,this.isCredentialsRejected=e.isCredentialsRejected,this.now=e.now??Date.now}peek(){return this.store.read()}async ensure(){let e=this.store.read();return e?this.isExpiring(e)?e.refreshToken?this.refreshOnce(e):this.abandon():e:null}async forceRefresh(){let e=this.store.read();return e?.refreshToken?this.refreshOnce(e,{ignoreCooldown:!0}):null}commitSignIn(e){return this.lastFailure=null,this.store.write(e),this.emit("SIGNED_IN",e),e}commitUserUpdate(e){return this.store.write(e),this.emit("USER_UPDATED",e),e}clear(){this.signOutEpoch+=1,this.lastFailure=null,this.inflight=null,this.store.clear(),this.emit("SIGNED_OUT",null)}isExpiring(e){return typeof e.expiresAt!="number"?!0:e.expiresAt-this.now()<9e4}refreshOnce(e,t={}){if(this.inflight)return this.inflight;if(!t.ignoreCooldown&&this.inCooldown(e.refreshToken))return Promise.resolve(null);let s=this.doRefresh(e).finally(()=>{this.inflight=null});return this.inflight=s,s}inCooldown(e){let t=this.lastFailure;return t!==null&&t.token===e&&this.now()-t.at<6e4}async doRefresh(e){let t=this.signOutEpoch,s=e.refreshToken,n;try{n=await this.refresh(s)}catch(o){return this.onRefreshFailed(s,o)}if(this.signOutEpoch!==t)return this.store.clear(),null;let i=this.store.read();return i&&i.refreshToken!==s?i:(this.lastFailure=null,this.store.write(n),this.emit("TOKEN_REFRESHED",n),n)}onRefreshFailed(e,t){return this.isCredentialsRejected(t)?this.abandon():(this.lastFailure={token:e,at:this.now()},null)}abandon(){return this.store.clear(),this.lastFailure=null,this.emit("SIGNED_OUT",null),null}};var Ft="workbuddy-cloud.session.";function ke(){let r=new Map;return{getItem:a(e=>r.get(e)??null,"getItem"),setItem:a((e,t)=>{r.set(e,t)},"setItem"),removeItem:a(e=>{r.delete(e)},"removeItem")}}a(ke,"createMemoryStorage");function We(r){if(r)return r;try{let e="__workbuddy_probe__";return globalThis.localStorage.setItem(e,"1"),globalThis.localStorage.removeItem(e),globalThis.localStorage}catch{return ke()}}a(We,"resolveStorage");var ue=class{static{a(this,"SessionStore")}storage;key;constructor(e,t){this.storage=e,this.key=Ft+t}read(){let e;try{e=this.storage.getItem(this.key)}catch{return null}if(!e)return null;try{let t=JSON.parse(e);return qt(t)?t:this.discard()}catch{return this.discard()}}write(e){try{this.storage.setItem(this.key,JSON.stringify(e))}catch{}}clear(){try{this.storage.removeItem(this.key)}catch{}}discard(){return this.clear(),null}};function qt(r){if(!r||typeof r!="object")return!1;let e=r;return typeof e.accessToken=="string"&&e.accessToken!==""&&typeof e.refreshToken=="string"&&typeof e.expiresAt=="number"&&!!e.user&&typeof e.user=="object"}a(qt,"isStoredSession");function B(r,e){let t=r.email??"",s=r.phone??"";return!!t==!!s?{data:null,error:{kind:"invalid-request",message:`${e} requires exactly one of email or phone`,status:0}}:{data:t?{kind:"email",value:t,username:t}:{kind:"phone",value:s,username:Wt(s)},error:null}}a(B,"resolveAuthIdentifier");function Wt(r){let t=r.replace(/\D/g,"");return t.startsWith("0086")?t=t.slice(4):t.startsWith("86")&&t.length===13&&(t=t.slice(2)),/^1\d{10}$/.test(t)?`+86 ${t}`:r}a(Wt,"normalizePhone");var He="wx907c65e5e107ddcf",Ht="subpackages/secondary/oauth-authorize/index";var de=class{static{a(this,"WorkBuddyMiniProgramAuth")}storage;platform;exchange;key;starting;exchanges=new Map;constructor(e,t,s,n){this.storage=t,this.platform=s,this.exchange=n,this.key=`workbuddy-cloud.miniprogram-workbuddy.${e}`}async signIn(e){if(this.starting)return this.starting;let t=this.start(e);this.starting=t;try{return await t}finally{this.starting=void 0}}async start(e){if(typeof e?.redirectPath!="string"||!e.redirectPath.trim())return P("invalid_request","WorkBuddy login requires redirectPath");let t=this.platform.applicationId;if(typeof t!="string"||!t.trim())return P("invalid_request","WorkBuddy login requires publicConfig.workBuddyOAuthClientId");try{let s=this.platform.getEnvVersion?.(),n=await this.platform.createState(),i={state:n,appId:He,expiresAt:Date.now()+6e5},o=JSON.stringify(i);if(this.storage.setItem(this.key,o),this.storage.getItem(this.key)!==o)return P("storage_unavailable","Could not persist WorkBuddy login; sign in again");let c=await this.platform.navigate({appId:He,path:`${Ht}?client_id=${encodeURIComponent(t)}&redirect_uri=${encodeURIComponent(e.redirectPath)}&state=${encodeURIComponent(n)}`+(s?`&envVersion=${s}`:""),envVersion:"release"});return c.error&&this.storage.removeItem(this.key),c}catch(s){return P("miniprogram_login_failed",xe(s))}}async handleCallback(e){let t=e?.referrerInfo,s=Ke(t?.extraData);if(!s||!s.code&&!s.error)return{data:null,error:null};let n=typeof s.state=="string"?this.exchanges.get(s.state):void 0;if(n)return t?.appId===n.appId?n.task:P("invalid_request","WorkBuddy callback does not match the login source");let i;try{i=this.readPending()}catch(c){return P("storage_unavailable",xe(c))}if(!i)return{data:null,error:null};if(typeof s.state!="string"||!s.state)return P("invalid_request","WorkBuddy callback requires state");if(t?.appId!==i.appId||s.state!==i.state)return P("invalid_request","WorkBuddy callback does not match the login source or state");if(!(typeof s.code=="string"&&s.code)&&!(typeof s.error=="string"&&s.error))return P("invalid_request","WorkBuddy callback has no authorization code");if(!s.error&&(typeof s.redirect_uri!="string"||!s.redirect_uri.trim()))return P("invalid_request","WorkBuddy callback requires redirect_uri");try{if(this.storage.removeItem(this.key),this.storage.getItem(this.key)!==null)return P("storage_unavailable","Could not consume WorkBuddy login; sign in again")}catch(c){return P("storage_unavailable",xe(c))}if(i.expiresAt<=Date.now())return P("invalid_grant","WorkBuddy login expired; sign in again","unauthenticated");if(s.error)return P(String(s.error),typeof s.error_description=="string"?s.error_description:"WorkBuddy authorization was not completed","permission-denied");let o=this.exchange({code:s.code,state:i.state,shortlink:s.redirect_uri});this.exchanges.set(i.state,{appId:i.appId,task:o});try{return await o}finally{this.exchanges.delete(i.state)}}readPending(){let e=this.storage.getItem(this.key);if(!e)return null;let t=Ke(JSON.parse(e));if(!t||typeof t.state!="string"||typeof t.appId!="string"||typeof t.expiresAt!="number")throw new Error("Invalid saved WorkBuddy login; sign in again");return t}};function Ke(r){return r!==null&&typeof r=="object"&&!Array.isArray(r)?r:null}a(Ke,"record");function P(r,e,t="invalid-request"){return{data:null,error:{kind:t,code:r,message:e,status:0}}}a(P,"failure");function xe(r){return r instanceof Error?r.message:String(r)}a(xe,"describe");var Ge=200;function Je(r,e){let t=Array.from(r);return t.length<=e?r:`${t.slice(0,e).join("")}\u2026`}a(Je,"truncateMessage");function Ee(r){let e=r.get("error");if(!e)return null;let t=r.get("error_description"),s=t?`oauth provider rejected the request: ${e}: ${t}`:`oauth provider rejected the request: ${e}`;return Je(s,Ge)}a(Ee,"oauthProviderRejectMessage");var D=class{static{a(this,"AuthModule")}fetch;baseUrl;sessions;storage;oauthRelayBaseUrl;workBuddyPkce;workBuddyMiniProgram;workBuddyExchanges=new Map;listeners=new Map;nextListenerId=1;constructor(e,t,s={}){this.fetch=t,this.baseUrl=`${e.endpoint}${R.auth}`,this.oauthRelayBaseUrl=e.oauthRelayBaseUrl,this.storage=We(s.storage),this.workBuddyPkce=new ae(e.publishableKey),this.sessions=new ce({store:new ue(this.storage,e.publishableKey),refresh:a(n=>this.exchangeRefreshHandle(n),"refresh"),emit:a((n,i)=>this.notify(n,i),"emit"),isCredentialsRejected:a(n=>le(n)&&Ve(n),"isCredentialsRejected")}),s.workBuddyMiniProgram&&(this.workBuddyMiniProgram=new de(e.publishableKey,this.storage,s.workBuddyMiniProgram,n=>this.postForSession(b.loginWorkBuddyMiniProgram,n)))}async getAccessToken(){return(await this.sessions.ensure())?.accessToken}async signInWithWorkBuddyMiniProgram(e){return this.workBuddyMiniProgram?this.workBuddyMiniProgram.signIn(e):h({kind:"unimplemented",status:0,message:"Use createMiniProgramWorkBuddyCloud for WorkBuddy mini program login"})}async handleWorkBuddyMiniProgramCallback(e){return this.workBuddyMiniProgram?this.workBuddyMiniProgram.handleCallback(e):h({kind:"unimplemented",status:0,message:"Use createMiniProgramWorkBuddyCloud for WorkBuddy mini program login"})}async signInWithPassword(e){if(!e.password)return h(p("signInWithPassword requires a password"));let t=B(e,"signInWithPassword");return t.error?h(t.error):this.postForSession(b.signIn,{username:t.data.username,password:e.password})}async signInWithWechat(e,t){return e?t?this.postForSession(b.loginWechat,{code:e,appid:t}):h(p("signInWithWechat requires appid")):h(p("signInWithWechat requires code"))}async signUp(e){let t=B(e,"signUp");if(t.error)return h(t.error);if(!e.verificationToken)return h(p("signUp requires a verificationToken; run sendOtp + verifyOtp first (the provider rejects username+password-only signup)"));let s={verification_token:e.verificationToken};return t.data.kind==="phone"?s.phone_number=t.data.username:s.email=t.data.username,e.password&&(s.password=e.password),this.postForSession(b.signUp,s)}async sendOtp(e){let t=B(e,"sendOtp");if(t.error)return h(t.error);let s={};t.data.kind==="phone"?(s.phone_number=t.data.username,s.target="ANY"):(s.email=t.data.username,s.usage="email",e.emailRedirectTo&&(s.email_redirect_to=e.emailRedirectTo));let n=await this.request(b.verification,{method:"POST",body:s});if(n.error)return h(n.error);let i=n.data??{},o=typeof i.verification_id=="string"?i.verification_id:"";return o?S({verificationId:o,isExistingUser:i.is_user===!0}):h(p("provider returned no verification_id"))}async signInWithOtp(e){let t=B(e,"signInWithOtp");if(t.error)return h(t.error);let s=await this.sendOtp(e);if(s.error)return h(s.error);let{verificationId:n,isExistingUser:i}=s.data,o=t.data.kind==="phone"?{phone:t.data.username}:{email:t.data.username};return S({verificationId:n,isExistingUser:i,isUser:i,verify:a(({token:c,password:u})=>this.verifyOtp({verificationId:n,token:c,...o,isExistingUser:i,password:u}),"verify")})}async verifyOtp(e){let t=B(e,"verifyOtp");if(t.error)return h(t.error);if(!e.verificationId||!e.token)return h(p("verifyOtp requires verificationId and token"));let s=await this.request(b.verificationVerify,{method:"POST",body:{verification_id:e.verificationId,verification_code:e.token}});if(s.error)return h(s.error);let n=s.data??{},i=typeof n.verification_token=="string"?n.verification_token:"";if(!i)return h(p("provider returned no verification_token"));if(e.isExistingUser)return this.postForSession(b.signIn,{username:t.data.username,verification_token:i});let o=t.data.kind==="phone"?{phone:t.data.value,password:e.password}:{email:t.data.value,password:e.password};return this.signUp({...o,verificationToken:i})}async signInWithOAuth(e){if(!this.oauthRelayBaseUrl)return h(p("signInWithOAuth requires oauthRelayBaseUrl"));if(e.provider!=="google"&&e.provider!=="wechat"&&e.provider!=="workbuddy")return h(p("\u5F53\u524D SDK \u4E0D\u652F\u6301\u8BE5\u767B\u5F55\u65B9\u5F0F\uFF0C\u8BF7\u68C0\u67E5 SDK \u7248\u672C\u4E0E\u767B\u5F55\u914D\u7F6E\u3002"));let t=e.redirectTo??zt();return t?this.startRelayOAuth(e,t):h(p("signInWithOAuth requires redirectTo outside a browser environment"))}parseCallbackQuery(e){try{let t=/^https?:\/\//i.test(e)?new URL(e).search:e;return S(new URLSearchParams(t))}catch{return h(p("oauth callback URL is invalid"))}}async handleOAuthCallback(e){let t=this.parseCallbackQuery(e??ve());if(t.error||!t.data)return h(t.error??p("oauth callback URL is invalid"));let s=t.data,n=Ee(s);if(n)return h({kind:"unauthenticated",message:n,status:0});let i=s.get("code");if(!i)return S(null);let o=s.get("state")??"";if(!o)return h(p("oauth callback requires state"));let c=s.get("provider_id");if(c!=="custom-oauth")return h(p("oauth callback requires provider_id=custom-oauth"));let u={provider_id:c,provider_code:i,state:o,provider_params:{state:o}};return this.postForSession(b.signInWithProvider,u)}async handleWechatWebCallback(e){let t=this.parseCallbackQuery(e??ve());if(t.error||!t.data)return h(t.error??p("oauth callback URL is invalid"));let s=t.data,n=Ee(s);if(n)return h({kind:"unauthenticated",message:n,status:0});let i=s.get("code");if(!i)return S(null);let o=s.get("state")??"";if(!o)return h(p("oauth callback requires state"));let c=s.get("provider");return c&&c!=="wechat"?h(p("wechat callback requires provider=wechat")):s.get("provider_id")==="custom-oauth"?h(p("wechat callback must not use provider_id=custom-oauth")):this.postForSession(b.loginWechatWeb,{code:i,state:o})}async handleWorkBuddyCallback(e){let t=this.parseCallbackQuery(e??ve());if(t.error||!t.data)return h(t.error??p("oauth callback URL is invalid"));let s=t.data,n=s.get("provider");if(n&&n!=="workbuddy")return S(null);let i=Ee(s);if(i)return this.workBuddyPkce.clearVerifier(),h({kind:"unauthenticated",message:i,status:0});let o=s.get("code");if(!o)return S(null);let c=s.get("state")??"";if(!c)return h(p("workbuddy callback requires state"));if(s.get("provider_id")==="custom-oauth")return h(p("workbuddy callback must not use provider_id=custom-oauth"));if(this.workBuddyPkce.isConsumed(c))return S(null);let u=this.workBuddyExchanges.get(c);if(u)return u;let d=this.workBuddyPkce.readVerifier();if(!d)return h(p("workbuddy callback has no local PKCE verifier; sign in again in this tab"));this.workBuddyPkce.clearVerifier();let l=this.exchangeWorkBuddyCode(o,c,d);this.workBuddyExchanges.set(c,l);try{return await l}finally{this.workBuddyExchanges.delete(c)}}async exchangeWorkBuddyCode(e,t,s){let n=await this.postForSession(b.loginWorkBuddy,{code:e,state:t,code_verifier:s});return n.data&&this.workBuddyPkce.markConsumed(t),n}async resetPasswordForEmail(e){if(!e)return h(p("resetPasswordForEmail requires email"));let t=await this.request(b.verification,{method:"POST",body:{email:e,usage:"PASSWORD_RESET",target:"USER"}});if(t.error)return h(t.error);let s=t.data??{},n=typeof s.verification_id=="string"?s.verification_id:"";return n?S({updateUser:a(async({nonce:i,password:o})=>{let c=await this.request(b.verificationVerify,{method:"POST",body:{verification_id:n,verification_code:i}});if(c.error)return h(c.error);let u=c.data??{},d=typeof u.verification_token=="string"?u.verification_token:"";if(!d)return h(p("provider returned no verification_token"));let l=await this.request(b.resetPassword,{method:"POST",body:{email:e,new_password:o,verification_token:d}});if(l.error)return h(l.error);let f=await this.signInWithPassword({email:e,password:o});return f.error||this.notify("PASSWORD_RECOVERY",f.data),f},"updateUser")}):h(p("provider returned no verification_id"))}async resetPasswordForOld(e){let t=await this.getAccessToken();if(!t)return h({kind:"unauthenticated",message:"no active session",status:0});let s=await this.request(b.sudo,{method:"POST",token:t,body:{password:e.oldPassword}});if(s.error)return h(s.error);let n=s.data??{},i=typeof n.sudo_token=="string"?n.sudo_token:"";if(!i)return h(p("provider returned no sudo_token"));let o=await this.request(b.userPassword,{method:"PATCH",token:t,body:{sudo_token:i,new_password:e.newPassword}});if(o.error)return h(o.error);let c=await this.getSession();return c.data?(this.notify("USER_UPDATED",c.data),S(c.data)):h(c.error??{kind:"unauthenticated",message:"no active session",status:0})}async getSession(){try{return S(await this.sessions.ensure())}catch(e){return h(le(e)?e:K(e))}}async refreshSession(){try{return S(await this.sessions.forceRefresh())}catch(e){return h(le(e)?e:K(e))}}async getUser(){let e=await this.getAccessToken();if(!e)return h({kind:"unauthenticated",message:"no active session",status:0});let t=await this.request(b.userMe,{method:"GET",token:e});return t.error?(Ve(t.error)&&this.sessions.clear(),h(t.error)):S(Fe(t.data))}async signOut(){let e=this.sessions.peek();return e?.accessToken&&await this.request(b.signOut,{method:"POST",body:{},token:e.accessToken}),this.sessions.clear(),S(null)}onAuthStateChange(e){let t=this.nextListenerId++;return this.listeners.set(t,e),ze(e,"INITIAL_SESSION",this.sessions.peek()),()=>{this.listeners.delete(t)}}async startRelayOAuth(e,t){let s;try{s=new URL(t)}catch{return h(p("signInWithOAuth requires an absolute redirectTo URL"))}let n=new URL(`${this.oauthRelayBaseUrl}/authorize`);if(n.searchParams.set("provider",e.provider),n.searchParams.set("callback_url",s.toString()),e.provider==="workbuddy"){let i=await this.createWorkBuddyProof();if(i.error||!i.data)return h(i.error??p("signInWithOAuth could not create PKCE"));n.searchParams.set("code_challenge",i.data),n.searchParams.set("code_challenge_method","S256")}return S({url:n.toString()})}async createWorkBuddyProof(){if(!De())return h(p("workbuddy sign-in requires WebCrypto; it is unavailable in this runtime (an insecure http:// origin disables it \u2014 serve the app over https)"));if(!this.workBuddyPkce.usable())return h(p("workbuddy sign-in requires sessionStorage to keep the PKCE verifier across the redirect; it is unavailable in this runtime"));let e,t;try{e=Ne(),t=await Me(e)}catch(s){return h(p(`workbuddy sign-in could not create a PKCE proof: ${Kt(s)}`))}return this.workBuddyPkce.saveVerifier(e)?S(t):h(p("workbuddy sign-in could not persist the PKCE verifier"))}async exchangeRefreshHandle(e){let t=await this.request(b.token,{method:"POST",body:{grant_type:"refresh_token",refresh_token:e}});if(t.error)throw t.error;return Se(t.data,Date.now())}async postForSession(e,t,s={}){let n=await this.request(e,{method:"POST",body:t,headers:s.headers});if(n.error)return h(n.error);try{return S(this.sessions.commitSignIn(Se(n.data,Date.now())))}catch(i){return h(le(i)?i:K(i))}}async request(e,t){let s={...t.headers};t.body!==void 0&&(s["Content-Type"]="application/json"),t.token&&(s.Authorization=`Bearer ${t.token}`);let n;try{n=await this.fetch(this.baseUrl+e,{method:t.method,headers:s,body:t.body===void 0?void 0:JSON.stringify(t.body)})}catch(o){return h(K(o))}let i=await Vt(n);return n.ok?S(i):h(qe(n.status,i))}notify(e,t){for(let s of this.listeners.values())ze(s,e,t)}};function S(r){return{data:r,error:null}}a(S,"ok");function h(r){return{data:null,error:r}}a(h,"fail");function p(r){return{kind:"invalid-request",message:r,status:0}}a(p,"badRequest");function Kt(r){return Je(r instanceof Error?r.message:String(r),Ge)}a(Kt,"describeError");function le(r){return!!r&&typeof r=="object"&&typeof r.kind=="string"}a(le,"isCloudError");function Ve(r){return r.kind==="unauthenticated"||r.code==="invalid_grant"}a(Ve,"rejectedCredentials");async function Vt(r){let e=await r.text();if(!e)return null;try{return JSON.parse(e)}catch{return{message:e}}}a(Vt,"readBody");function ze(r,e,t){try{r(e,t)}catch{}}a(ze,"safeInvoke");function zt(){let r=globalThis.location;return r?r.origin+r.pathname:""}a(zt,"currentPageUrl");function ve(){return globalThis.location?.search??""}a(ve,"currentPageSearch");var Pe=a(r=>Math.min(1e3*2**r,3e4),"getRetryDelay"),Ye=[520,503],_e=["GET","HEAD","OPTIONS"];var I=class extends Error{static{a(this,"PostgrestError")}details;hint;code;constructor(e){super(e.message),this.name="PostgrestError",this.details=e.details,this.hint=e.hint,this.code=e.code}toJSON(){return{name:this.name,message:this.message,details:this.details,hint:this.hint,code:this.code}}};function Xe(r,e){return new Promise(t=>{if(e?.aborted){t();return}let s=setTimeout(()=>{e?.removeEventListener("abort",n),t()},r);function n(){clearTimeout(s),t()}a(n,"onAbort"),e?.addEventListener("abort",n)})}a(Xe,"sleep");function Gt(r,e,t,s){return!(!s||t>=3||!_e.includes(r)||!Ye.includes(e))}a(Gt,"shouldRetry");var V=class{static{a(this,"PostgrestBuilder")}method;url;headers;schema;body;shouldThrowOnError=!1;signal;fetch;isMaybeSingle;shouldStripNulls;urlLengthLimit;retryEnabled=!0;constructor(e){this.method=e.method,this.url=e.url,this.headers=new Headers(e.headers),this.schema=e.schema,this.body=e.body,this.shouldThrowOnError=e.shouldThrowOnError??!1,this.signal=e.signal,this.isMaybeSingle=e.isMaybeSingle??!1,this.shouldStripNulls=e.shouldStripNulls??!1,this.urlLengthLimit=e.urlLengthLimit??8e3,this.retryEnabled=e.retry??!0,e.fetch?this.fetch=e.fetch:this.fetch=fetch}throwOnError(){return this.shouldThrowOnError=!0,this}stripNulls(){if(this.headers.get("Accept")==="text/csv")throw new Error("stripNulls() cannot be used with csv()");return this.shouldStripNulls=!0,this}setHeader(e,t){return this.headers=new Headers(this.headers),this.headers.set(e,t),this}retry(e){return this.retryEnabled=e,this}then(e,t){if(this.schema===void 0||(["GET","HEAD"].includes(this.method)?this.headers.set("Accept-Profile",this.schema):this.headers.set("Content-Profile",this.schema)),this.method!=="GET"&&this.method!=="HEAD"&&this.headers.set("Content-Type","application/json"),this.shouldStripNulls){let o=this.headers.get("Accept");o==="application/vnd.pgrst.object+json"?this.headers.set("Accept","application/vnd.pgrst.object+json;nulls=stripped"):(!o||o==="application/json")&&this.headers.set("Accept","application/vnd.pgrst.array+json;nulls=stripped")}let s=this.fetch,i=a(async()=>{let o=0;for(;;){let c={};this.headers.forEach((d,l)=>{c[l]=d}),o>0&&(c["X-Retry-Count"]=String(o));let u;try{u=await s(this.url.toString(),{method:this.method,headers:c,body:JSON.stringify(this.body,(d,l)=>typeof l=="bigint"?l.toString():l),signal:this.signal})}catch(d){if(d?.name==="AbortError"||d?.code==="ABORT_ERR"||!_e.includes(this.method))throw d;if(this.retryEnabled&&o<3){let l=Pe(o);o++,await Xe(l,this.signal);continue}throw d}if(Gt(this.method,u.status,o,this.retryEnabled)){let d=u.headers?.get("Retry-After")??null,l=d!==null?Math.max(0,parseInt(d,10)||0)*1e3:Pe(o);await u.text(),o++,await Xe(l,this.signal);continue}return await this.processResponse(u)}},"executeWithRetry")();return this.shouldThrowOnError||(i=i.catch(o=>{let c="",u="",d="",l=o?.cause;if(l){let g=l?.message??"",y=l?.code??"";c=`${o?.name??"FetchError"}: ${o?.message}`,c+=`
+
+Caused by: ${l?.name??"Error"}: ${g}`,y&&(c+=` (${y})`),l?.stack&&(c+=`
+${l.stack}`)}else c=o?.stack??"";let f=this.url.toString().length;return o?.name==="AbortError"||o?.code==="ABORT_ERR"?(d="",u="Request was aborted (timeout or manual cancellation)",f>this.urlLengthLimit&&(u+=`. Note: Your request URL is ${f} characters, which may exceed server limits. If selecting many fields, consider using views. If filtering with large arrays (e.g., .in('id', [many IDs])), consider using an RPC function to pass values server-side.`)):(l?.name==="HeadersOverflowError"||l?.code==="UND_ERR_HEADERS_OVERFLOW")&&(d="",u="HTTP headers exceeded server limits (typically 16KB)",f>this.urlLengthLimit&&(u+=`. Your request URL is ${f} characters. If selecting many fields, consider using views. If filtering with large arrays (e.g., .in('id', [200+ IDs])), consider using an RPC function instead.`)),{success:!1,error:{message:`${o?.name??"FetchError"}: ${o?.message}`,details:c,hint:u,code:d},data:null,count:null,status:0,statusText:""}})),i.then(e,t)}async processResponse(e){let t=null,s=null,n=null,i=e.status,o=e.statusText;if(e.ok){if(this.method!=="HEAD"){let d=await e.text();if(d!=="")if(this.headers.get("Accept")==="text/csv")s=d;else if(this.headers.get("Accept")&&this.headers.get("Accept")?.includes("application/vnd.pgrst.plan+text"))s=d;else try{s=JSON.parse(d)}catch{if(t={message:d},s=null,this.shouldThrowOnError)throw new I({message:d,details:"",hint:"",code:""})}}let c=this.headers.get("Prefer")?.match(/count=(exact|planned|estimated)/),u=e.headers.get("content-range")?.split("/");if(c&&u&&u.length>1&&(n=parseInt(u[1])),this.isMaybeSingle&&Array.isArray(s))if(s.length>1){if(t={code:"PGRST116",details:`Results contain ${s.length} rows, application/vnd.pgrst.object+json requires 1 row`,hint:null,message:"JSON object requested, multiple (or no) rows returned"},s=null,n=null,i=406,o="Not Acceptable",this.shouldThrowOnError)throw new I({...t,hint:t.hint??""})}else s.length===1?s=s[0]:s=null}else{let c=await e.text();try{t=JSON.parse(c),Array.isArray(t)&&e.status===404&&(s=[],t=null,i=200,o="OK")}catch{e.status===404&&c===""?(i=204,o="No Content"):t={message:c}}if(t&&this.shouldThrowOnError)throw new I(t)}return{success:t===null,error:t,data:s,count:n,status:i,statusText:o}}returns(){return this}overrideTypes(){return this}};var z=class extends V{static{a(this,"PostgrestTransformBuilder")}throwOnError(){return super.throwOnError()}select(e){let t=!1,s=(e??"*").split("").map(n=>/\s/.test(n)&&!t?"":(n==='"'&&(t=!t),n)).join("");return this.url.searchParams.set("select",s),this.headers.append("Prefer","return=representation"),this}order(e,{ascending:t=!0,nullsFirst:s,foreignTable:n,referencedTable:i=n}={}){let o=i?`${i}.order`:"order",c=this.url.searchParams.get(o);return this.url.searchParams.set(o,`${c?`${c},`:""}${e}.${t?"asc":"desc"}${s===void 0?"":s?".nullsfirst":".nullslast"}`),this}limit(e,{foreignTable:t,referencedTable:s=t}={}){let n=typeof s>"u"?"limit":`${s}.limit`;return this.url.searchParams.set(n,`${e}`),this}range(e,t,{foreignTable:s,referencedTable:n=s}={}){let i=typeof n>"u"?"offset":`${n}.offset`,o=typeof n>"u"?"limit":`${n}.limit`;return this.url.searchParams.set(i,`${e}`),this.url.searchParams.set(o,`${t-e+1}`),this}abortSignal(e){return this.signal=e,this}single(){return this.headers.set("Accept","application/vnd.pgrst.object+json"),this}maybeSingle(){return this.isMaybeSingle=!0,this}csv(){return this.headers.set("Accept","text/csv"),this}geojson(){return this.headers.set("Accept","application/geo+json"),this}explain({analyze:e=!1,verbose:t=!1,settings:s=!1,buffers:n=!1,wal:i=!1,format:o="text"}={}){let c=[e?"analyze":null,t?"verbose":null,s?"settings":null,n?"buffers":null,i?"wal":null].filter(Boolean).join("|"),u=this.headers.get("Accept")??"application/json";return this.headers.set("Accept",`application/vnd.pgrst.plan+${o}; for="${u}"; options=${c};`),o==="json"?this:this}rollback(){return this.headers.append("Prefer","tx=rollback"),this}returns(){return this}maxAffected(e){return this.headers.append("Prefer","handling=strict"),this.headers.append("Prefer",`max-affected=${e}`),this}};var Ze=new RegExp("[,()]"),A=class extends z{static{a(this,"PostgrestFilterBuilder")}throwOnError(){return super.throwOnError()}eq(e,t){return this.url.searchParams.append(e,`eq.${t}`),this}neq(e,t){return this.url.searchParams.append(e,`neq.${t}`),this}gt(e,t){return this.url.searchParams.append(e,`gt.${t}`),this}gte(e,t){return this.url.searchParams.append(e,`gte.${t}`),this}lt(e,t){return this.url.searchParams.append(e,`lt.${t}`),this}lte(e,t){return this.url.searchParams.append(e,`lte.${t}`),this}like(e,t){return this.url.searchParams.append(e,`like.${t}`),this}likeAllOf(e,t){return this.url.searchParams.append(e,`like(all).{${t.join(",")}}`),this}likeAnyOf(e,t){return this.url.searchParams.append(e,`like(any).{${t.join(",")}}`),this}ilike(e,t){return this.url.searchParams.append(e,`ilike.${t}`),this}ilikeAllOf(e,t){return this.url.searchParams.append(e,`ilike(all).{${t.join(",")}}`),this}ilikeAnyOf(e,t){return this.url.searchParams.append(e,`ilike(any).{${t.join(",")}}`),this}regexMatch(e,t){return this.url.searchParams.append(e,`match.${t}`),this}regexIMatch(e,t){return this.url.searchParams.append(e,`imatch.${t}`),this}is(e,t){return this.url.searchParams.append(e,`is.${t}`),this}isDistinct(e,t){return this.url.searchParams.append(e,`isdistinct.${t}`),this}in(e,t){let s=Array.from(new Set(t)).map(n=>typeof n=="string"&&Ze.test(n)?`"${n}"`:`${n}`).join(",");return this.url.searchParams.append(e,`in.(${s})`),this}notIn(e,t){let s=Array.from(new Set(t)).map(n=>typeof n=="string"&&Ze.test(n)?`"${n}"`:`${n}`).join(",");return this.url.searchParams.append(e,`not.in.(${s})`),this}contains(e,t){return typeof t=="string"?this.url.searchParams.append(e,`cs.${t}`):Array.isArray(t)?this.url.searchParams.append(e,`cs.{${t.join(",")}}`):this.url.searchParams.append(e,`cs.${JSON.stringify(t)}`),this}containedBy(e,t){return typeof t=="string"?this.url.searchParams.append(e,`cd.${t}`):Array.isArray(t)?this.url.searchParams.append(e,`cd.{${t.join(",")}}`):this.url.searchParams.append(e,`cd.${JSON.stringify(t)}`),this}rangeGt(e,t){return this.url.searchParams.append(e,`sr.${t}`),this}rangeGte(e,t){return this.url.searchParams.append(e,`nxl.${t}`),this}rangeLt(e,t){return this.url.searchParams.append(e,`sl.${t}`),this}rangeLte(e,t){return this.url.searchParams.append(e,`nxr.${t}`),this}rangeAdjacent(e,t){return this.url.searchParams.append(e,`adj.${t}`),this}overlaps(e,t){return typeof t=="string"?this.url.searchParams.append(e,`ov.${t}`):this.url.searchParams.append(e,`ov.{${t.join(",")}}`),this}textSearch(e,t,{config:s,type:n}={}){let i="";n==="plain"?i="pl":n==="phrase"?i="ph":n==="websearch"&&(i="w");let o=s===void 0?"":`(${s})`;return this.url.searchParams.append(e,`${i}fts${o}.${t}`),this}match(e){return Object.entries(e).filter(([t,s])=>s!==void 0).forEach(([t,s])=>{this.url.searchParams.append(t,`eq.${s}`)}),this}not(e,t,s){return this.url.searchParams.append(e,`not.${t}.${s}`),this}or(e,{foreignTable:t,referencedTable:s=t}={}){let n=s?`${s}.or`:"or";return this.url.searchParams.append(n,`(${e})`),this}filter(e,t,s){return this.url.searchParams.append(e,`${t}.${s}`),this}};var G=class{static{a(this,"PostgrestQueryBuilder")}url;headers;schema;signal;fetch;urlLengthLimit;retry;constructor(e,{headers:t={},schema:s,fetch:n,urlLengthLimit:i=8e3,retry:o}){this.url=e,this.headers=new Headers(t),this.schema=s,this.fetch=n,this.urlLengthLimit=i,this.retry=o}cloneRequestState(){return{url:new URL(this.url.toString()),headers:new Headers(this.headers)}}select(e,t){let{head:s=!1,count:n}=t??{},i=s?"HEAD":"GET",o=!1,c=(e??"*").split("").map(l=>/\s/.test(l)&&!o?"":(l==='"'&&(o=!o),l)).join(""),{url:u,headers:d}=this.cloneRequestState();return u.searchParams.set("select",c),n&&d.append("Prefer",`count=${n}`),new A({method:i,url:u,headers:d,schema:this.schema,fetch:this.fetch,urlLengthLimit:this.urlLengthLimit,retry:this.retry})}insert(e,{count:t,defaultToNull:s=!0}={}){let n="POST",{url:i,headers:o}=this.cloneRequestState();if(t&&o.append("Prefer",`count=${t}`),s||o.append("Prefer","missing=default"),Array.isArray(e)){let c=e.reduce((u,d)=>u.concat(Object.keys(d)),[]);if(c.length>0){let u=[...new Set(c)].map(d=>`"${d}"`);i.searchParams.set("columns",u.join(","))}}return new A({method:n,url:i,headers:o,schema:this.schema,body:e,fetch:this.fetch??fetch,urlLengthLimit:this.urlLengthLimit,retry:this.retry})}upsert(e,{onConflict:t,ignoreDuplicates:s=!1,count:n,defaultToNull:i=!0}={}){let o="POST",{url:c,headers:u}=this.cloneRequestState();if(u.append("Prefer",`resolution=${s?"ignore":"merge"}-duplicates`),t!==void 0&&c.searchParams.set("on_conflict",t),n&&u.append("Prefer",`count=${n}`),i||u.append("Prefer","missing=default"),Array.isArray(e)){let d=e.reduce((l,f)=>l.concat(Object.keys(f)),[]);if(d.length>0){let l=[...new Set(d)].map(f=>`"${f}"`);c.searchParams.set("columns",l.join(","))}}return new A({method:o,url:c,headers:u,schema:this.schema,body:e,fetch:this.fetch??fetch,urlLengthLimit:this.urlLengthLimit,retry:this.retry})}update(e,{count:t}={}){let s="PATCH",{url:n,headers:i}=this.cloneRequestState();return t&&i.append("Prefer",`count=${t}`),new A({method:s,url:n,headers:i,schema:this.schema,body:e,fetch:this.fetch??fetch,urlLengthLimit:this.urlLengthLimit,retry:this.retry})}delete({count:e}={}){let t="DELETE",{url:s,headers:n}=this.cloneRequestState();return e&&n.append("Prefer",`count=${e}`),new A({method:t,url:s,headers:n,schema:this.schema,fetch:this.fetch??fetch,urlLengthLimit:this.urlLengthLimit,retry:this.retry})}};var N=class r{static{a(this,"PostgrestClient")}url;headers;schemaName;fetch;urlLengthLimit;retry;constructor(e,{headers:t={},schema:s,fetch:n,timeout:i,urlLengthLimit:o=8e3,retry:c}={}){this.url=e,this.headers=new Headers(t),this.schemaName=s,this.urlLengthLimit=o;let u=n??globalThis.fetch;i!==void 0&&i>0?this.fetch=(d,l)=>{let f=new AbortController,g=setTimeout(()=>f.abort(),i),y=l?.signal;if(y){if(y.aborted)return clearTimeout(g),u(d,l);let ne=a(()=>{clearTimeout(g),f.abort()},"abortHandler");return y.addEventListener("abort",ne,{once:!0}),u(d,{...l,signal:f.signal}).finally(()=>{clearTimeout(g),y.removeEventListener("abort",ne)})}return u(d,{...l,signal:f.signal}).finally(()=>clearTimeout(g))}:this.fetch=u,this.retry=c}from(e){if(!e||typeof e!="string"||e.trim()==="")throw new Error("Invalid relation name: relation must be a non-empty string.");let t=new URL(`${this.url}/${e}`);return new G(t,{headers:new Headers(this.headers),schema:this.schemaName,fetch:this.fetch,urlLengthLimit:this.urlLengthLimit,retry:this.retry})}schema(e){return new r(this.url,{headers:this.headers,schema:e,fetch:this.fetch,urlLengthLimit:this.urlLengthLimit,retry:this.retry})}rpc(e,t={},{head:s=!1,get:n=!1,count:i}={}){let o,c=new URL(`${this.url}/rpc/${e}`),u,d=a(g=>g!==null&&typeof g=="object"&&(!Array.isArray(g)||g.some(d)),"_isObject"),l=s&&Object.values(t).some(d);l?(o="POST",u=t):s||n?(o=s?"HEAD":"GET",Object.entries(t).filter(([g,y])=>y!==void 0).map(([g,y])=>[g,Array.isArray(y)?`{${y.join(",")}}`:`${y}`]).forEach(([g,y])=>{c.searchParams.append(g,y)})):(o="POST",u=t);let f=new Headers(this.headers);return l?f.set("Prefer",i?`count=${i},return=minimal`:"return=minimal"):i&&f.set("Prefer",`count=${i}`),new A({method:o,url:c,headers:f,schema:this.schemaName,body:u,fetch:this.fetch??fetch,urlLengthLimit:this.urlLengthLimit,retry:this.retry})}};var J=class{static{a(this,"WorkBuddyDatabaseModule")}client;constructor(e,t){this.client=new N(`${e.endpoint}${R.database}`,{fetch:t}),this.from=this.client.from.bind(this.client),this.rpc=this.client.rpc.bind(this.client)}from;rpc;get url(){return this.client.url}};function et(r,e){return new J(r,e)}a(et,"createDatabaseModule");var x=class extends Error{static{a(this,"CloudOpenAIError")}error;status;requestId;retryAfterMs;constructor(e,t={}){let s=typeof e=="string"?{message:e,type:"server_error",param:null,code:null}:e;super(s.message),this.name="CloudOpenAIError",this.error=s,this.status=t.status,this.requestId=t.requestId,this.retryAfterMs=t.retryAfterMs,t.cause!==void 0&&("cause"in this||Object.defineProperty(this,"cause",{value:t.cause,writable:!1,enumerable:!1,configurable:!1}))}};function tt(r){if(!r)return;let e=r.trim(),t=Number(e);if(!isNaN(t)&&t>=0&&Number.isInteger(t))return t*1e3;let s=Date.parse(e);if(!isNaN(s)){let n=s-Date.now();return n>0?n:0}}a(tt,"parseRetryAfter");function m(...r){return r.find(e=>typeof e=="string"&&e.length>0)}a(m,"stringField");function k(...r){return r.find(e=>typeof e=="number"&&Number.isFinite(e))}a(k,"numberField");function E(...r){return r.find(e=>typeof e=="boolean")}a(E,"booleanField");function rt(...r){for(let e of r){if(typeof e=="number"&&Number.isFinite(e))return e;if(e!==null&&typeof e=="object"&&!Array.isArray(e))return Jt(e)}}a(rt,"contextWindowField");function Jt(r){let e={};for(let[t,s]of Object.entries(r)){if(t==="supportedLengths"){Array.isArray(s)&&(e.supportedLengths=s.filter(n=>typeof n=="number"&&Number.isFinite(n)));continue}if(t==="defaultLength"){typeof s=="number"&&Number.isFinite(s)&&(e.defaultLength=s);continue}Object.defineProperty(e,t,{value:s,writable:!0,enumerable:!0,configurable:!0})}return e}a(Jt,"normalizeContextWindowObject");function st(r){if(!r||typeof r!="object")return;let e=r,t=Array.isArray(e.input)?e.input.filter(n=>typeof n=="string"):void 0,s=Array.isArray(e.output)?e.output.filter(n=>typeof n=="string"):void 0;return t?.length||s?.length?{...t?.length?{input:t}:{},...s?.length?{output:s}:{}}:void 0}a(st,"modalitiesField");function nt(r){if(!r||typeof r!="object")return;let t=Object.entries(r).filter(([,s])=>typeof s=="boolean");return t.length?Object.fromEntries(t):void 0}a(nt,"capabilitiesField");function it(r){if(!r||typeof r!="object")return;let e=r,t={...m(e.currency)?{currency:e.currency}:{},...k(e.inputPerMillionTokens)!==void 0?{inputPerMillionTokens:e.inputPerMillionTokens}:{},...k(e.outputPerMillionTokens)!==void 0?{outputPerMillionTokens:e.outputPerMillionTokens}:{},...m(e.displayText)?{displayText:e.displayText}:{}};return Object.keys(t).length?t:void 0}a(it,"pricingField");function ot(r){if(!r||typeof r!="object")return;let e=r,t={},s=m(e.effort);s!==void 0&&(t.effort=s);let n=m(e.defaultEffort);n!==void 0&&(t.defaultEffort=n),Array.isArray(e.supportedEfforts)&&(t.supportedEfforts=e.supportedEfforts.filter(c=>typeof c=="string"));let i=m(e.summary);i!==void 0&&(i==="auto"||i==="concise"||i==="detailed")&&(t.summary=i);let o=E(e.canDisableThinking);return o!==void 0&&(t.canDisableThinking=o),Object.keys(t).length>0?t:void 0}a(ot,"reasoningField");function Yt(r){let e=m(r.id,r.ID);if(!e)return null;let t=E(r.enabled,r.Enabled),s=E(r.disabled,r.Disabled),n,i;return t!==void 0?(n=t,s!==void 0&&(i=s)):s!==void 0?(i=s,n=!s):n=!0,{id:e,name:m(r.name,r.Name)??e,...m(r.provider,r.Provider)?{provider:m(r.provider,r.Provider)}:{},...m(r.vendor,r.Vendor)?{vendor:m(r.vendor,r.Vendor)}:{},...m(r.family,r.Family)?{family:m(r.family,r.Family)}:{},...m(r.version,r.Version)?{version:m(r.version,r.Version)}:{},...m(r.description,r.Description)?{description:m(r.description,r.Description)}:{},...m(r.descriptionZh,r.DescriptionZh)?{descriptionZh:m(r.descriptionZh,r.DescriptionZh)}:{},...m(r.descriptionEn,r.DescriptionEn)?{descriptionEn:m(r.descriptionEn,r.DescriptionEn)}:{},...m(r.iconUrl,r.IconURL)?{iconUrl:m(r.iconUrl,r.IconURL)}:{},...rt(r.contextWindow,r.ContextWindow)!==void 0?{contextWindow:rt(r.contextWindow,r.ContextWindow)}:{},...k(r.maxInputTokens,r.MaxInputTokens)!==void 0?{maxInputTokens:k(r.maxInputTokens,r.MaxInputTokens)}:{},...k(r.maxOutputTokens,r.MaxOutputTokens)!==void 0?{maxOutputTokens:k(r.maxOutputTokens,r.MaxOutputTokens)}:{},...st(r.modalities??r.Modalities)?{modalities:st(r.modalities??r.Modalities)}:{},...nt(r.capabilities??r.Capabilities)?{capabilities:nt(r.capabilities??r.Capabilities)}:{},enabled:n,...i!==void 0?{disabled:i}:{},...E(r.isDefault,r.IsDefault)!==void 0?{isDefault:E(r.isDefault,r.IsDefault)}:{},...k(r.sortOrder,r.SortOrder)!==void 0?{sortOrder:k(r.sortOrder,r.SortOrder)}:{},...it(r.pricing??r.Pricing)?{pricing:it(r.pricing??r.Pricing)}:{},...m(r.credits,r.Credits)?{credits:m(r.credits,r.Credits)}:{},...k(r.maxAllowedSize,r.MaxAllowedSize)!==void 0?{maxAllowedSize:k(r.maxAllowedSize,r.MaxAllowedSize)}:{},...E(r.disabledMultimodal,r.DisabledMultimodal)!==void 0?{disabledMultimodal:E(r.disabledMultimodal,r.DisabledMultimodal)}:{},...E(r.supportsImages,r.SupportsImages)!==void 0?{supportsImages:E(r.supportsImages,r.SupportsImages)}:{},...E(r.supportsToolCall,r.SupportsToolCall)!==void 0?{supportsToolCall:E(r.supportsToolCall,r.SupportsToolCall)}:{},...E(r.supportsReasoning,r.SupportsReasoning)!==void 0?{supportsReasoning:E(r.supportsReasoning,r.SupportsReasoning)}:{},...E(r.onlyReasoning,r.OnlyReasoning)!==void 0?{onlyReasoning:E(r.onlyReasoning,r.OnlyReasoning)}:{},...ot(r.reasoning??r.Reasoning)?{reasoning:ot(r.reasoning??r.Reasoning)}:{},...k(r.temperature,r.Temperature)!==void 0?{temperature:k(r.temperature,r.Temperature)}:{},...k(r.top_k,r.Top_K)!==void 0?{top_k:k(r.top_k,r.Top_K)}:{},...k(r.top_p,r.Top_P)!==void 0?{top_p:k(r.top_p,r.Top_P)}:{},...k(r.repetition_penalty,r.Repetition_Penalty)!==void 0?{repetition_penalty:k(r.repetition_penalty,r.Repetition_Penalty)}:{}}}a(Yt,"normalizeModel");function Te(r){return r.name||r.id}a(Te,"getModelDisplayName");function Oe(r,e){return r.capabilities?.[e]}a(Oe,"getModelCapability");var he=class{static{a(this,"ModelsAPI")}baseUrl;fetch;constructor(e,t){this.baseUrl=e,this.fetch=t}async list(e){let t;try{t=await this.fetch(`${this.baseUrl}/models`,{method:"GET",headers:{Accept:"application/json"},signal:e})}catch(c){throw c instanceof Error&&c.name==="AbortError"?c:new x({message:`Network error: ${c?.message??"unknown"}`,type:"server_error",param:null,code:"gateway_network_error"},{cause:c})}if(!t.ok)throw await Ae(t);let s=await t.text(),n;try{n=JSON.parse(s)}catch{throw new x({message:"Failed to parse models response: invalid JSON",type:"server_error",param:null,code:"gateway_invalid_response"})}let i=Array.isArray(n)?n:Array.isArray(n?.data)?n.data:[],o=[];for(let c of i){let u=Yt(c);u&&o.push(u)}return o}};async function Ae(r){let e=await r.text().catch(()=>""),t;try{let i=JSON.parse(e);if(i&&typeof i=="object"&&i.error){let o=i.error;t={message:typeof o.message=="string"?o.message:`HTTP ${r.status}`,type:typeof o.type=="string"?o.type:"server_error",param:o.param===void 0?null:o.param,code:o.code===void 0?null:o.code}}else t={message:typeof i=="string"?i:`HTTP ${r.status}`,type:"server_error",param:null,code:null}}catch{t={message:e||`HTTP ${r.status}`,type:"server_error",param:null,code:null}}let s=r.headers.get("x-request-id")??void 0,n=tt(r.headers.get("retry-after"));return new x(t,{status:r.status,requestId:s,retryAfterMs:n})}a(Ae,"httpError");var fe=class{static{a(this,"Utf8Decoder")}codePoint=0;bytesNeeded=0;bytesSeen=0;lowerBoundary=128;upperBoundary=191;bomSeen=!1;streaming=!1;resetSequence(){this.codePoint=0,this.bytesNeeded=0,this.bytesSeen=0,this.lowerBoundary=128,this.upperBoundary=191}decode(e=new Uint8Array,t={}){this.streaming||(this.resetSequence(),this.bomSeen=!1),this.streaming=t.stream===!0;let s="",n=a(i=>{!this.bomSeen&&(this.bomSeen=!0,i===65279)||(s+=String.fromCodePoint(i))},"emit");for(let i=0;i<e.length;i++){let o=e[i];if(this.bytesNeeded===0){o<=127?n(o):o>=194&&o<=223?(this.bytesNeeded=1,this.codePoint=o&31):o>=224&&o<=239?(this.bytesNeeded=2,this.codePoint=o&15,o===224&&(this.lowerBoundary=160),o===237&&(this.upperBoundary=159)):o>=240&&o<=244?(this.bytesNeeded=3,this.codePoint=o&7,o===240&&(this.lowerBoundary=144),o===244&&(this.upperBoundary=143)):n(65533);continue}if(o<this.lowerBoundary||o>this.upperBoundary){this.resetSequence(),n(65533),i--;continue}this.lowerBoundary=128,this.upperBoundary=191,this.codePoint=this.codePoint<<6|o&63,this.bytesSeen++,this.bytesSeen===this.bytesNeeded&&(n(this.codePoint),this.resetSequence())}return!this.streaming&&this.bytesNeeded>0&&(n(65533),this.resetSequence()),s}};var Xt=class{static{a(this,"SSEDecoder")}event=null;dataParts=[];decode(e){let t=e;if(t.endsWith("\r")&&(t=t.slice(0,-1)),t===""){if(this.event===null&&this.dataParts.length===0)return null;let o={event:this.event,data:this.dataParts.join(`
+`)};return this.event=null,this.dataParts=[],o}if(t.startsWith(":"))return null;let s=t.indexOf(":"),n,i;if(s===-1)n=t,i="";else{n=t.slice(0,s);let o=t.slice(s+1);o.startsWith(" ")&&(o=o.slice(1)),i=o}return n==="event"?this.event=i:n==="data"&&this.dataParts.push(i),null}flush(){if(this.event===null&&this.dataParts.length===0)return null;let e={event:this.event,data:this.dataParts.join(`
+`)};return this.event=null,this.dataParts=[],e}},Qt=class{static{a(this,"LineDecoder")}buffer=new Uint8Array;decoder;constructor(){this.decoder=typeof TextDecoder>"u"?new fe:new TextDecoder("utf-8")}decode(e){let t=new Uint8Array(this.buffer.length+e.length);t.set(this.buffer),t.set(e,this.buffer.length),this.buffer=t;let s=[],n=0;for(let i=0;i<this.buffer.length;i++)if(this.buffer[i]===10||this.buffer[i]===13){let o=this.buffer.subarray(n,i),c=this.decoder.decode(o,{stream:!0});s.push(c),this.buffer[i]===13&&i+1<this.buffer.length&&this.buffer[i+1]===10&&i++,n=i+1}return n>0&&(this.buffer=this.buffer.slice(n)),s}flush(){if(this.buffer.length===0){let t=this.decoder.decode();return t?[t]:[]}let e=this.decoder.decode(this.buffer,{stream:!1});return this.buffer=new Uint8Array,e?[e]:[]}},at="[DONE]";async function*ct(r,e){let t=new Xt,s=new Qt,n=r.getReader(),i=!1,o=a(()=>{i=!0,n.cancel().catch(()=>{})},"onAbort");if(e){if(e.aborted)return;e.addEventListener("abort",o,{once:!0})}try{for(;;){if(i)return;let u;try{u=await n.read()}catch(f){if(i||f instanceof Error&&f.name==="AbortError")return;throw f}let{done:d,value:l}=u;if(d)break;for(let f of s.decode(l)){let g=t.decode(f);g&&(yield g)}}for(let u of s.flush()){let d=t.decode(u);d&&(yield d)}let c=t.flush();c&&(yield c)}finally{e&&e.removeEventListener("abort",o);try{n.releaseLock()}catch{}}}a(ct,"iterSSEEvents");function Zt(r,e){let t=e?{requestId:e}:{};try{let s=JSON.parse(r);if(s&&typeof s=="object"){let n=s.error??s;if(n&&typeof n=="object")return new x({message:typeof n.message=="string"?n.message:"Stream error",type:typeof n.type=="string"?n.type:"server_error",param:n.param===void 0?null:n.param,code:n.code===void 0?null:n.code},t)}}catch{}return new x({message:r||"Stream error",type:"server_error",param:null,code:null},t)}a(Zt,"extractSSEError");var pe=class{static{a(this,"ChatCompletionsAPI")}baseUrl;fetch;constructor(e,t){this.baseUrl=e,this.fetch=t}create(e){if(e.stream!==!0)throw new x({message:"stream must be true; non-streaming chat completions are not supported",type:"invalid_request_error",param:"stream",code:"request_stream_required"});return this.createStreaming(e)}async*createStreaming(e){let{signal:t,conversationId:s,...n}=e;n.stream=!0;let i;try{i=await this.fetch(`${this.baseUrl}/chat/completions`,{method:"POST",headers:{Accept:"text/event-stream","Content-Type":"application/json",...s!==void 0?{"X-Conversation-ID":s}:{}},body:JSON.stringify(n),signal:t})}catch(d){if(d instanceof Error&&d.name==="AbortError")return;throw new x({message:`Network error: ${d?.message??"unknown"}`,type:"server_error",param:null,code:"gateway_network_error"},{cause:d})}if(!i.ok)throw await Ae(i);if(!i.body)throw new x({message:"Response body is empty \u2014 streaming not supported",type:"server_error",param:null,code:"gateway_invalid_response"},{requestId:i.headers.get("x-request-id")??void 0});let o=i.headers.get("x-request-id")??void 0,c=!1,u=!1;try{for await(let d of ct(i.body,t)){if(d.event==="error")throw u=!0,Zt(d.data,o);if(d.event===null||d.event===""){if(d.data===at){c=!0;return}if(!d.data)continue;let l;try{l=JSON.parse(d.data)}catch{throw u=!0,new x({message:`Failed to parse SSE data: ${d.data}`,type:"server_error",param:null,code:"gateway_invalid_response"},{requestId:o})}if(l&&typeof l=="object"&&"error"in l){u=!0;let f=l.error;throw new x({message:typeof f?.message=="string"?f.message:"Stream error",type:typeof f?.type=="string"?f.type:"server_error",param:f?.param===void 0?null:f.param,code:f?.code===void 0?null:f.code},{requestId:o})}yield l}}}catch(d){if(d instanceof Error&&d.name==="AbortError")return;throw u=!0,d}if(!c&&!u&&!t?.aborted)throw new x({message:"\u6D41\u5F0F\u54CD\u5E94\u4E2D\u65AD\u3002",type:"server_error",param:null,code:"gateway_stream_interrupted"},{requestId:o})}};var M=class{static{a(this,"LlmModule")}fetch;baseUrl;models;chat;constructor(e,t){this.fetch=t,this.baseUrl=`${e.endpoint}${R.llm}`,this.models=new he(this.baseUrl,this.fetch),this.chat={completions:new pe(this.baseUrl,this.fetch)}}};var F=class extends Error{static{a(this,"StorageError")}__isStorageError=!0;namespace;status;statusCode;constructor(e,t="storage",s,n){super(e),this.namespace=t,this.name=t==="vectors"?"StorageVectorsError":"StorageError",this.status=s,this.statusCode=n}toJSON(){return{name:this.name,message:this.message,status:this.status,statusCode:this.statusCode}}};function U(r){return typeof r=="object"&&r!==null&&"__isStorageError"in r}a(U,"isStorageError");var C=class extends F{static{a(this,"StorageApiError")}status;statusCode;code;constructor(e,t,s,n="storage",i){super(e,n,t,s),this.name=n==="vectors"?"StorageVectorsApiError":"StorageApiError",this.status=t,this.statusCode=s,this.code=i}toJSON(){return{...super.toJSON(),code:this.code}}},q=class extends F{static{a(this,"StorageUnknownError")}originalError;constructor(e,t,s="storage"){super(e,s),this.name=s==="vectors"?"StorageVectorsUnknownError":"StorageUnknownError",this.originalError=t}};function L(r,e,t){let s={...r},n=e.toLowerCase();for(let i of Object.keys(s))i.toLowerCase()===n&&delete s[i];return s[n]=t,s}a(L,"setHeader");function ut(r){let e={};for(let[t,s]of Object.entries(r))e[t.toLowerCase()]=s;return e}a(ut,"normalizeHeaders");var dt=a(r=>r?(...e)=>r(...e):(...e)=>fetch(...e),"resolveFetch");var lt=a(r=>{if(typeof r!="object"||r===null)return!1;let e=Object.getPrototypeOf(r);return(e===null||e===Object.prototype||Object.getPrototypeOf(e)===null)&&!(Symbol.toStringTag in r)&&!(Symbol.iterator in r)},"isPlainObject"),me=a(r=>{if(Array.isArray(r))return r.map(t=>me(t));if(typeof r=="function"||r!==Object(r))return r;let e={};return Object.entries(r).forEach(([t,s])=>{let n=t.replace(/([-_][a-z])/gi,i=>i.toUpperCase().replace(/[-_]/g,""));e[n]=me(s)}),e},"recursiveToCamel");var ht=a(r=>r.split("/").map(encodeURIComponent).join("/"),"encodeStoragePath");var ft=a(r=>{if(typeof r=="object"&&r!==null){let e=r;if(typeof e.msg=="string")return e.msg;if(typeof e.message=="string")return e.message;if(typeof e.error_description=="string")return e.error_description;if(typeof e.error=="string")return e.error;if(typeof e.error=="object"&&e.error!==null){let t=e.error;if(typeof t.message=="string")return t.message}}return JSON.stringify(r)},"_getErrorMessage"),er=a(async(r,e,t,s)=>{if(r!==null&&typeof r=="object"&&"json"in r&&typeof r.json=="function"){let i=r,o=parseInt(String(i.status),10);Number.isFinite(o)||(o=500),i.json().then(c=>{let u=c?.statusCode||c?.code||o+"";e(new C(ft(c),o,u,s,c?.code))}).catch(()=>{let c=o+"",u=i.statusText||`HTTP ${o} error`;e(new C(u,o,c,s))})}else e(new q(ft(r),r,s))},"handleError"),tr=a((r,e,t,s)=>{let n={method:r,headers:e?.headers||{}};if(r==="GET"||r==="HEAD"||!s)return{...n,...t};if(lt(s)){let i=e?.headers||{},o;for(let[c,u]of Object.entries(i))c.toLowerCase()==="content-type"&&(o=u);n.headers=L(i,"Content-Type",o??"application/json"),n.body=JSON.stringify(s)}else n.body=s;return e?.duplex&&(n.duplex=e.duplex),{...n,...t}},"_getRequestParams");async function Y(r,e,t,s,n,i,o){return new Promise((c,u)=>{r(t,tr(e,s,n,i)).then(d=>{if(!d.ok)throw d;if(s?.noResolveJson)return d;if(o==="vectors"){let l=d.headers.get("content-type");if(d.headers.get("content-length")==="0"||d.status===204)return{};if(!l||!l.includes("application/json"))return{}}return d.json()}).then(d=>c(d)).catch(d=>er(d,u,s,o))})}a(Y,"_handleRequest");function pt(r="storage"){return{get:a(async(e,t,s,n)=>Y(e,"GET",t,s,n,void 0,r),"get"),post:a(async(e,t,s,n,i)=>Y(e,"POST",t,n,i,s,r),"post"),put:a(async(e,t,s,n,i)=>Y(e,"PUT",t,n,i,s,r),"put"),head:a(async(e,t,s,n)=>Y(e,"HEAD",t,{...s,noResolveJson:!0},n,void 0,r),"head"),remove:a(async(e,t,s,n,i)=>Y(e,"DELETE",t,n,i,s,r),"remove")}}a(pt,"createFetchApi");var rr=pt("storage"),{get:Re,post:$,put:$e,head:mt,remove:Ue}=rr,Ms=pt("vectors");var X=class{static{a(this,"BaseApiClient")}url;headers;fetch;shouldThrowOnError=!1;namespace;constructor(e,t={},s,n="storage"){this.url=e,this.headers=ut(t),this.fetch=dt(s),this.namespace=n}throwOnError(){return this.shouldThrowOnError=!0,this}setHeader(e,t){return this.headers=L(this.headers,e,t),this}async handleOperation(e){try{return{data:await e(),error:null}}catch(t){if(this.shouldThrowOnError)throw t;if(U(t))return{data:null,error:t};throw t}}};var Q=class{static{a(this,"StreamDownloadBuilder")}downloadFn;shouldThrowOnError;[Symbol.toStringTag]="StreamDownloadBuilder";promise=null;constructor(e,t){this.downloadFn=e,this.shouldThrowOnError=t}then(e,t){return this.getPromise().then(e,t)}catch(e){return this.getPromise().catch(e)}finally(e){return this.getPromise().finally(e)}getPromise(){return this.promise||(this.promise=this.execute()),this.promise}async execute(){try{return{data:(await this.downloadFn()).body,error:null}}catch(e){if(this.shouldThrowOnError)throw e;if(U(e))return{data:null,error:e};throw e}}};var Z=class{static{a(this,"BlobDownloadBuilder")}downloadFn;shouldThrowOnError;[Symbol.toStringTag]="BlobDownloadBuilder";promise=null;constructor(e,t){this.downloadFn=e,this.shouldThrowOnError=t}asStream(){return new Q(this.downloadFn,this.shouldThrowOnError)}then(e,t){return this.getPromise().then(e,t)}catch(e){return this.getPromise().catch(e)}finally(e){return this.getPromise().finally(e)}getPromise(){return this.promise||(this.promise=this.execute()),this.promise}async execute(){try{return{data:await(await this.downloadFn()).blob(),error:null}}catch(e){if(this.shouldThrowOnError)throw e;if(U(e))return{data:null,error:e};throw e}}};var Ie={limit:100,offset:0,sortBy:{column:"name",order:"asc"}},gt={cacheControl:"3600",contentType:"text/plain;charset=UTF-8",upsert:!1},ee=class extends X{static{a(this,"StorageFileApi")}bucketId;constructor(e,t={},s,n){super(e,t,n,"storage"),this.bucketId=s}async uploadOrUpdate(e,t,s,n){return this.handleOperation(async()=>{let i,o={...gt,...n},c={...this.headers,...e==="POST"&&{"x-upsert":String(o.upsert)}},u=o.metadata;if(typeof Blob<"u"&&s instanceof Blob?(i=new FormData,i.append("cacheControl",o.cacheControl),u&&i.append("metadata",this.encodeMetadata(u)),i.append("",s)):typeof FormData<"u"&&s instanceof FormData?(i=s,i.has("cacheControl")||i.append("cacheControl",o.cacheControl),u&&!i.has("metadata")&&i.append("metadata",this.encodeMetadata(u))):(i=s,c["cache-control"]=`max-age=${o.cacheControl}`,c["content-type"]=o.contentType,u&&(c["x-metadata"]=this.toBase64(this.encodeMetadata(u))),(typeof ReadableStream<"u"&&i instanceof ReadableStream||i&&typeof i=="object"&&"pipe"in i&&typeof i.pipe=="function")&&!o.duplex&&(o.duplex="half")),n?.headers)for(let[g,y]of Object.entries(n.headers))c=L(c,g,y);let d=this._removeEmptyFolders(t),l=this._getFinalPath(d),f=await(e=="PUT"?$e:$)(this.fetch,`${this.url}/object/${l}`,i,{headers:c,...o?.duplex?{duplex:o.duplex}:{}});return{path:d,id:f.Id,fullPath:f.Key}})}async upload(e,t,s){return this.uploadOrUpdate("POST",e,t,s)}async uploadToSignedUrl(e,t,s,n){let i=this._removeEmptyFolders(e),o=this._getFinalPath(i),c=new URL(this.url+`/object/upload/sign/${o}`);return c.searchParams.set("token",t),this.handleOperation(async()=>{let u,d={...gt,...n},l={...this.headers,"x-upsert":String(d.upsert)},f=d.metadata;if(typeof Blob<"u"&&s instanceof Blob?(u=new FormData,u.append("cacheControl",d.cacheControl),f&&u.append("metadata",this.encodeMetadata(f)),u.append("",s)):typeof FormData<"u"&&s instanceof FormData?(u=s,u.has("cacheControl")||u.append("cacheControl",d.cacheControl),f&&!u.has("metadata")&&u.append("metadata",this.encodeMetadata(f))):(u=s,l["cache-control"]=`max-age=${d.cacheControl}`,l["content-type"]=d.contentType,f&&(l["x-metadata"]=this.toBase64(this.encodeMetadata(f))),(typeof ReadableStream<"u"&&u instanceof ReadableStream||u&&typeof u=="object"&&"pipe"in u&&typeof u.pipe=="function")&&!d.duplex&&(d.duplex="half")),n?.headers)for(let[y,ne]of Object.entries(n.headers))l=L(l,y,ne);let g=await $e(this.fetch,c.toString(),u,{headers:l,...d?.duplex?{duplex:d.duplex}:{}});return{path:i,fullPath:g.Key}})}async createSignedUploadUrl(e,t){return this.handleOperation(async()=>{let s=this._getFinalPath(e),n={...this.headers};t?.upsert&&(n["x-upsert"]="true");let i=await $(this.fetch,`${this.url}/object/upload/sign/${s}`,{},{headers:n}),o=new URL(this.url+i.url),c=o.searchParams.get("token");if(!c)throw new F("No token returned by API");return{signedUrl:o.toString(),path:e,token:c}})}async update(e,t,s){return this.uploadOrUpdate("PUT",e,t,s)}async move(e,t,s){return this.handleOperation(async()=>await $(this.fetch,`${this.url}/object/move`,{bucketId:this.bucketId,sourceKey:e,destinationKey:t,destinationBucket:s?.destinationBucket},{headers:this.headers}))}async copy(e,t,s){return this.handleOperation(async()=>({path:(await $(this.fetch,`${this.url}/object/copy`,{bucketId:this.bucketId,sourceKey:e,destinationKey:t,destinationBucket:s?.destinationBucket},{headers:this.headers})).Key}))}async createSignedUrl(e,t,s){return this.handleOperation(async()=>{let n=this._getFinalPath(e),i=typeof s?.transform=="object"&&s.transform!==null&&Object.keys(s.transform).length>0,o=await $(this.fetch,`${this.url}/object/sign/${n}`,{expiresIn:t,...i?{transform:s.transform}:{}},{headers:this.headers}),c=new URLSearchParams;s?.download&&c.set("download",s.download===!0?"":s.download),s?.cacheNonce!=null&&c.set("cacheNonce",String(s.cacheNonce));let u=c.toString();return{signedUrl:encodeURI(`${this.url}${o.signedURL}${u?`&${u}`:""}`)}})}async createSignedUrls(e,t,s){return this.handleOperation(async()=>{let n=await $(this.fetch,`${this.url}/object/sign/${this.bucketId}`,{expiresIn:t,paths:e},{headers:this.headers}),i=new URLSearchParams;s?.download&&i.set("download",s.download===!0?"":s.download),s?.cacheNonce!=null&&i.set("cacheNonce",String(s.cacheNonce));let o=i.toString();return n.map(c=>({...c,signedUrl:c.signedURL?encodeURI(`${this.url}${c.signedURL}${o?`&${o}`:""}`):null}))})}download(e,t,s){let i=typeof t?.transform=="object"&&t.transform!==null&&Object.keys(t.transform).length>0?"render/image/authenticated":"object",o=new URLSearchParams;t?.transform&&this.applyTransformOptsToQuery(o,t.transform),t?.cacheNonce!=null&&o.set("cacheNonce",String(t.cacheNonce));let c=o.toString(),u=this._getFinalPath(e),d=a(()=>Re(this.fetch,`${this.url}/${i}/${u}${c?`?${c}`:""}`,{headers:this.headers,noResolveJson:!0},s),"downloadFn");return new Z(d,this.shouldThrowOnError)}async info(e){let t=this._getFinalPath(e);return this.handleOperation(async()=>{let s=await Re(this.fetch,`${this.url}/object/info/${t}`,{headers:this.headers});return me(s)})}async exists(e){let t=this._getFinalPath(e);try{return await mt(this.fetch,`${this.url}/object/${t}`,{headers:this.headers}),{data:!0,error:null}}catch(s){if(this.shouldThrowOnError)throw s;if(U(s)){let n=s instanceof C?s.status:s instanceof q?s.originalError?.status:void 0;if(n!==void 0&&[400,404].includes(n))return{data:!1,error:s}}throw s}}getPublicUrl(e,t){let s=this._getFinalPath(e),n=new URLSearchParams;t?.download&&n.set("download",t.download===!0?"":t.download),t?.transform&&this.applyTransformOptsToQuery(n,t.transform),t?.cacheNonce!=null&&n.set("cacheNonce",String(t.cacheNonce));let i=n.toString(),c=typeof t?.transform=="object"&&t.transform!==null&&Object.keys(t.transform).length>0?"render/image":"object";return{data:{publicUrl:encodeURI(`${this.url}/${c}/public/${s}`)+(i?`?${i}`:"")}}}async remove(e){return this.handleOperation(async()=>await Ue(this.fetch,`${this.url}/object/${this.bucketId}`,{prefixes:e},{headers:this.headers}))}async purgeCache(e,t,s){return this.handleOperation(async()=>{let n=ht(this._getFinalPath(e)),i=new URLSearchParams;t?.transformations&&i.set("transformations","true");let o=i.toString();return await Ue(this.fetch,`${this.url}/cdn/${n}${o?`?${o}`:""}`,{},{headers:this.headers},s)})}async list(e,t,s){return this.handleOperation(async()=>{let n=t?.sortBy?{...Ie.sortBy,...t.sortBy}:Ie.sortBy,i={...Ie,...t,sortBy:n,prefix:e||""};return await $(this.fetch,`${this.url}/object/list/${this.bucketId}`,i,{headers:this.headers},s)})}async listV2(e,t){return this.handleOperation(async()=>{let s={...e};return await $(this.fetch,`${this.url}/object/list-v2/${this.bucketId}`,s,{headers:this.headers},t)})}encodeMetadata(e){return JSON.stringify(e)}toBase64(e){return typeof Buffer<"u"?Buffer.from(e).toString("base64"):btoa(e)}_getFinalPath(e){return`${this.bucketId}/${e.replace(/^\/+/,"")}`}_removeEmptyFolders(e){return e.replace(/^\/|\/$/g,"").replace(/\/+/g,"/")}applyTransformOptsToQuery(e,t){return t.width&&e.set("width",t.width.toString()),t.height&&e.set("height",t.height.toString()),t.resize&&e.set("resize",t.resize),t.format&&e.set("format",t.format),t.quality&&e.set("quality",t.quality.toString()),e}};var yt="2.112.3";var bt={"X-Client-Info":`storage-js/${yt}`};var W="runtime",ge=600,ye=3600,w=class extends Error{static{a(this,"CloudStoragePathError")}constructor(e){super(e),this.name="CloudStoragePathError"}},te=class{static{a(this,"WorkBuddyStorageDownload")}blob;stream;[Symbol.toStringTag]="WorkBuddyStorageDownload";constructor(e,t){this.blob=e,this.stream=t}asStream(){return this.stream()}then(e,t){return this.blob().then(e,t)}catch(e){return this.blob().catch(e)}finally(e){return this.blob().finally(e)}},H=class{static{a(this,"WorkBuddyStorageBucket")}fileApi;constructor(e){this.fileApi=e}upload(e,t,s){return _(this.fileApi.upload(v(e),t,s))}update(e,t,s){return _(this.fileApi.update(v(e),t,s))}list(e="",t){return _(this.fileApi.list(St(e),t))}listPage(e){return _(this.fileApi.listV2({...e,prefix:St(e?.prefix??"")}))}info(e){return _(this.fileApi.info(v(e)))}async exists(e){let t=await this.fileApi.exists(v(e));return t.error?{data:null,error:Et(t.error)}:{data:t.data,error:null}}download(e){let t=this.fileApi.download(v(e));return new te(()=>_(t),()=>_(t.asStream()))}remove(e){if(e.length===0)throw new w("remove requires at least one object path.");return _(this.fileApi.remove(e.map(v)))}copy(e,t){return _(this.fileApi.copy(v(e),v(t)))}move(e,t){return _(this.fileApi.move(v(e),v(t)))}createSignedUrl(e,t=ge){return _(this.fileApi.createSignedUrl(v(e),kt(t)))}createSignedUrls(e,t=ge){if(e.length===0)throw new w("createSignedUrls requires at least one object path.");return _(this.fileApi.createSignedUrls(e.map(v),kt(t)))}createSignedUploadUrl(e,t){return _(this.fileApi.createSignedUploadUrl(v(e),{upsert:t?.upsert??!1}))}uploadToSignedUrl(e,t,s,n){if(!t)throw new w("signed upload token is required.");return _(this.fileApi.uploadToSignedUrl(v(e),t,s,n))}},re=class extends H{static{a(this,"WorkBuddyStorageModule")}runtime;constructor(e){let s=e.from(W);super(s),this.runtime=new H(s)}from(e=W){if(e!==W)throw new w(`Only the "${W}" storage bucket is available.`);return this.runtime}userPath(e,t){return wt("users",e,t)}sharedPath(e,t){return wt("shared",e,t)}};function xt(r,e){let t={from:a(s=>new ee(`${r.endpoint}${R.storage}`,bt,s,e),"from")};return new re(t)}a(xt,"createStorageModule");function wt(r,e,t){let s=sr(e,"owner/user id"),n=Ce(t,!1);return v(`${r}/${s}/${n}`)}a(wt,"scopedPath");function v(r){let e=Ce(r,!1);if(!e.includes("/"))throw new w("Object paths must use users/<uid>/... or shared/<ownerUid>/....");let[t,s,...n]=e.split("/");if(t!=="users"&&t!=="shared"||!s||n.length===0)throw new w("Object paths must use users/<uid>/... or shared/<ownerUid>/....");return e}a(v,"validateObjectPath");function St(r){if(r==="")return"";let e=Ce(r,!0),[t,s]=e.split("/");if(t==="shared"&&!s)return"shared";if(t!=="users"&&t!=="shared"||!s)throw new w("List prefixes must start with users/<uid> or shared/<ownerUid>.");return e}a(St,"validateObjectPrefix");function Ce(r,e){if(typeof r!="string"||r.trim()==="")throw new w("Storage path must be a non-empty relative path.");let t=r.trim();for(let i=0;i<3;i+=1)try{let o=decodeURIComponent(t);if(o===t)break;t=o}catch{throw new w("Storage path contains invalid URL encoding.")}if(t.startsWith("/")||t.includes("\\")||t.includes("\0")||t.includes("//")||!e&&t.endsWith("/"))throw new w("Storage path is not a safe relative object path.");let s=e?t.replace(/\/+$/,""):t;if(s.split("/").some(i=>i===""||i==="."||i===".."))throw new w("Storage path traversal is not allowed.");return s}a(Ce,"validatePath");function sr(r,e){if(!r)throw new w(`${e} is not a valid storage path segment.`);let t=r;for(let s=0;s<3;s+=1)try{let n=decodeURIComponent(t);if(n===t)break;t=n}catch{throw new w(`${e} contains invalid URL encoding.`)}if(t.includes("/")||t.includes("\\")||t.includes("\0")||t==="."||t==="..")throw new w(`${e} is not a valid storage path segment.`);return t}a(sr,"validatePathSegment");function kt(r){if(!Number.isInteger(r)||r<=0||r>ye)throw new w(`Signed URL expiry must be an integer between 1 and ${ye} seconds.`);return r}a(kt,"validateSignedURLTTL");async function _(r){let e=await r;return e.error?{data:null,error:Et(e.error)}:e.data===null?{data:null,error:{name:"CloudStorageResponseError",message:"Storage API returned neither data nor an error."}}:{data:e.data,error:null}}a(_,"mapStorageResult");function Et(r){if(r instanceof Error){let e=r;return{name:e.name,message:e.message,status:e.status,statusCode:e.statusCode,code:e.code,cause:r}}return{name:"CloudStorageError",message:String(r),cause:r}}a(Et,"normalizeStorageError");var se=class{static{a(this,"WorkBuddyCloudClient")}config;database;auth;storage;llm;constructor(e,t={}){this.config=e,this.auth=new D(e,we(e,oe),{storage:t.storage,workBuddyMiniProgram:t.workBuddyMiniProgram});let s=we(e,()=>this.auth.getAccessToken());this.database=et(e,s),this.storage=xt(e,s),this.llm=new M(e,s)}get endpoint(){return this.config.endpoint}get oauthRelayBaseUrl(){return this.config.oauthRelayBaseUrl}};function vt(r){return new se(je(r),{storage:r.storage})}a(vt,"createWorkBuddyCloud");function Pt(r){return r.kind==="unauthenticated"||r.code==="invalid_grant"}a(Pt,"shouldClearCredentials");return $t(nr);})();
+
+</script>
+<script>
+// 内置已核好的门店：[店名,地址,抖音,团购,美团,分级,电话,证据链接]
+var PRESET=[["喜家德虾仁水饺(黄岛青医附院正合汇店)","山东省青岛市黄岛区长江路街道五台山路1268号正合汇生活广场一楼(青医附院门诊对面)","有","有","","重点跑","",""],["悦港海鲜·青岛菜·海肠捞饭(五台山路店)","山东省青岛市黄岛区长江路街道万科新都会五台山路1416号","有","","","重点跑","0532-86762799",""],["长新家和宴·34年青岛老菜·手作水饺(五台山路店)","山东省青岛市黄岛区长江路街道五台山路662号(近高科技创业中心)","","","有","可以跑","",""],["都源家宴小厨·小船海鲜·鲅鱼汤饺(三美云街店)","山东省青岛市黄岛区长江路街道香江瑞城78-16号商铺","有","有","有","重点跑","0532-86895252",""],["吕氏疙瘩汤·胶东小海鲜(西海岸江山南路店)","山东省青岛市黄岛区长江路街道江山南路506号(汉庭酒店对面)","有","有","","重点跑","",""],["半天妖青花椒烤鱼(维客运海城店)","山东省青岛市黄岛区长江路街道香江路127号维客运海城购物中心F4","有","","","重点跑","",""],["RICO莱可墨西哥西餐厅(保税区店)","山东省青岛市黄岛区寿峰支路6号闯创驿(兰溪路)","","","有","可以跑","13361287808",""],["半天妖青花椒烤鱼(黄岛正合汇店)","山东省青岛市黄岛区长江路街道五台山路1268号3层302号","有","","","重点跑","",""],["李连贵熏肉大饼(太行山路分店)","山东省青岛市黄岛区长江路街道太行山路525号","","","","不建议","0532-66822112",""],["博山酱猪头肉","山东省青岛市黄岛区长江路街道大旭山路","","","","不建议","",""],["丰禾市集(保税区店)","山东省青岛市黄岛区长江路街道漩湾路66号","有","","","重点跑","",""],["彤德莱火锅(香江路店)","山东省青岛市黄岛区长江路街道香江路","有","","","重点跑","18866233515",""],["东门龙虾·青岛菜(保税区店)","山东省青岛市黄岛区长江路街道太行山一支路76号附近","有","","有","重点跑","",""],["泥锅小黄牛(黄岛店)","山东省青岛市黄岛区长江路街道太行山路551号中泰兴业产业园","有","有","","重点跑","17667638278",""],["三旺成辣子鸡(钱塘江路店)","山东省青岛市黄岛区长江路街道钱塘江路市场中段路西","","","","不建议","15964250016",""],["丽博源成一锅羊蝎子","山东省青岛市黄岛区长江路街道钱塘江支路23号1单元101户","","","","未核","",""],["野火大油边","山东省青岛市黄岛区长江路街道五台山路609号","","","","不建议","",""],["要麻川小馆(太行山路店)","山东省青岛市黄岛区长江路街道太行山路549号1003户","","","有","可以跑","19819991166",""],["必胜客(香江路店)","山东省青岛市黄岛区长江路街道香江路127号维客运海城购物中心F1","有","","","重点跑","",""],["渝井巷重庆老火锅(青岛西海岸店)","山东省青岛市黄岛区长江路街道太行山路272号附近","","","","不建议","",""],["佳二妞烤骨头·小串(五台山路店)","山东省青岛市黄岛区长江路街道五台山路贵信花园106号","有","","","重点跑","53258723366",""],["麦当劳(五台山路店)","山东省青岛市黄岛区长江路街道五台山路1268号","有","","有","重点跑","0532-86722369",""],["刘一碗羊汤行家(青岛五台山路店)","山东省青岛市黄岛区长江路街道五台山路1442、1444号","有","","","重点跑","18724771055",""]];
+var $=function(id){return document.getElementById(id)};
+function esc(s){return (s||'').replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+// 已去标记：云端共享池，所有人互相可见（按店名全局去重）
+var CLOUD=null, CLOUD_OK=false;
+try{
+  CLOUD=WorkBuddyCloud.createWorkBuddyCloud({
+    endpoint: location.origin,
+    oauthRelayBaseUrl:'https://www.workbuddy.cn/v2/as/genie-baas/oauth',
+    publishableKey:'YOUR_PUBLISHABLE_KEY'
+  });
+  CLOUD_OK=true;
+}catch(e){}
+// PostgREST builder 只有 then（thenable），没有 catch；直接挂 .catch 会抛错被吞。
+// 统一用 Promise.resolve 包一层，失败时给看得见的提示。
+function q(p){
+  return Promise.resolve(p).then(function(res){
+    if(res&&res.error)$('fMsg').textContent='没同步到云端：'+(res.error.message||res.error);
+    return res;
+  },function(e){
+    $('fMsg').textContent='没同步到云端：'+((e&&e.message)||'网络失败');
+    return null;
+  });
+}
+var GONE={}, ADDR_FIX={}, CAT_FIX={};
+// 备注 / ABC等级 / 门头照：云端共享，所有推广员互相可见
+var NOTES={}, GRADES={}, HASPHOTO={}, PHOTO_DATA={};
+var IMPORTED=[], IMP_LOC=null;
+var FILLER='';
+try{FILLER=localStorage.getItem('zhaodian_filler')||''}catch(e){}
+function isGone(n){return !!GONE[n]}
+// 按日期查当天所有标记记录（各云端表都有 created_at）
+function loadMarks(){
+  var d=$('markDate').value;
+  if(!d){$('markList').innerHTML='<div class="empty">先选日期</div>';return}
+  if(!CLOUD_OK){$('markList').innerHTML='<div class="empty">云端没连上</div>';return}
+  $('markList').innerHTML='<div class="empty">查询中…</div>';
+  var src=[
+    ['标成功','store_marks','store_name,marked_by,created_at',function(r){return (r.marked_by||'')}],
+    ['改地址','store_address_fixes','store_name,address,marked_by,created_at',function(r){return (r.address||'')}],
+    ['改分类','store_cat_fixes','store_name,cat,marked_by,created_at',function(r){return (r.cat||'')}],
+    ['评级','store_grades','store_name,grade,filler,created_at',function(r){return (r.grade||'')+' · '+(r.filler||'')}],
+    ['备注','store_notes','store_name,note,filler,created_at',function(r){return (r.note||'').slice(0,60)+' · '+(r.filler||'')}],
+    ['门头照','store_photos','store_name,created_at',function(r){return '已上传'}],
+    ['人工导入','store_imports','store_name,filler,created_at',function(r){return (r.filler||'')}]
+  ];
+  Promise.all(src.map(function(s){
+    return CLOUD.database.from(s[1]).select(s[2]).limit(1000).then(function(res){
+      return (res&&res.data||[]).filter(function(r){return (r.created_at||'').slice(0,10)===d}).map(function(r){
+        return {kind:s[0],name:r.store_name,val:s[3](r),t:(r.created_at||'').slice(11,16)};
+      });
+    }).catch(function(){return []});
+  })).then(function(arr){
+    var rows=[].concat.apply([],arr).sort(function(a,b){return a.t<b.t?1:-1});
+    $('markList').innerHTML=rows.length?rows.map(function(r){
+      return '<div class="mark-item"><span class="mt-t">'+esc(r.t)+'</span> <span class="mark-kind">'+esc(r.kind)+'</span><b>'+esc(r.name)+'</b><br><span class="mt-v">'+esc(r.val)+'</span></div>';
+    }).join(''):'<div class="empty">'+d+' 没有标记记录</div>';
+  });
+}
+// 把云端地址修正覆盖到当前门店（_orig 存原始地址，方便恢复）
+function applyAddr(){
+  FOUND.forEach(function(r){
+    if(r._orig===undefined)r._orig=r.address;
+    r.address=ADDR_FIX[r.name]||r._orig;
+  });
+}
+// 把云端分类修正覆盖到当前门店（_origCat 存原始分类）
+function applyCat(){
+  FOUND.forEach(function(r){
+    if(r._origCat===undefined)r._origCat=r.cat;
+    r.cat=CAT_FIX[r.name]||r._origCat;
+  });
+}
+// 本地缓存：挖店结果刷新后还在（云端标记另算）
+var CACHE_KEY='zhaodian_cache_v1';
+function saveCache(area,rows,type){
+  try{localStorage.setItem(CACHE_KEY,JSON.stringify({area:area,type:type||'',at:Date.now(),rows:rows}))}catch(e){}
+}
+function loadCache(){
+  try{
+    var c=JSON.parse(localStorage.getItem(CACHE_KEY)||'null');
+    if(!c||!c.rows)return null;
+    return c;
+  }catch(e){return null}
+}
+// 从云端拉取「已去标记」+「地址修正」
+function loadCloud(){
+  if(!CLOUD_OK)return Promise.resolve(false);
+  IMPORTED=[];
+  return Promise.all([
+    CLOUD.database.from('store_marks').select('store_name').limit(1000).then(function(res){
+      if(res.error)return;
+      var c={};(res.data||[]).forEach(function(r){c[r.store_name]=1});
+      Object.keys(c).forEach(function(k){ if(!GONE[k]) GONE[k]=1; });
+    }).catch(function(){}),
+    CLOUD.database.from('store_address_fixes').select('store_name,address').limit(1000).then(function(res){
+      if(res.error)return;
+      var c={};(res.data||[]).forEach(function(r){if(r.address)c[r.store_name]=r.address});
+      Object.keys(c).forEach(function(k){ if(!(k in ADDR_FIX)) ADDR_FIX[k]=c[k]; });
+      applyAddr();
+    }).catch(function(){}),
+    CLOUD.database.from('store_notes').select('store_name,note,filler').limit(1000).then(function(res){
+      if(res.error)return;
+      var c={};(res.data||[]).forEach(function(r){if(r.note)c[r.store_name]={note:r.note,filler:r.filler||''}});
+      Object.keys(c).forEach(function(k){ if(!NOTES[k]) NOTES[k]=c[k]; });
+    }).catch(function(){}),
+    CLOUD.database.from('store_cat_fixes').select('store_name,cat').limit(1000).then(function(res){
+      if(res.error)return;
+      var c={};(res.data||[]).forEach(function(r){if(r.cat)c[r.store_name]=r.cat});
+      Object.keys(c).forEach(function(k){ if(!(k in CAT_FIX)) CAT_FIX[k]=c[k]; });
+      applyCat();renderFind();
+    }).catch(function(){}),
+    CLOUD.database.from('store_grades').select('store_name,grade,filler').limit(1000).then(function(res){
+      if(res.error)return;
+      var c={};(res.data||[]).forEach(function(r){if(r.grade)c[r.store_name]={grade:r.grade,filler:r.filler||''}});
+      Object.keys(c).forEach(function(k){ if(!GRADES[k]) GRADES[k]=c[k]; });
+    }).catch(function(){}),
+    CLOUD.database.from('store_photos').select('store_name').limit(1000).then(function(res){
+      if(res.error)return;
+      var c={};(res.data||[]).forEach(function(r){c[r.store_name]=1});
+      Object.keys(c).forEach(function(k){ HASPHOTO[k]=1; });
+    }).catch(function(){}),
+    CLOUD.database.from('store_imports').select('*').order('created_at',{ascending:false}).limit(1000).then(function(res){
+      if(res.error)return;
+      IMPORTED=res.data||[];
+    }).catch(function(){})
+  ]).then(function(){mergeImported(IMPORTED);renderFind();return true});
+}
+// 人工导入的店：按当前街道合并，同名不重复；来源固定标记为「人工导入」
+function mergeImported(rows){
+  var area=$('fq').value.trim(),added=false;
+  (rows||[]).forEach(function(r){
+    if(area&&r.area&&r.area!==area)return;
+    if(FOUND.some(function(x){return x.name===r.store_name}))return;
+    FOUND.unshift({
+      name:r.store_name,address:r.address||'',phone:r.phone||'',
+      cat:r.cat||guessCat(r.store_name),rank:r.rank||'未核',
+      dy:!!r.dy,group:!!r.group_signal,mt:!!r.mt,
+      lng:r.lng||'',lat:r.lat||'',
+      source:'人工导入',evidence:[],imported:true
+    });
+    added=true;
+  });
+  if(added)saveCache(area,FOUND,$('ftype').value.trim());
+}
+// WGS-84（手机 GPS）→ GCJ-02（高德/腾讯地图），不转会偏几百米
+function wgs84ToGcj02(lng,lat){
+  var a=6378245.0,ee=0.00669342162296594323;
+  function out(c,x,y){return !(x>73.66&&x<135.05&&y>3.86&&y<53.55)}
+  function tLat(x,y){var r=-100+2*x+3*y+.2*y*y+.1*x*y+.2*Math.sqrt(Math.abs(x));r+=(20*Math.sin(6*x*Math.PI)+20*Math.sin(2*x*Math.PI))*2/3;r+=(20*Math.sin(y*Math.PI)+40*Math.sin(y/3*Math.PI))*2/3;r+=(160*Math.sin(y/12*Math.PI)+320*Math.sin(y*Math.PI/30))*2/3;return r}
+  function tLng(x,y){var r=300+x+2*y+.1*x*x+.1*x*y+.1*Math.sqrt(Math.abs(x));r+=(20*Math.sin(6*x*Math.PI)+20*Math.sin(2*x*Math.PI))*2/3;r+=(20*Math.sin(x*Math.PI)+40*Math.sin(x/3*Math.PI))*2/3;r+=(150*Math.sin(x/12*Math.PI)+300*Math.sin(x/30*Math.PI))*2/3;return r}
+  if(out(0,lng,lat))return {lng:lng,lat:lat};
+  var dLat=tLat(lng-105,lat-35),dLng=tLng(lng-105,lat-35);
+  var rad=lat/180*Math.PI,magic=Math.sin(rad);magic=1-ee*magic*magic;
+  var sq=Math.sqrt(magic);
+  dLat=dLat*180/((a*(1-ee))/(magic*sq)*Math.PI);
+  dLng=dLng*180/(a/sq*Math.cos(rad)*Math.PI);
+  return {lng:+(lng+dLng).toFixed(6),lat:+(lat+dLat).toFixed(6)};
+}
+// 定位导入：拿手机 GPS 坐标（高德 Key 为空拿不到文字地址，坐标照样能导航）
+function locateImport(){
+  if(!navigator.geolocation){$('fMsg').textContent='设备不支持定位';return}
+  $('fMsg').textContent='定位中…';
+  navigator.geolocation.getCurrentPosition(function(p){
+    var g=wgs84ToGcj02(p.coords.longitude,p.coords.latitude);
+    var lat=String(g.lat),lng=String(g.lng);
+    IMP_LOC={lng:lng,lat:lat};
+    $('fMsg').textContent='已定位 '+lat+','+lng+'，正在查地址…';
+    fetch('/api/locate?lng='+encodeURIComponent(lng)+'&lat='+encodeURIComponent(lat))
+      .then(function(r){return r.json()}).catch(function(){return {ok:false}})
+      .then(function(d){
+        if(d&&d.ok&&d.area){
+          if(!$('impAddr').value.trim())$('impAddr').value=d.formatted||d.area;
+          $('fMsg').textContent='已定位 '+lat+','+lng+' · '+d.area;
+        }else{
+          $('fMsg').textContent='已定位 '+lat+','+lng+'（没配地图 Key，地址请手填）';
+        }
+      });
+  },function(e){
+    $('fMsg').textContent='定位失败：'+((e&&e.code===1)?'没给定位权限':(e&&e.message||'再试一次'));
+  },{enableHighAccuracy:true,timeout:10000,maximumAge:60000});
+}
+function saveImported(){
+  var name=$('impName').value.trim();
+  if(!name){$('fMsg').textContent='先填店名';$('impName').focus();return}
+  if(FOUND.some(function(x){return x.name===name})){$('fMsg').textContent='这家店已经在列表里了';return}
+  var area=$('fq').value.trim();
+  var row={
+    name:name,address:$('impAddr').value.trim(),phone:$('impPhone').value.trim(),
+    cat:$('impCat').value,rank:'未核',
+    dy:$('impDy').checked,group:$('impGroup').checked,mt:$('impMt').checked,
+    lng:IMP_LOC?IMP_LOC.lng:'',lat:IMP_LOC?IMP_LOC.lat:'',
+    source:'人工导入',evidence:[],imported:true
+  };
+  FOUND.unshift(row);
+  saveCache(area,FOUND,$('ftype').value.trim());
+  renderFind();
+  $('impBox').classList.add('hide');
+  $('impName').value='';$('impAddr').value='';$('impPhone').value='';
+  $('impDy').checked=false;$('impGroup').checked=false;$('impMt').checked=false;
+  IMP_LOC=null;
+  $('fMsg').textContent='已导入「'+name+'」';
+  if(!CLOUD_OK)return;
+  var payload={
+    store_name:name,address:row.address,phone:row.phone,cat:row.cat,rank:row.rank,
+    dy:row.dy,group_signal:row.group,mt:row.mt,area:area,filler:FILLER||'推广员',
+    lng:row.lng,lat:row.lat
+  };
+  q(CLOUD.database.from('store_imports').upsert(payload,{onConflict:'store_name'})).then(function(res){
+    if(res&&res.error)$('fMsg').textContent='已导入本机，但云端同步失败：'+(res.error.message||res.error);
+  });
+}
+// 改地址：点按钮在卡片内展开输入框，不用弹窗（手机弹窗常被拦）
+function fixAddr(n, card){
+  var r=null;FOUND.forEach(function(x){if(x.name===n)r=x});
+  if(!r||!card)return;
+  if(card.querySelector('.addr-edit'))return;  // 已展开
+  var box=document.createElement('div');
+  box.className='addr-edit';
+  box.innerHTML='<input type="text" placeholder="输入正确地址，留空恢复原地址" value="'+esc(ADDR_FIX[n]||r._orig||r.address||'')+'">'+
+    '<button class="pri ae-save">保存</button><button class="ae-cancel">取消</button>';
+  card.appendChild(box);
+  var inp=box.querySelector('input');
+  inp.focus();inp.select();
+  box.querySelector('.ae-cancel').onclick=function(){box.remove()};
+  box.querySelector('.ae-save').onclick=function(){
+    var a=inp.value.trim();
+    if(a){ADDR_FIX[n]=a}else{delete ADDR_FIX[n]}
+    applyAddr();renderFind();
+    if(!CLOUD_OK)return;
+    var p=a?CLOUD.database.from('store_address_fixes').upsert({store_name:n,address:a,marked_by:'推广员'},{onConflict:'store_name'}):CLOUD.database.from('store_address_fixes').delete().eq('store_name',n);
+    q(p);
+  };
+}
+// 改分类：点按钮在卡片内展开下拉，选错分类时人工纠正，云端共享
+function fixCat(n, card){
+  var r=null;FOUND.forEach(function(x){if(x.name===n)r=x});
+  if(!r||!card)return;
+  if(card.querySelector('.cat-edit'))return;
+  var opts=CAT_ALL;
+  var cur=CAT_FIX[n]||r.cat||'其他服务';
+  var box=document.createElement('div');
+  box.className='cat-edit';
+  box.innerHTML='<select>'+CAT_GROUPS.map(function(g){return '<optgroup label="'+g[0]+'">'+g[1].map(function(c){return '<option value="'+c+'"'+(c===cur?' selected':'')+'>'+c+'</option>'}).join('')+'</optgroup>'}).join('')+'</select>'+
+    '<button class="pri ce-save">保存</button><button class="ce-cancel">取消</button>';
+  card.appendChild(box);
+  box.querySelector('.ce-cancel').onclick=function(){box.remove()};
+  box.querySelector('.ce-save').onclick=function(){
+    var c=box.querySelector('select').value;
+    if(c===r._origCat){delete CAT_FIX[n]}else{CAT_FIX[n]=c}
+    applyCat();renderFind();
+    if(!CLOUD_OK)return;
+    var p=CAT_FIX[n]?CLOUD.database.from('store_cat_fixes').upsert({store_name:n,cat:c,marked_by:FILLER||'推广员'},{onConflict:'store_name'}):CLOUD.database.from('store_cat_fixes').delete().eq('store_name',n);
+    q(p);
+  };
+}
+// ABC 等级：点一下选中，再点同一个取消；云端共享
+function setGrade(n, g){
+  var cur=GRADES[n]&&GRADES[n].grade;
+  if(cur===g){
+    delete GRADES[n];renderFind();
+    if(CLOUD_OK)q(CLOUD.database.from('store_grades').delete().eq('store_name',n));
+    return;
+  }
+  GRADES[n]={grade:g,filler:FILLER||'推广员'};
+  renderFind();
+  if(!CLOUD_OK)return;
+  q(CLOUD.database.from('store_grades').upsert({store_name:n,grade:g,filler:FILLER||'推广员'},{onConflict:'store_name'}));
+}
+// 备注 + 填写人：卡片内展开输入，不用弹窗
+function openNote(n, card){
+  var r=null;FOUND.forEach(function(x){if(x.name===n)r=x});
+  if(!r||!card)return;
+  if(card.querySelector('.note-edit'))return;
+  var cur=NOTES[n]||{note:'',filler:''};
+  var box=document.createElement('div');
+  box.className='note-edit';
+  box.innerHTML='<textarea placeholder="店铺基本信息，如：老板态度"></textarea>'+
+    '<input type="text" placeholder="填写人" value="'+esc(cur.filler||FILLER)+'">'+
+    '<div class="rowbtns"><button class="pri ne-save">保存</button><button class="ne-cancel">取消</button></div>';
+  box.querySelector('textarea').value=cur.note||'';
+  card.appendChild(box);
+  var ta=box.querySelector('textarea'), fi=box.querySelector('input');
+  ta.focus();
+  box.querySelector('.ne-cancel').onclick=function(){box.remove()};
+  box.querySelector('.ne-save').onclick=function(){
+    var note=ta.value.trim(), by=fi.value.trim();
+    if(by){FILLER=by;try{localStorage.setItem('zhaodian_filler',by)}catch(e){}}
+    if(!note){
+      delete NOTES[n];renderFind();
+      if(CLOUD_OK)q(CLOUD.database.from('store_notes').delete().eq('store_name',n));
+      return;
+    }
+    NOTES[n]={note:note,filler:by||FILLER||'推广员'};
+    renderFind();
+    if(!CLOUD_OK)return;
+    q(CLOUD.database.from('store_notes').upsert({store_name:n,note:note,filler:by||FILLER||'推广员'},{onConflict:'store_name'}));
+  };
+}
+// 删门头照：本地即时移除，云端同步删除
+function delPhoto(n){
+  if(!HASPHOTO[n])return;
+  if(!confirm('删除「'+n+'」的门头照？'))return;
+  delete PHOTO_DATA[n];delete HASPHOTO[n];
+  renderFind();
+  if(CLOUD_OK)q(CLOUD.database.from('store_photos').delete().eq('store_name',n));
+}
+// 删人工导入：删本机列表 + 云端导入记录，避免刷新后重新出现
+function delImported(n){
+  if(!confirm('删除人工导入的「'+n+'」？'))return;
+  FOUND=FOUND.filter(function(x){return x.name!==n});
+  IMPORTED=IMPORTED.filter(function(r){return r.store_name!==n});
+  saveCache($('fq').value.trim(),FOUND,$('ftype').value.trim());
+  renderFind();
+  if(CLOUD_OK)q(CLOUD.database.from('store_imports').delete().eq('store_name',n));
+}
+// 门头照：压到 900px 再存云端，手机拍的照片也不会撑爆流量
+function onPhotoBtn(b){
+  var n=b.dataset.photo;
+  if(HASPHOTO[n]&&!PHOTO_DATA[n]){
+    b.textContent='加载中…';
+    CLOUD.database.from('store_photos').select('photo').eq('store_name',n).limit(1).then(function(res){
+      var d=(res.data||[])[0];
+      if(d&&d.photo){PHOTO_DATA[n]=d.photo;renderFind()}
+      else{b.textContent='看门头照';$('fMsg').textContent='照片读不到了，重新传一张'}
+    }).catch(function(){b.textContent='看门头照'});
+    return;
+  }
+  pickPhoto(n);
+}
+function pickPhoto(n){
+  var old=document.getElementById('zphoto_input');if(old)old.remove();
+  var inp=document.createElement('input');
+  inp.type='file';inp.accept='image/*';inp.id='zphoto_input';inp.style.display='none';
+  document.body.appendChild(inp);
+  inp.onchange=function(){
+    var f=inp.files&&inp.files[0];
+    inp.remove();
+    if(!f)return;
+    compressPhoto(f,function(dataUrl){
+      if(!dataUrl){$('fMsg').textContent='这张照片格式读不了（可能是 HEIC），换张普通的';return}
+      PHOTO_DATA[n]=dataUrl;HASPHOTO[n]=1;
+      renderFind();
+      if(!CLOUD_OK)return;
+      q(CLOUD.database.from('store_photos').upsert({store_name:n,photo:dataUrl},{onConflict:'store_name'}));
+    });
+  };
+  inp.click();
+}
+function compressPhoto(file,cb){
+  var img=new Image();
+  img.onload=function(){
+    var max=900,w=img.width,h=img.height;
+    if(w>max){h=Math.round(h*max/w);w=max}
+    var cv=document.createElement('canvas');cv.width=w;cv.height=h;
+    cv.getContext('2d').drawImage(img,0,0,w,h);
+    cb(cv.toDataURL('image/jpeg',0.65));
+  };
+  img.onerror=function(){cb(null)};
+  var rd=new FileReader();
+  rd.onload=function(){img.src=rd.result};
+  rd.readAsDataURL(file);
+}
+function showPhotoBig(src){
+  if(!src)return;
+  var old=document.querySelector('.map-sheet');if(old)old.remove();
+  var sheet=document.createElement('div');
+  sheet.className='map-sheet';
+  sheet.innerHTML='<div class="map-mask"></div><div class="map-panel"><img src="'+src+'" style="max-width:100%;border-radius:10px"><button class="map-cancel">关闭</button></div>';
+  document.body.appendChild(sheet);
+  sheet.querySelector('.map-mask').onclick=function(){sheet.remove()};
+  sheet.querySelector('.map-cancel').onclick=function(){sheet.remove()};
+}
+// 标记/取消：先改本地即时反馈，再同步云端
+function toggleGone(n){
+  var was=!!GONE[n];
+  if(was)delete GONE[n];else GONE[n]=1;
+  renderFind();
+  if(!CLOUD_OK)return;
+  if(was){
+    CLOUD.database.from('store_marks').delete().eq('store_name',n).then(function(res){
+      if(res&&res.error){GONE[n]=1;renderFind()}
+    }).catch(function(){GONE[n]=1;renderFind()});
+  }else{
+    CLOUD.database.from('store_marks').insert({store_name:n,marked_by:'推广员'}).then(function(res){
+      if(res&&res.error){delete GONE[n];renderFind()}
+    }).catch(function(){delete GONE[n];renderFind()});
+  }
+}
+// 细分业态（与后端 CAT_KEYWORDS 同规则），按大类分组
+var CAT_GROUPS=[
+ ['餐饮',['火锅','烧烤','小吃快餐','海鲜','冷饮甜品','面包甜点','咖啡茶饮','中餐','其他餐饮']],
+ ['美业生活',['美发','美甲','美容SPA','按摩足疗','家政维修','摄影','宠物','快递物流','其他生活服务']],
+ ['零售生鲜',['超市','便利店','烟酒专卖','服装鞋包','母婴儿童','数码家电','眼镜店','文具','农贸市场','五金建材','其他零售']],
+ ['医疗汽车',['药店','诊所医院','汽车维修','汽车养护']],
+ ['其他',['其他服务']]
+];
+var CAT_ALL=[];CAT_GROUPS.forEach(function(g){g[1].forEach(function(c){CAT_ALL.push(c)})});
+var CAT_KW=[
+ ['火锅',['火锅','涮肉','麻辣烫','串串']],['烧烤',['烧烤','烤肉','烤串','炸串']],
+ ['小吃快餐',['小吃','快餐','面馆','水饺','包子','煎饼','米线','粥','炸','卤','酱','熏','豆腐']],
+ ['海鲜',['海鲜','鱼','虾','蟹']],['冷饮甜品',['冷饮','冰淇淋','奶茶','甜品']],
+ ['面包甜点',['面包','甜点','蛋糕','烘焙']],['咖啡茶饮',['咖啡','茶馆','茶饮']],
+ ['中餐',['中餐','鲁菜','家常菜','炒菜','饭店','餐厅','餐馆','菜馆','酒楼','特色中餐','清真']],
+ ['其他餐饮',['美食','餐饮','食品','食堂','饮食']],
+ ['美甲',['美甲','美睫']],['美容SPA',['美容SPA','SPA','美体','美容院']],
+ ['美发',['美发','理发','剪发','造型','发廊']],['按摩足疗',['按摩','足疗','推拿','洗浴']],
+ ['汽车维修',['汽车维修','汽修','轮胎']],['汽车养护',['汽车养护','洗车','汽车美容','汽车配件']],
+ ['家政维修',['家政','家电维修','开锁','搬家','保洁','月嫂','水电维修']],
+ ['摄影',['摄影','冲印','照相']],['宠物',['宠物']],
+ ['快递物流',['快递','物流','速递','邮局','驿站']],
+ ['其他生活服务',['生活服务','干洗','洗衣']],
+ ['超市',['超市']],['便利店',['便利店','便利']],['烟酒专卖',['烟酒']],
+ ['服装鞋包',['服装','服饰','鞋','箱包']],['母婴儿童',['母婴','孕婴','儿童']],
+ ['数码家电',['数码','家电','手机','通讯']],['眼镜店',['眼镜','配镜']],
+ ['文具',['文具','文化用品']],['农贸市场',['农贸市场','菜市场','生鲜','水果']],
+ ['五金建材',['五金','建材','家具','瓷砖','门窗','卫浴']],
+ ['其他零售',['购物','商店','商行','百货']],
+ ['药店',['药店','药房','药业','大药房']],
+ ['诊所医院',['医院','诊所','专科','门诊','医疗保健']]
+];
+function guessCat(n){
+  n=n||'';
+  for(var i=0;i<CAT_KW.length;i++){
+    var kv=CAT_KW[i];
+    for(var j=0;j<kv[1].length;j++)if(n.indexOf(kv[1][j])>=0)return kv[0];
+  }
+  return '其他服务';
+}
+function initCatSelect(){
+  var sel=$('fc');if(!sel||sel.dataset.init)return;sel.dataset.init=1;
+  // 第一级只放大类
+  CAT_GROUPS.forEach(function(g,i){
+    var o=document.createElement('option');o.value='g'+i;o.textContent=g[0];sel.appendChild(o);
+  });
+  // 第二级：选了大类才显示对应小类
+  sel.onchange=function(){
+    var v=sel.value,sub=$('fsc');
+    if(v==='all'){sub.classList.add('hide');sub.innerHTML='<option value="all">全部小类</option>'}
+    else{
+      var g=CAT_GROUPS[parseInt(v.slice(1),10)];
+      sub.innerHTML='<option value="all">全部'+esc(g[0])+'</option>'+g[1].map(function(c){
+        return '<option value="'+c+'">'+c+'</option>'}).join('');
+      sub.classList.remove('hide');
+    }
+    renderFind();
+  };
+  $('fsc').onchange=renderFind;
+}
+function curCat(){
+  var s=$('fsc');
+  if(s&&!s.classList.contains('hide')&&s.value!=='all')return s.value;
+  return $('fc').value;
+}
+var FOUND=PRESET.map(function(r){return {name:r[0],address:r[1],dy:r[2]==='有',group:r[3]==='有',mt:r[4]==='有',rank:r[5],phone:r[6],source:'',evidence:[],cat:guessCat(r[0])}});
+function rk(r){var c=r==='重点跑'?'r1':(r==='可以跑'?'r2':(r==='未核'?'r4':'r3'));return '<span class="rank '+c+'">'+esc(r)+'</span>'}
+// 按平台筛：抖音/抖省省用标志位；美团和大众点评在后端是合并的 mt，从证据标题拆开
+function hasPlat(r,k){
+  if(k==='douyin')return !!r.dy;
+  if(k==='dss')return !!r.group;
+  if(k==='meituan'||k==='dianping'){
+    var titles=(r.evidence||[]).map(function(e){return (e&&e.title)||''}).join(' ');
+    if(!titles)return !!r.mt;
+    return k==='meituan'?/美团/.test(titles):/大众点评|点评/.test(titles);
+  }
+  return true;
+}
+// 平台标识：官方品牌 SVG（抖音/美团/大众点评）+ 团购袋，图标不写字
+function ic(id, title){return '<svg class="ico" title="'+title+'"><use href="#'+id+'"/></svg>'}
+function sg(r){
+  var t='';
+  if(r.dy)t+=ic('app-dy','抖音');
+  if(r.group)t+=ic('app-tg','抖省省团购');
+  if(r.mt)t+=ic('app-mt','美团')+ic('app-dp','大众点评');
+  return t;
+}
+var PLATS=[];  // 选中的平台，空=全部
+var RESTORED=false;  // 本次结果是否来自缓存恢复（区分空结果文案）
+function renderFind(){
+  var c=curCat();
+  var list=FOUND.filter(function(r){
+    if(PLATS.length&&!PLATS.some(function(k){return hasPlat(r,k)}))return false;
+    if(c!=='all'&&r.cat!==c)return false;
+    return true;
+  });
+  $('fList').innerHTML=list.length?list.map(function(r){
+    var gone=isGone(r.name);
+    var fixed=ADDR_FIX[r.name]?'<span class="addr-fixed-tag">地址已改</span>'
+      :(r.addr_rough?'<span class="addr-rough-tag">仅街道·需现场确认</span>':'')
+      +(r.addr_offstreet?'<span class="addr-off-tag">不在本街道</span>':'');
+    var acts='<button class="btn-addr" data-a="'+esc(r.name)+'">改地址</button><button class="btn-addr" data-c="'+esc(r.name)+'">改分类</button>';
+    if(r.phone)acts+='<a class="btn-act" href="tel:'+esc(r.phone)+'">拨号</a>';
+    if(r.address||(r.lng&&r.lat))acts+='<button class="btn-act btn-map" data-mn="'+esc(r.name)+'" data-ma="'+esc(r.address||'')+'" data-lng="'+esc(r.lng||'')+'" data-lat="'+esc(r.lat||'')+'">地图</button>';
+    acts+='<button class="btn-note" data-note="'+esc(r.name)+'">'+((NOTES[r.name]&&NOTES[r.name].note)?'改备注':'备注')+'</button>';
+    acts+='<button class="btn-note btn-photo" data-photo="'+esc(r.name)+'">'+(HASPHOTO[r.name]?(PHOTO_DATA[r.name]?'换门头照':'看门头照'):'传门头照')+'</button>';
+    if(HASPHOTO[r.name])acts+='<button class="btn-note btn-del-photo" data-dp="'+esc(r.name)+'">删门头照</button>';
+    if(r.imported)acts+='<button class="btn-note btn-del-import" data-di="'+esc(r.name)+'">删导入</button>';
+    // ABC 等级（推广员自己点）+ 备注 + 门头照
+    var gradeHtml='<div class="grade-bar">'+
+      ['A','B','C'].map(function(g){
+        var on=GRADES[r.name]&&GRADES[r.name].grade===g;
+        return '<button class="gbtn'+(on?(' on-'+g.toLowerCase()):'')+'" data-g="'+g+'" data-n="'+esc(r.name)+'">'+g+'</button>';
+      }).join('')+
+      (GRADES[r.name]&&GRADES[r.name].grade?'<span class="gfill">'+esc(GRADES[r.name].grade)+'（'+esc(GRADES[r.name].filler||'推广员')+'评）</span>':'')+
+      '</div>';
+    var nt=NOTES[r.name];
+    var noteHtml=(nt&&nt.note)?'<div class="note-line">'+esc(nt.note)+'<span class="note-by">—— '+esc(nt.filler||'推广员')+'</span></div>':'';
+    var photoHtml=(HASPHOTO[r.name]&&PHOTO_DATA[r.name])?'<img class="photo-thumb" data-p="'+esc(r.name)+'" src="'+PHOTO_DATA[r.name]+'" alt="门头照">':'';
+    var successBtn='<button class="btn-success" data-n="'+esc(r.name)+'">'+(gone?'✓ 已成功':'标成功')+'</button>';
+    return '<div class="card'+(gone?' gone':'')+'" data-k="'+esc(r.name)+'">'+
+      '<div class="card-head"><div class="nm">'+esc(r.name)+'</div><div class="card-top">'+gradeHtml+successBtn+'</div></div>'+
+      '<div class="tags">'+(r.cat?'<span class="cat-tag">'+esc(r.cat)+'</span>':'')+(CAT_FIX[r.name]?'<span class="addr-fixed-tag">分类已改</span>':'')+sg(r)+'</div>'+
+      '<div class="meta">'+esc(r.address)+(r.phone?' · '+esc(r.phone):'')+fixed+'</div>'+noteHtml+photoHtml+'<div class="acts">'+acts+'</div></div>';
+  }).join(''):(FOUND.length?'<div class="empty">没有匹配的店</div>':(RESTORED?'<div class="empty">上次这条街没挖到店，点「挖店」重挖</div>':'<div class="empty">输街道点「挖店」</div>'));
+  $('fList').querySelectorAll('.btn-success').forEach(function(b){
+    b.onclick=function(){toggleGone(b.dataset.n)};
+  });
+  $('fList').querySelectorAll('.btn-addr[data-a]').forEach(function(b){
+    b.onclick=function(){fixAddr(b.dataset.a,b.closest('.card'))};
+  });
+  $('fList').querySelectorAll('.btn-addr[data-c]').forEach(function(b){
+    b.onclick=function(){fixCat(b.dataset.c,b.closest('.card'))};
+  });
+  $('fList').querySelectorAll('.btn-map').forEach(function(b){
+    b.onclick=function(){ openMap(b.dataset.mn, b.dataset.ma, b.dataset.lng&&b.dataset.lat?{lng:b.dataset.lng,lat:b.dataset.lat}:null) };
+  });
+  $('fList').querySelectorAll('.gbtn').forEach(function(b){
+    b.onclick=function(){ setGrade(b.dataset.n, b.dataset.g) };
+  });
+  $('fList').querySelectorAll('.btn-note[data-note]').forEach(function(b){
+    b.onclick=function(){ openNote(b.dataset.note, b.closest('.card')) };
+  });
+  $('fList').querySelectorAll('.btn-photo').forEach(function(b){
+    b.onclick=function(){ onPhotoBtn(b) };
+  });
+  $('fList').querySelectorAll('.btn-del-photo').forEach(function(b){
+    b.onclick=function(){ delPhoto(b.dataset.dp) };
+  });
+  $('fList').querySelectorAll('.btn-del-import').forEach(function(b){
+    b.onclick=function(){ delImported(b.dataset.di) };
+  });
+  $('fList').querySelectorAll('.photo-thumb').forEach(function(im){
+    im.onclick=function(){ showPhotoBig(PHOTO_DATA[im.dataset.p]||'') };
+  });
+}
+
+// 唤起手机本地地图 App：先地理编码拿店铺精确坐标（没配高德 Key 自动降级为关键词搜索）
+function openMap(name, addr, pos){
+  var kw=((name||'')+' '+(addr||'')).trim();
+  if(!kw&&!pos) return;
+  if(pos){buildMapPanel(kw||name, name, pos);return}  // 定位导入的店：坐标优先，不用 Key
+  var old=document.querySelector('.map-sheet');if(old)old.remove();
+  var sheet=document.createElement('div');
+  sheet.className='map-sheet';
+  sheet.innerHTML='<div class="map-mask"></div><div class="map-panel"><div class="empty">定位中…</div></div>';
+  document.body.appendChild(sheet);
+  sheet.querySelector('.map-mask').onclick=function(){sheet.remove()};
+  fetch('/api/geocode?addr='+encodeURIComponent(addr||kw))
+    .then(function(r){return r.json()}).catch(function(){return {ok:false}})
+    .then(function(g){
+      sheet.remove();
+      buildMapPanel(kw, name, (g&&g.ok)?{lng:g.lng,lat:g.lat}:null);
+    });
+}
+function buildMapPanel(kw, name, pos){
+  var old=document.querySelector('.map-sheet');if(old)old.remove();
+  var ua=navigator.userAgent.toLowerCase();
+  var isIOS=/iphone|ipad|ipod/.test(ua);
+  var isAndroid=/android/.test(ua);
+  var enc=encodeURIComponent(kw);
+  var web, options=[];
+  var nm=encodeURIComponent(name||kw);
+  if(pos){
+    var xy=pos.lng+','+pos.lat;
+    web='https://uri.amap.com/marker?position='+xy+'&name='+nm+'&src=zhaodian&callnative=1';
+    if(isIOS){
+      options.push(['高德地图 · 看店定位','iosamap://viewMap?sourceApplication=zhaodian&poiname='+nm+'&lat='+pos.lat+'&lon='+pos.lng+'&dev=0']);
+      options.push(['腾讯地图 · 看店定位','qqmap://map/marker?marker=coord:'+pos.lat+','+pos.lng+';title:'+nm+'&referer=zhaodian']);
+      options.push(['系统地图','geo:'+pos.lat+','+pos.lng+'?q='+pos.lat+','+pos.lng+'('+nm+')']);
+    }else if(isAndroid){
+      options.push(['高德地图 · 看店定位','androidamap://viewMap?sourceApplication=zhaodian&poiname='+nm+'&lat='+pos.lat+'&lon='+pos.lng+'&dev=0']);
+      options.push(['腾讯地图 · 看店定位','qqmap://map/marker?marker=coord:'+pos.lat+','+pos.lng+';title:'+nm+'&referer=zhaodian']);
+      options.push(['系统地图','geo:'+pos.lat+','+pos.lng+'?q='+pos.lat+','+pos.lng+'('+nm+')']);
+    }
+    options.push(['导航到这家店（从我的位置）','NAV']);
+  }else{
+    web='https://uri.amap.com/search?keyword='+enc;
+    if(isIOS){
+      options.push(['高德地图','iosamap://poi?sourceApplication=zhaodian&name='+enc+'&dev=0']);
+      options.push(['腾讯地图','qqmap://map/search?keyword='+enc]);
+      options.push(['百度地图','baidumap://map/place/search?query='+enc+'&src=ios.zhaodian']);
+      options.push(['苹果地图','maps://?q='+enc]);
+    }else if(isAndroid){
+      options.push(['高德地图','androidamap://poi?sourceApplication=zhaodian&keywords='+enc+'&dev=0']);
+      options.push(['腾讯地图','qqmap://map/search?keyword='+enc]);
+      options.push(['百度地图','baidumap://map/place/search?query='+enc+'&src=andr.zhaodian']);
+      options.push(['系统地图','geo:0,0?q='+enc]);
+    }
+  }
+  // 桌面/无 App 时也要出面板，别直接 window.open（会被浏览器拦截，点了没反应）
+
+  var box=document.createElement('div');
+  box.className='map-sheet';
+  var html='<div class="map-mask"></div><div class="map-panel">';
+  if(!pos)html+='<div class="empty" style="padding:8px">没拿到精确坐标，按地址关键词搜</div>';
+  options.forEach(function(o,i){
+    html += '<button class="map-opt" data-i="'+i+'">'+o[0]+'</button>';
+  });
+  html += '<button class="map-opt map-web">网页版地图</button><button class="map-cancel">取消</button></div>';
+  box.innerHTML = html;
+  document.body.appendChild(box);
+
+  box.querySelector('.map-mask').onclick = function(){ box.remove() };
+  box.querySelector('.map-cancel').onclick = function(){ box.remove() };
+  box.querySelector('.map-web').onclick = function(){ box.remove(); window.open(web,'_blank') };
+  box.querySelectorAll('.map-opt[data-i]').forEach(function(b){
+    b.onclick = function(){
+      var url = options[+b.dataset.i][1];
+      if(url==='NAV'){ box.remove(); navFromHere(name||kw, pos); return; }
+      box.remove();
+      jumpApp(url, web);
+    };
+  });
+}
+// 从推广员当前位置导航到店（拿 GPS 定位，失败就降级网页导航）
+function navFromHere(name, pos){
+  var to=pos.lng+','+pos.lat;
+  var nm=encodeURIComponent(name||'目的地');
+  var web='https://uri.amap.com/navigation?to='+encodeURIComponent(to+','+nm)+'&via=&mode=car&policy=&src=zhaodian&coordinate=gaode&callnative=1';
+  if(!navigator.geolocation){ window.open(web,'_blank'); return; }
+  navigator.geolocation.getCurrentPosition(function(p){
+    var slat=p.coords.latitude, slon=p.coords.longitude;
+    var ua=navigator.userAgent.toLowerCase();
+    var app=/iphone|ipad|ipod/.test(ua)
+      ?('iosamap://route?sourceApplication=zhaodian&slat='+slat+'&slon='+slon+'&sname=我的位置&dlat='+pos.lat+'&dlon='+pos.lng+'&dname='+nm+'&dev=0&t=0')
+      :('androidamap://route?sourceApplication=zhaodian&slat='+slat+'&slon='+slon+'&sname=我的位置&dlat='+pos.lat+'&dlon='+pos.lng+'&dname='+nm+'&dev=0&t=0');
+    var nav='https://uri.amap.com/navigation?from='+encodeURIComponent(slon+','+slat+',我的位置')+'&to='+encodeURIComponent(to+','+nm)+'&via=&mode=car&policy=&src=zhaodian&coordinate=gaode&callnative=1';
+    jumpApp(app, nav);
+  }, function(){
+    window.open(web,'_blank');
+  }, {timeout:6000, maximumAge:60000});
+}
+
+// 唤起 App，没切走就降级网页
+function jumpApp(app, web){
+  var jumped = false;
+  var onHide = function(){ jumped = true; };
+  document.addEventListener('visibilitychange', onHide);
+  window.addEventListener('pagehide', onHide);
+  try{ location.href = app; }catch(e){}
+  setTimeout(function(){
+    document.removeEventListener('visibilitychange', onHide);
+    window.removeEventListener('pagehide', onHide);
+    if(!jumped && !document.hidden){ location.href = web; }
+  }, 1200);
+}
+// 平台多选：点开勾选，选中的任一命中即显示；点外部收起
+var PLAT_NAME={meituan:'美团',dianping:'大众点评',douyin:'抖音',dss:'抖省省'};
+$('fdBtn').onclick=function(e){e.stopPropagation();$('fdPanel').classList.toggle('hide')};
+$('fdPanel').onclick=function(e){e.stopPropagation()};
+$('fdPanel').querySelectorAll('input').forEach(function(cb){
+  cb.onchange=function(){
+    PLATS=[];
+    $('fdPanel').querySelectorAll('input').forEach(function(x){if(x.checked)PLATS.push(x.value)});
+    $('fdBtn').textContent=PLATS.length?PLATS.map(function(k){return PLAT_NAME[k]}).join('+')+' ▾':'全部 ▾';
+    renderFind();
+  };
+});
+document.addEventListener('click',function(){$('fdPanel').classList.add('hide')});
+var DIGGING=false;
+function dig(){
+  if(DIGGING)return;  // 防连点，一次只跑一单，别重复烧额度
+  var area=$('fq').value.trim();
+  var type=$('ftype').value.trim();
+  if(!area && !type){$('fMsg').textContent='先输街道，或填一类关键词';return}
+  DIGGING=true;
+  var btn=$('fBtn');btn.disabled=true;btn.textContent='挖店中…';
+  $('fMsg').textContent='后台挖店 + 逐家查抖音中，别关页面…';
+  $('fList').innerHTML='<div class="empty">挖店中…</div>';
+  var sc=new URLSearchParams(location.search).get('sharecode')||'';
+  var url='/api/area?kw='+encodeURIComponent(area)+(type?'&type='+encodeURIComponent(type):'')+(sc?'&sharecode='+encodeURIComponent(sc):'');
+  var ctrl=(typeof AbortController!=='undefined')?new AbortController():null;
+  var timer=setTimeout(function(){if(ctrl)ctrl.abort()},120000);  // 2 分钟超时
+  function done(){
+    clearTimeout(timer);DIGGING=false;btn.disabled=false;btn.textContent='挖店';
+  }
+  fetch(url,{signal:ctrl?ctrl.signal:undefined}).then(function(r){
+    if(!r.ok)throw new Error('HTTP '+r.status);
+    return r.json();
+  }).then(function(d){
+    done();
+    if(!d.ok){$('fMsg').textContent=d.error||'挖店失败';$('fList').innerHTML='<div class="empty">'+(d.error||'挖店失败')+'</div>';return}
+    FOUND=d.rows||[];
+    saveCache(area,FOUND,type);  // 刷新后还在
+    if(FOUND.length){
+      $('fMsg').textContent=(d.note?d.note+' · ':'')+'挖到 '+FOUND.length+' 家';
+      renderFind();  // 先出列表，不等云端
+    }else{
+      var empty=d.note||'这条街没找到这一类店';
+      $('fMsg').textContent=empty;
+      $('fList').innerHTML='<div class="empty">'+empty+'</div>';
+    }
+    loadCloud();   // 云端标记/导入店拿到后再刷新一次
+  }).catch(function(e){
+    done();
+    var msg=(e&&e.name==='AbortError')?'挖店超时，请重试':(e&&e.message==='HTTP 500'?'后台出错，请稍后重试':'连不上后台');
+    $('fMsg').textContent=msg;$('fList').innerHTML='<div class="empty">'+msg+'</div>';
+  });
+}
+$('fBtn').onclick=dig;
+$('fq').addEventListener('keydown',function(e){if(e.key==='Enter')dig()});
+$('impToggle').onclick=function(){
+  $('impBox').classList.toggle('hide');
+  if(!$('impBox').classList.contains('hide'))$('impName').focus();
+};
+$('impCancel').onclick=function(){$('impBox').classList.add('hide')};
+$('impSave').onclick=saveImported;
+$('impLoc').onclick=locateImport;
+$('impName').addEventListener('keydown',function(e){if(e.key==='Enter')saveImported()});
+
+function exportCsv(rows,name){
+  var csv='\ufeff'+rows.map(function(r){return r.map(function(c){return '"'+String(c||'').replace(/"/g,'""')+'"'}).join(',')}).join('\n');
+  var a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));a.download=name;a.click();
+}
+$('expBtn').onclick=function(){var rows=[['店名','分类','地址','抖音','团购','美团点评','系统分级','电话','来源','是否成功','成功希望(ABC)','评级人','备注','备注填写人','门头照']];FOUND.forEach(function(r){var g=GRADES[r.name]||{},nt=NOTES[r.name]||{};rows.push([r.name,r.cat||'',r.address,r.dy?'有':'',r.group?'有':'',r.mt?'有':'',r.rank,r.phone,r.source,isGone(r.name)?'成功':'',g.grade||'',g.filler||'',nt.note||'',nt.filler||'',(HASPHOTO[r.name]?'有':'')])});exportCsv(rows,'挖店结果.csv')};
+$('markDate').value=new Date().toLocaleDateString('sv-SE');
+$('markBtn').onclick=loadMarks;
+document.querySelectorAll('.tab').forEach(function(t){t.onclick=function(){
+  document.querySelectorAll('.tab').forEach(function(x){x.classList.remove('on')});
+  t.classList.add('on');
+  document.querySelectorAll('.panel').forEach(function(p){p.classList.add('hide')});
+  $('p-'+t.dataset.p).classList.remove('hide');
+}});
+// 启动时恢复上次挖店结果（刷新不丢）
+var _cached=loadCache();
+if(_cached){
+  FOUND=_cached.rows;
+  RESTORED=true;
+  $('fq').value=_cached.area||'';
+  $('ftype').value=_cached.type||'';
+  var d=new Date(_cached.at);
+  $('fMsg').textContent='已恢复 '+_cached.area+' 的结果（'+d.getHours()+':'+('0'+d.getMinutes()).slice(-2)+' 挖的），点「挖店」可重挖';
+}
+initCatSelect();
+renderFind();
+loadCloud();  // 拉取云端共享标记 + 地址修正
+</script>
+</body>
+</html>
