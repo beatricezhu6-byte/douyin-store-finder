@@ -32,6 +32,9 @@ button.sm{padding:6px 10px;font-size:12px}
 .card .tags{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-bottom:6px}
 .card .meta{font-size:12px;color:#8a6f5c;line-height:1.7}
 .card .acts{display:flex;gap:6px;margin-top:8px;flex-wrap:wrap}
+.card .acts-more{display:none;gap:6px;margin-top:8px;padding-top:8px;border-top:1px dashed #e3d8cb;flex-wrap:wrap}
+.card.open-more .acts-more{display:flex}
+.btn-more{border:1px solid #c9b49b;background:#fbf6ef;color:#6b5240;padding:5px 10px;font-size:12px;border-radius:8px;cursor:pointer}
 .badge{display:inline-block;font-size:11px;padding:2px 7px;border-radius:20px;white-space:nowrap}
 .b-hot{background:#f6e3dc;color:#a23f28}
 .b-ok{background:#e7efe0;color:#4f6b3c}
@@ -770,16 +773,18 @@ function renderFind(){
     var fixed=ADDR_FIX[r.name]?'<span class="addr-fixed-tag">地址已改</span>'
       :(r.addr_rough?'<span class="addr-rough-tag">仅街道·需现场确认</span>':'')
       +(r.addr_offstreet?'<span class="addr-off-tag">不在本街道</span>':'');
-    var acts='<button class="btn-addr" data-a="'+esc(r.name)+'">改地址</button><button class="btn-addr" data-c="'+esc(r.name)+'">改分类</button>';
-    acts+='<button class="btn-note btn-follow" data-f="'+esc(r.name)+'">跟进</button>';
+    // 高频操作外露；低频管理类收进「⋯ 更多」，避免一屏按钮太多
+    var acts='<button class="btn-note btn-follow" data-f="'+esc(r.name)+'">跟进</button>';
     if(r.phone)acts+='<a class="btn-act" href="tel:'+esc(r.phone)+'">拨号</a>';
     if(r.address||(r.lng&&r.lat))acts+='<button class="btn-act btn-map" data-mn="'+esc(r.name)+'" data-ma="'+esc(r.address||'')+'" data-lng="'+esc(r.lng||'')+'" data-lat="'+esc(r.lat||'')+'">地图</button>';
     acts+='<button class="btn-note" data-note="'+esc(r.name)+'">'+((NOTES[r.name]&&NOTES[r.name].note)?'改备注':'备注')+'</button>';
     acts+='<button class="btn-note btn-photo" data-photo="'+esc(r.name)+'">'+(HASPHOTO[r.name]?(PHOTO_DATA[r.name]?'换门头照':'看门头照'):'传门头照')+'</button>';
-    if(HASPHOTO[r.name])acts+='<button class="btn-note btn-del-photo" data-dp="'+esc(r.name)+'">删门头照</button>';
-    if(r.imported)acts+='<button class="btn-note btn-del-import" data-di="'+esc(r.name)+'">删导入</button>';
-  if(r.chain&&r.chain_reason==='手动标记')acts+='<button class="btn-note btn-chain" data-ch="'+esc(r.name)+'" data-ca="remove">取消连锁</button>';
-  else if(!r.chain)acts+='<button class="btn-note btn-chain" data-ch="'+esc(r.name)+'" data-ca="add">标连锁</button>';
+    acts+='<button class="btn-more">⋯ 更多</button>';
+    var actsMore='<button class="btn-addr" data-a="'+esc(r.name)+'">改地址</button><button class="btn-addr" data-c="'+esc(r.name)+'">改分类</button>';
+    if(HASPHOTO[r.name])actsMore+='<button class="btn-note btn-del-photo" data-dp="'+esc(r.name)+'">删门头照</button>';
+    if(r.imported)actsMore+='<button class="btn-note btn-del-import" data-di="'+esc(r.name)+'">删导入</button>';
+    if(r.chain&&r.chain_reason==='手动标记')actsMore+='<button class="btn-note btn-chain" data-ch="'+esc(r.name)+'" data-ca="remove">取消连锁</button>';
+    else if(!r.chain)actsMore+='<button class="btn-note btn-chain" data-ch="'+esc(r.name)+'" data-ca="add">标连锁</button>';
     // ABC 等级（推广员自己点）+ 备注 + 门头照
     var gradeHtml='<div class="grade-bar">'+
       ['A','B','C'].map(function(g){
@@ -797,7 +802,7 @@ function renderFind(){
     return '<div class="card'+(gone?' gone':'')+'" data-k="'+esc(r.name)+'">'+
       '<div class="card-head"><div class="nm">'+esc(r.name)+'</div><div class="card-top">'+gradeHtml+successBtn+'</div></div>'+
       '<div class="tags">'+(r.cat?'<span class="cat-tag">'+esc(catShort(r.cat))+'</span>':'')+(r.tier==='near'?'<span class="cat-tag near-tag">邻近路段</span>':'')+(r.chain?'<span class="cat-tag chain-tag" title="'+esc(r.chain_reason||'连锁/加盟')+'">连锁</span>':'')+(CAT_FIX[r.name]?'<span class="addr-fixed-tag">分类已改</span>':'')+sg(r)+'</div>'+
-      '<div class="meta">'+esc(r.address)+(r.phone?' · '+esc(r.phone):'')+fixed+'</div>'+noteHtml+followHtml+photoHtml+'<div class="acts">'+acts+'</div></div>';
+      '<div class="meta">'+esc(r.address)+(r.phone?' · '+esc(r.phone):'')+fixed+'</div>'+noteHtml+followHtml+photoHtml+'<div class="acts">'+acts+'</div><div class="acts-more">'+actsMore+'</div></div>';
   }).join(''):(FOUND.length?'<div class="empty">没有匹配的店</div>':(RESTORED?'<div class="empty">上次这条街没挖到店，点「挖店」重挖</div>':'<div class="empty">输街道点「挖店」</div>'));
   var more=(typeof LAST_TOTAL==='number'?LAST_TOTAL:FOUND.length)-FOUND.length;
   if(more>0){
@@ -839,6 +844,9 @@ function renderFind(){
   });
   $('fList').querySelectorAll('.btn-follow').forEach(function(b){
     b.onclick=function(){ cycleFollow(b.dataset.f) };
+  });
+  $('fList').querySelectorAll('.btn-more').forEach(function(b){
+    b.onclick=function(){ b.closest('.card').classList.toggle('open-more') };
   });
   $('fList').querySelectorAll('.photo-thumb').forEach(function(im){
     im.onclick=function(){ showPhotoBig(PHOTO_DATA[im.dataset.p]||'') };
