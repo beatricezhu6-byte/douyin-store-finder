@@ -32,9 +32,11 @@ button.sm{padding:6px 10px;font-size:12px}
 .card .tags{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-bottom:6px}
 .card .meta{font-size:12px;color:#8a6f5c;line-height:1.7}
 .card .acts{display:flex;gap:6px;margin-top:8px;flex-wrap:wrap}
-.card .acts-more{display:none;gap:6px;margin-top:8px;padding-top:8px;border-top:1px dashed #e3d8cb;flex-wrap:wrap}
+.card .acts-more{display:none;gap:6px;margin-top:8px;padding:9px;background:#faf5ee;border:1px solid #efe4d5;border-radius:9px;flex-wrap:wrap}
 .card.open-more .acts-more{display:flex}
+.card .acts-more .btn-addr,.card .acts-more .btn-note{background:#fff;border-color:#e3d8cb;color:#7a6352}
 .btn-more{border:1px solid #c9b49b;background:#fbf6ef;color:#6b5240;padding:5px 10px;font-size:12px;border-radius:8px;cursor:pointer}
+.card.open-more .btn-more{background:#6b5240;color:#fff;border-color:#6b5240}
 .badge{display:inline-block;font-size:11px;padding:2px 7px;border-radius:20px;white-space:nowrap}
 .b-hot{background:#f6e3dc;color:#a23f28}
 .b-ok{background:#e7efe0;color:#4f6b3c}
@@ -846,7 +848,10 @@ function renderFind(){
     b.onclick=function(){ cycleFollow(b.dataset.f) };
   });
   $('fList').querySelectorAll('.btn-more').forEach(function(b){
-    b.onclick=function(){ b.closest('.card').classList.toggle('open-more') };
+    b.onclick=function(){
+      var open=b.closest('.card').classList.toggle('open-more');
+      b.textContent=open?'收起':'⋯ 更多';
+    };
   });
   $('fList').querySelectorAll('.photo-thumb').forEach(function(im){
     im.onclick=function(){ showPhotoBig(PHOTO_DATA[im.dataset.p]||'') };
