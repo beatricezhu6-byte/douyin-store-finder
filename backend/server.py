@@ -1234,6 +1234,8 @@ class H(BaseHTTPRequestHandler):
                     body = f.read()
                 self.send_response(200)
                 self.send_header("Content-Type", "text/html; charset=utf-8")
+                # 页面永远拉最新版：禁止浏览器缓存 HTML，否则改版后手机一直显示旧页面
+                self.send_header("Cache-Control", "no-cache, no-store, must-revalidate")
                 self.send_header("Content-Length", str(len(body)))
                 self.end_headers()
                 self.wfile.write(body)
