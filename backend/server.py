@@ -312,11 +312,96 @@ def check_store(name, street="", city="青岛"):
     }
 
 
-def _signal_one(s, area, city):
+CHAIN_WORDS = ("连锁", "加盟", "直营", "分店", "旗舰店", "总店", "分公司", "中国体育彩票", "福利彩票")
+CHAIN_BRANDS = (
+    "麦德龙", "大润发", "家乐福", "沃尔玛", "利群", "维客", "家家悦", "7-ELEVEn", "罗森", "全家",
+    "便利蜂", "美宜佳", "可好", "友客", "京东", "苏宁", "国美", "小米之家", "张亮麻辣烫", "杨国福",
+    "肯德基", "麦当劳", "德克士", "华莱士", "必胜客", "星巴克", "瑞幸", "蜜雪冰城", "茶百道",
+    "古茗", "沪上阿姨", "书亦", "益禾堂", "正新鸡排", "绝味", "周黑鸭", "阿水大杯茶",
+    "1点点", "霸王茶姬", "喜茶", "奈雪的茶", "茶颜悦色", "CoCo都可", "紫燕百味鸡", "老乡鸡",
+    "同方药业", "漱玉平民", "春天之星", "医保城", "海王星辰", "老百姓大药房", "益丰",
+    "中国移动", "中国联通", "中国电信", "国家电网", "中国石化", "中国石油", "中石化", "中石油",
+    "菜鸟", "顺丰", "中国邮政", "EMS", "韵达", "中通", "圆通", "申通", "极兔", "德邦",
+    "安踏", "李宁", "耐克", "阿迪达斯", "海澜之家", "优衣库", "名创优品", "屈臣氏",
+    "万和春", "船歌", "青岛啤酒", "华东葡萄酒", "利群便利",
+)
+
+
+def _brand_key(name):
+    """取品牌主干：去掉括号分店、· 后面的品类、末尾的「店/公司」"""
+    n = (name or "").strip()
+    n = re.sub(r"[（(][^）)]*[）)]", "", n)
+    n = re.split(r"[·•]", n)[0]
+    n = re.split(r"[-—–]", n)[0]
+    n = n.strip()
+    for suf in ("有限公司", "有限责任公司", "分公司", "公司"):
+        if n.endswith(suf):
+            n = n[: -len(suf)]
+    return n
+
+
+import pathlib as _pl
+MANUAL_CHAIN_FILE = _pl.Path(BASE) / "_chain_manual.json"
+
+
+def _manual_chains():
+    try:
+        d = json.loads(MANUAL_CHAIN_FILE.read_text(encoding="utf-8"))
+        if isinstance(d, dict):
+            return {"brands": d.get("brands") or [], "names": d.get("names") or []}
+    except Exception:
+        pass
+    return {"brands": [], "names": []}
+
+
+def _save_manual_chains(d):
+    MANUAL_CHAIN_FILE.write_text(json.dumps(d, ensure_ascii=False, indent=1), encoding="utf-8")
+
+
+def _mark_chains(rows):
+    """给每行打 chain 标记：名称含连锁词 / 命中品牌清单 / 同批出现 >=2 家同名"""
+    from collections import Counter
+    cnt = Counter(_brand_key(r.get("name")) for r in rows)
+    for r in rows:
+        nm = r.get("name") or ""
+        bk = _brand_key(nm)
+        reason = ""
+        hit = next((w for w in CHAIN_WORDS if w in nm), "")
+        man = _manual_chains()
+        if nm in man["names"] or (bk and bk in man["brands"]):
+            r["chain"] = True
+            r["chain_reason"] = "手动标记"
+            continue
+        is_hotel = bool(re.search(r"酒店|宾馆|旅馆|饭店|公寓", (r.get("cat") or "") + nm))
+        if hit:
+            reason = "名称含「%s」" % hit
+        elif any(b and (bk.startswith(b) or nm.startswith(b)) for b in CHAIN_BRANDS):
+            reason = "连锁品牌"
+        elif (not is_hotel) and bk and cnt.get(bk, 0) >= 2:
+            reason = "同批 %d 家同名" % cnt[bk]
+        r["chain"] = bool(reason)
+        r["chain_reason"] = reason
+
+
+def _addr_hit(area, address):
+    """地址里是否含街道/路名关键词；容忍地图地址丢后缀（荷花山路→荷花山）"""
+    a = (area or "").strip()
+    ad = address or ""
+    if not a or not ad:
+        return True
+    if a in ad:
+        return True
+    for suf in ("街道", "大道", "路", "街", "巷"):
+        if a.endswith(suf) and len(a) > len(suf) and a[:-len(suf)] in ad:
+            return True
+    return False
+
+
+def _signal_one(s, area, city, strict=False):
     sig = {"dy": False, "group": False, "mt": False, "evidence": [], "degraded": True}
     if sp:
         try:
-            sig = sp.analyze(s["name"], area, city, gap=0, parallel=False)
+            sig = sp.analyze(s["name"], area, city, gap=0, parallel=False, strict=strict)
             if sig.get("blocked"):
                 raise RuntimeError("BLOCKED")
         except Exception:
@@ -337,7 +422,7 @@ def _signal_one(s, area, city):
         "name": s["name"],
         "address": s["address"],
         "addr_rough": bool(s.get("addr_rough", False)),
-        "addr_offstreet": bool(area and s.get("address") and area not in s["address"]),
+        "addr_offstreet": not _addr_hit(area, s.get("address")),
         "phone": s.get("phone", ""),
         "source": s.get("source", ""),
         "cat": s.get("cat", ""),
@@ -369,14 +454,14 @@ def _sigc_save(cache):
         pass
 
 
-def _signals(shops, area, city):
-    """并发查抖音信号（6 路），结果按 (店名, 街道, 城市) 缓存 24 小时"""
+def _signals(shops, area, city, strict=False):
+    """并发查抖音信号（6 路），结果按 (店名, 街道, 城市, 范围) 缓存 24 小时"""
     cache = _sigc_load()
     now = time.time()
     out = [None] * len(shops)
     todo = []
     for i, s in enumerate(shops):
-        k = "%s|%s|%s" % (s["name"], area, city)
+        k = "%s|%s|%s|%s" % (s["name"], area, city, "s" if strict else "a")
         hit = cache.get(k)
         if hit and now - float(hit.get("ts") or 0) < SIG_CACHE_TTL:
             out[i] = hit.get("r")
@@ -385,11 +470,15 @@ def _signals(shops, area, city):
     if todo:
         from concurrent.futures import ThreadPoolExecutor
         with ThreadPoolExecutor(max_workers=6) as ex:
-            res = list(ex.map(lambda p: _signal_one(p[1], area, city), todo))
+            res = list(ex.map(lambda p: _signal_one(p[1], area, city, strict=strict), todo))
         for (i, s), r in zip(todo, res):
             out[i] = r
-            cache["%s|%s|%s" % (s["name"], area, city)] = {"ts": time.time(), "r": r}
+            cache["%s|%s|%s|%s" % (s["name"], area, city, "s" if strict else "a")] = {"ts": time.time(), "r": r}
         _sigc_save(cache)
+    # 缓存里的旧结果也按新规则重算，避免误标残留 24 小时
+    for i, r in enumerate(out):
+        if r is not None:
+            r["addr_offstreet"] = not _addr_hit(area, r.get("address"))
     return out
 
 
@@ -513,6 +602,22 @@ def _cache_save(cache):
         pass
 
 
+def _tencent_keys(cfg):
+    out = []
+    for k in ((cfg.get("tencent_key") or ""), (cfg.get("tencent_key_backup") or "")):
+        k = (k or "").strip()
+        if k and k not in out:
+            out.append(k)
+    return out
+
+
+def _sync_poi_keys(cfg):
+    """place 用主 Key、geo 用备用 Key（备用 Key 只分了地理编码额度的情况）。"""
+    if poi_tencent:
+        bk = (cfg.get("tencent_key_backup") or "").strip()
+        poi_tencent.GEO_KEY = bk or None
+
+
 def poi_lookup(area, keyword, city):
     """街道 + 业态 → 地图 POI。返回 (rows, source, ok, cached)
 
@@ -520,6 +625,7 @@ def poi_lookup(area, keyword, city):
     ok=False 表示抓取失败，调用方可退回豆包。
     """
     cfg = load_cfg()
+    _sync_poi_keys(cfg)
     key = (cfg.get("tencent_key") or "").strip()
     try:
         radius = int(cfg.get("poi_radius") or 1200)
@@ -532,10 +638,16 @@ def poi_lookup(area, keyword, city):
         return hit.get("rows") or [], hit.get("src") or "", True, True
 
     src, rows = "", []
-    if poi_tencent and key:
+    try:
+        left = poi_tencent.remaining() if poi_tencent else 999
+    except Exception:
+        left = 999
+    if poi_tencent and key and left >= 3:
         try:
             for kw in poi_variants(keyword):
-                rows += poi_tencent.search_street(area, kw, city, key, radius=radius)
+                rows += poi_tencent.search_street(area, kw, city, key, radius=radius,
+                                                  district=(cfg.get("district") or ""),
+                                                  keys=_tencent_keys(cfg))
             src = "腾讯地图"
         except Exception:
             rows = []
@@ -573,55 +685,203 @@ def poi_lookup(area, keyword, city):
 
 
 LAST_NOTE = ""
+LAST_TOTAL = 0
+LAST_SCAN = {"area": "", "rows": []}
+SCAN_STORE_FILE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "_scan_store.json")
+SCAN_TTL = 7 * 24 * 3600
 
 
-def scan_area(area, city="青岛", keyword=""):
+def _scan_store_load():
+    try:
+        with open(SCAN_STORE_FILE, "r", encoding="utf-8") as f:
+            d = json.load(f)
+        return d if isinstance(d, dict) else {}
+    except Exception:
+        return {}
+
+
+def _scan_store_save(d):
+    try:
+        now = time.time()
+        for k in list(d.keys()):
+            if now - float(d[k].get("at") or 0) > SCAN_TTL:
+                d.pop(k, None)
+        with open(SCAN_STORE_FILE, "w", encoding="utf-8") as f:
+            json.dump(d, f, ensure_ascii=False)
+    except Exception:
+        pass
+
+
+SCANS = _scan_store_load()
+if SCANS:
+    _last = max(SCANS.items(), key=lambda kv: float(kv[1].get("at") or 0))
+    LAST_SCAN = {"area": _last[0], "rows": _last[1].get("rows") or [],
+                 "city": _last[1].get("city") or "青岛"}
+
+_DISTRICTS = ("市南", "市北", "李沧", "崂山", "城阳", "即墨", "胶州", "平度", "莱西", "黄岛")
+
+
+def _fallback_filter(rows, area):
+    """豆包回退结果的可信度过滤：只留地址/店名落在该街道、且不是输入原文的。
+    地图源给不出结果时，豆包很容易把输入串抄进地址、或把别的区的店拉进来，
+    宁可少几条，也不能把假地址当真地址发给推广员。"""
+    out = []
+    for r in rows:
+        addr = (r.get("address") or "").strip()
+        name = (r.get("name") or "").strip()
+        if not addr and not name:
+            continue
+        if area and addr and addr == area:
+            continue
+        if area and area not in addr and area not in name:
+            continue
+        others = [d + "区" for d in _DISTRICTS
+                  if (d + "区") in addr and (d + "区") not in (area or "")]
+        if others:
+            continue
+        out.append(r)
+    return out
+
+
+def scan_area(area, city="青岛", keyword="", strict=False):
     """按街道/商圈挖店；keyword 非空时先走地图 POI（准），没 key/失败再走豆包"""
-    global LAST_NOTE
+    global LAST_NOTE, LAST_TOTAL
     LAST_NOTE = ""
+    LAST_TOTAL = 0
     if not asc:
         return []
     cfg = load_cfg()
+    _sync_poi_keys(cfg)
     # 指定业态时：地图 POI 才是权威数据源，豆包只会按网页关键词瞎猜
     if keyword and area:
         prows, src, ok, cached = poi_lookup(area, keyword, city)
         if prows:
             shops = [{"name": r["name"], "address": r["address"], "phone": r["phone"],
                       "cat": r["cat"], "source": r["source"]} for r in prows[:20]]
-            out = _signals(shops, area, city)
+            out = _signals(shops, area, city, strict=strict)
             for r, s in zip(out, shops):
                 r["address"] = r.get("address") or s["address"]
                 r["phone"] = r.get("phone") or s["phone"]
                 r["cat"] = r.get("cat") or s["cat"]
+                r["tier"] = s.get("tier", "street")
             tail = "（24 小时内缓存）" if cached else ("（免费源，覆盖不全）" if src == "360地图" else "")
             LAST_NOTE = "地图库（%s）里这条街的「%s」找到 %d 家%s，已逐家核抖音" % (src, keyword, len(shops), tail)
+            LAST_TOTAL = len(prows)
+            _mark_chains(out)
             return out
         if ok:
             LAST_NOTE = ("360 地图里没搜到这条街的「%s」（0 家）：可能确实没有，也可能没收录，"
                          "免费源覆盖不全，建议现场扫一眼确认" % keyword)
             return []
         LAST_NOTE = ""  # 地图库抓取失败，退回豆包，不把内部报错露给用户
-    # 不填业态：地图库按街道拉全量（含无抖音的店），失败再退回豆包
+    # 不填业态：地图库按街道拉全量（含无抖音的店）；只有地图源异常才退回豆包
     tmap_key = (cfg.get("tencent_key") or "").strip()
+    fallback_note = ""
     if not keyword and area and poi_tencent and tmap_key:
         try:
-            try:
-                all_radius = int(cfg.get("poi_radius") or 1200)
-            except Exception:
-                all_radius = 1200
-            prows = poi_tencent.search_all(area, city, tmap_key, radius=all_radius, pages=10)
-            if prows:
-                shops = [{"name": r["name"], "address": r["address"], "phone": r["phone"],
-                          "cat": r["cat"], "source": r["source"]} for r in prows[:30]]
-                out = _signals(shops, area, city)
-                for r, s in zip(out, shops):
-                    r["address"] = r.get("address") or s["address"]
-                    r["phone"] = r.get("phone") or s["phone"]
-                    r["cat"] = r.get("cat") or s["cat"]
-                LAST_NOTE = "地图库（腾讯地图）里这条街收录的 %d 家门店，已逐家核抖音；没收录的店需现场扫" % len(shops)
-                return out
+            all_radius = int(cfg.get("poi_radius") or 1200)
         except Exception:
-            LAST_NOTE = ""  # 退回豆包
+            all_radius = 1200
+        try:
+            try:
+                all_pages = int(cfg.get("poi_pages") or 6)
+            except Exception:
+                all_pages = 6
+            left = poi_tencent.remaining()
+            need = all_pages + 1
+            if left < need:
+                per = poi_tencent.LIMITS.get("place", 200)
+                LAST_NOTE = ("今日地图额度只剩 %d 次（这个 Key 每天 %d 次），拉一条完整街道约需 %d 次，"
+                             "明天再挖即可；今天可以先在输入框填一个业态（如「药店」）单独查一类，"
+                             "或者用免费源（360）查，那个不占额度。" % (left, per, need))
+                LAST_TOTAL = 0
+                return []
+            prows, meta = poi_tencent.search_all(area, city, tmap_key, radius=all_radius,
+                                                 pages=all_pages, with_meta=True,
+                                                 district=(cfg.get("district") or ""),
+                                                 keys=_tencent_keys(cfg))
+        except Exception as e:
+            msg = str(e)
+            if msg.startswith("STREET_NOT_FOUND"):
+                reason = msg.split(":", 1)[1].strip() if ":" in msg else "地图库找不到这条街"
+                LAST_NOTE = ("地图库找不到「%s」（%s）。检查一下街道写法，或直接填商圈名（如：香江路商圈）"
+                             % (area, reason))
+                LAST_TOTAL = 0
+                return []
+            if msg.startswith("ALL_KEYS_EXHAUSTED"):
+                # 1) 先试免费源 360：用一组泛关键词轮询，尽量多召回
+                free_rows, seen_names = [], set()
+                if poi_free:
+                    for kw in ("店", "超市", "餐饮", "药", "五金", "理发", "水果", "美甲", "快递", "服装"):
+                        try:
+                            part, _m = poi_free.search_street(area, kw, city, radius=all_radius, with_meta=True)
+                        except Exception:
+                            part = []
+                        for r in part:
+                            nm = r.get("name")
+                            if not nm or nm in seen_names:
+                                continue
+                            seen_names.add(nm)
+                            free_rows.append(r)
+                        if len(free_rows) >= 15:
+                            break
+                import re as _re
+                free_rows = [r for r in free_rows
+                             if (not poi_tencent or poi_tencent.is_shop(r.get("cat"), r.get("name")))
+                             and not _re.search(r"公交|地铁|停车场|充电|加油站|驿站|站$|候车", r.get("name") or "")]
+                if len(free_rows) >= 3:
+                    shops = [{"name": r["name"], "address": r["address"], "phone": r.get("phone", ""),
+                              "cat": r["cat"], "source": r.get("source") or "360地图",
+                              "tier": r.get("tier", "street")} for r in free_rows[:20]]
+                    out = _signals(shops, area, city, strict=strict)
+                    for r, s0 in zip(out, shops):
+                        r["address"] = r.get("address") or s0["address"]
+                        r["phone"] = r.get("phone") or s0.get("phone", "")
+                        r["cat"] = r.get("cat") or s0["cat"]
+                    LAST_NOTE = ("今日地图额度已用完（明天 0 点恢复），已切到免费源 360："
+                                 "「%s」找到 %d 家，覆盖不全，明天建议再补一遍" % (area, len(shops)))
+                    LAST_TOTAL = len(shops)
+                    return out
+                # 2) 免费源也不够 → 允许走豆包兜底（花额度，但保证今天能用）
+                fallback_note = "今日地图额度已用完（明天 0 点恢复），已改用搜索兜底（会消耗额度）"
+                LAST_NOTE = fallback_note
+            prows, meta = [], {}
+            if "每日调用量" in msg or "达到上限" in msg or "quota" in msg.lower():
+                fallback_note = "地图 Key 今日调用量已用完（明天恢复），已回退搜索（会消耗额度）"
+            else:
+                fallback_note = "地图源暂时不可用（%s），已回退搜索（会消耗额度）" % msg[:40]
+            LAST_NOTE = fallback_note
+        if prows:
+            global LAST_SCAN
+            LAST_SCAN = {"area": area, "city": city, "rows": prows}
+            try:
+                SCANS[area] = {"at": time.time(), "city": city, "total": len(prows), "rows": prows}
+                _scan_store_save(SCANS)
+            except Exception:
+                pass
+            shops = [{"name": r["name"], "address": r["address"], "phone": r["phone"],
+                      "cat": r["cat"], "source": r["source"], "tier": r.get("tier", "street")}
+                     for r in prows[:30]]
+            out = _signals(shops, area, city, strict=strict)
+            for r, s in zip(out, shops):
+                r["address"] = r.get("address") or s.get("address", "")
+                r["phone"] = r.get("phone") or s.get("phone", "")
+                r["cat"] = r.get("cat") or s.get("cat", "")
+                r["tier"] = s.get("tier", "street")
+            total = int(meta.get("total") or len(prows))
+            near = int(meta.get("near") or 0)
+            more = "" if len(shops) >= total else "，显示前 %d 家" % len(shops)
+            near_s = "（其中 %d 家在邻近路段）" % near if near else ""
+            cached_s = "（24 小时内缓存）" if meta.get("cached") else ""
+            LAST_NOTE = ("地图库（腾讯地图）在「%s」周边收录 %d 家门店%s%s%s，已逐家核抖音"
+                         % (area, total, more, near_s, cached_s))
+            LAST_TOTAL = total
+            return out
+        if not fallback_note:
+            LAST_NOTE = ("地图库（腾讯地图）在「%s」周边没收录到门店：可能这条街确实没有，"
+                         "也可能地图收录不全，建议换个街道或直接填商圈名" % area)
+            LAST_TOTAL = 0
+            return []
     try:
         # with_phone=False：地址/电话后置到算完信号后只对值得跑的店补，省额度
         shops = asc.scan(area, city, cfg.get("doubao_search_key", ""), with_phone=False, keyword=keyword)
@@ -631,6 +891,8 @@ def scan_area(area, city="青岛", keyword=""):
                      "phone": "", "source": "", "rank": "未核", "addr_rough": False,
                      "dy": False, "group": False, "mt": False, "evidence": [], "degraded": True}]
         shops = []
+    if shops:
+        shops = _fallback_filter(shops, area)
     if not shops:
         # 数据源限流时给明确提示，不返回空白
         return [{
@@ -639,8 +901,9 @@ def scan_area(area, city="青岛", keyword=""):
             "phone": "", "source": "", "rank": "未核",
             "dy": False, "group": False, "mt": False, "evidence": [],
         }]
+    LAST_TOTAL = len(shops)
     # 头条不是 360，不会因并发被限流；6 路并发把 49 家从几分钟压到几十秒
-    rows = _signals(shops, area, city)
+    rows = _signals(shops, area, city, strict=strict)
     # 省额度：补地址/电话后置，只对值得跑的店补（重点跑+可以跑），其余标"仅街道"
     key = cfg.get("doubao_search_key", "")
     worth = [s for s, r in zip(shops, rows) if r.get("rank") in ("重点跑", "可以跑")]
@@ -687,7 +950,7 @@ class H(BaseHTTPRequestHandler):
         self.send_header("Content-Type", ctype)
         # 只允许自己的托管域名同源访问，不再 CORS * 全放开
         origin = self.headers.get("Origin", "")
-        if origin and (".app.workbuddy.host" in origin
+        if origin and ("douyin-zhaodian-tool.app.workbuddy.host" in origin
                        or origin.startswith("http://127.0.0.1:3000")
                        or origin.startswith("http://localhost:3000")):
             self.send_header("Access-Control-Allow-Origin", origin)
@@ -726,21 +989,145 @@ class H(BaseHTTPRequestHandler):
                 self._send(200, {"ok": False, "error": ("调用失败:" + str(e))[:120]})
             return
 
+        if u.path == "/api/scans":
+            qs = urllib.parse.parse_qs(u.query)
+            kw = (qs.get("kw") or [""])[0].strip()
+            strict = (qs.get("strict") or ["0"])[0] in ("1", "true", "yes")
+            if kw:
+                it = SCANS.get(kw)
+                if not it:
+                    self._send(200, {"ok": False, "error": "没有这条街的记录"})
+                    return
+                rows_all = it.get("rows") or []
+                shops = [{"name": r["name"], "address": r["address"], "phone": r.get("phone", ""),
+                          "cat": r["cat"], "source": r.get("source", ""), "tier": r.get("tier", "street")}
+                         for r in rows_all[:30]]
+                out = _signals(shops, kw, it.get("city") or "青岛", strict=strict)
+                for r, s0 in zip(out, shops):
+                    r["address"] = r.get("address") or s0["address"]
+                    r["phone"] = r.get("phone") or s0.get("phone", "")
+                    r["cat"] = r.get("cat") or s0["cat"]
+                    r["tier"] = s0.get("tier", "street")
+                _mark_chains(out)
+                self._send(200, {"ok": True, "rows": out, "total": len(rows_all),
+                                 "at": it.get("at")})
+                return
+            items = [{"kw": k, "total": int(v.get("total") or len(v.get("rows") or [])),
+                      "at": v.get("at")} for k, v in SCANS.items()]
+            items.sort(key=lambda x: x.get("at") or 0, reverse=True)
+            self._send(200, {"ok": True, "items": items[:30]})
+            return
+        if u.path == "/api/area/more":
+            qs = urllib.parse.parse_qs(u.query)
+            kw = (qs.get("kw") or [""])[0].strip()
+            strict = (qs.get("strict") or ["0"])[0] in ("1", "true", "yes")
+            try:
+                off = int((qs.get("offset") or ["0"])[0])
+            except Exception:
+                off = 0
+            try:
+                lim = min(30, max(1, int((qs.get("limit") or ["20"])[0])))
+            except Exception:
+                lim = 20
+            global LAST_SCAN
+            if kw and LAST_SCAN.get("area") != kw and kw in SCANS:
+                LAST_SCAN = {"area": kw, "rows": SCANS[kw].get("rows") or [],
+                             "city": SCANS[kw].get("city") or "青岛"}
+            if not kw or LAST_SCAN.get("area") != kw or not LAST_SCAN.get("rows"):
+                self._send(200, {"ok": False, "error": "没有可续加载的结果，请重新挖店"})
+                return
+            rows_all = LAST_SCAN["rows"]
+            part = rows_all[off:off + lim]
+            shops = [{"name": r["name"], "address": r["address"], "phone": r.get("phone", ""),
+                      "cat": r["cat"], "source": r.get("source", ""), "tier": r.get("tier", "street")}
+                     for r in part]
+            out = _signals(shops, LAST_SCAN.get("area") or kw, LAST_SCAN.get("city") or "青岛", strict=strict)
+            for r, s0 in zip(out, shops):
+                r["address"] = r.get("address") or s0["address"]
+                r["phone"] = r.get("phone") or s0.get("phone", "")
+                r["cat"] = r.get("cat") or s0["cat"]
+                r["tier"] = s0.get("tier", "street")
+            _mark_chains(out)
+            self._send(200, {"ok": True, "rows": out, "total": len(rows_all), "offset": off})
+            return
         if u.path == "/api/area":
             p = urllib.parse.parse_qs(u.query)
             area = (p.get("kw") or [""])[0].strip()
             keyword = (p.get("type") or [""])[0].strip()
+            strict = (p.get("strict") or ["0"])[0] in ("1", "true", "yes")
             cfg = load_cfg()
             city = (p.get("city") or [cfg.get("city", "青岛")])[0].strip()
             if not area and not keyword:
                 self._send(400, {"error": "缺街道或关键词"})
                 return
+            before = 0
             try:
-                rows = scan_area(area, city, keyword)
+                before = int((dl.quota() or {}).get("used") or 0) if dl else 0
+            except Exception:
+                before = 0
+            try:
+                rows = scan_area(area, city, keyword, strict=strict)
+                _mark_chains(rows)
+                after = before
+                try:
+                    after = int((dl.quota() or {}).get("used") or before) if dl else before
+                except Exception:
+                    after = before
                 self._send(200, {"ok": True, "area": area, "keyword": keyword,
-                                 "rows": rows, "note": LAST_NOTE})
+                                 "rows": rows, "note": LAST_NOTE, "total": LAST_TOTAL,
+                                 "cost": max(0, after - before)})
             except Exception as e:
                 self._send(200, {"ok": False, "error": ("调用失败:" + str(e))[:120]})
+            return
+
+        if u.path == "/api/keycheck":
+            out = {"ok": True}
+            try:
+                cfg = load_cfg()
+                k = (cfg.get("tencent_key") or "").strip()
+                out["key_present"] = bool(k)
+                out["key_tail"] = ("..." + k[-4:]) if k else ""
+                if k and poi_tencent:
+                    try:
+                        g = poi_tencent._get("/geocoder/v1/", {"address": "青岛市黄岛区五台山路", "region": "青岛"}, k)
+                        out["geocode"] = {"status": g.get("status"), "title": (g.get("result") or {}).get("title")}
+                    except Exception as e:
+                        out["geocode"] = {"error": str(e)[:80]}
+                    try:
+                        pl = poi_tencent._get("/place/v1/search", {"keyword": "便利店", "boundary": "nearby(35.985219,120.170106,500)", "page_size": 1, "page_index": 1}, k)
+                        out["place"] = {"status": pl.get("status"), "count": pl.get("count")}
+                    except Exception as e:
+                        out["place"] = {"error": str(e)[:80]}
+            except Exception as e:
+                out = {"ok": False, "error": str(e)[:80]}
+            self._send(200, out)
+            return
+
+        if u.path == "/api/chain/manual":
+            try:
+                p = urllib.parse.parse_qs(u.query)
+                d = _manual_chains()
+                act = ((p.get("act") or [""])[0] or "").strip()
+                name = ((p.get("name") or [""])[0] or "").strip()
+                brand = ((p.get("brand") or [""])[0] or "").strip()
+                if act == "clear":
+                    d = {"brands": [], "names": []}
+                elif act == "remove":
+                    if name:
+                        d["names"] = [x for x in d["names"] if x != name]
+                    if brand:
+                        d["brands"] = [x for x in d["brands"] if x != brand]
+                elif act == "add":
+                    if brand and brand not in d["brands"]:
+                        d["brands"].append(brand)
+                    if name and name not in d["names"]:
+                        d["names"].append(name)
+                    d["brands"] = d["brands"][-200:]
+                    d["names"] = d["names"][-500:]
+                _save_manual_chains(d)
+                self._send(200, {"ok": True, "brands": d["brands"], "names": d["names"]})
+            except Exception as e:
+                self._send(200, {"ok": False, "error": str(e)[:80]})
             return
 
         if u.path == "/api/quota":
