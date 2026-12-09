@@ -816,7 +816,7 @@ function renderFind(){
   var noChain=!!(document.getElementById('fNoChain')&&document.getElementById('fNoChain').checked);
   var list=FOUND.filter(function(r){
     if(noChain&&r.chain)return false;
-    if(onlyStreet&&r.tier==='near')return false;
+    if(onlyStreet&&(r.tier==='near'||r.addr_offstreet))return false;
     if(PLATS.length&&!PLATS.some(function(k){return hasPlat(r,k)}))return false;
     if(c!=='all'&&r.cat!==c)return false;
     if(ONLY_FOLLOW&&!(FOLLOWS[r.name]&&FOLLOWS[r.name].status==='待回访'))return false;
@@ -979,15 +979,16 @@ function buildMapPanel(kw, name, pos){
 function navFromHere(name, pos){
   var to=pos.lng+','+pos.lat;
   var nm=encodeURIComponent(name||'目的地');
-  var web='https://uri.amap.com/navigation?to='+encodeURIComponent(to+','+nm)+'&via=&mode=car&policy=&src=zhaodian&coordinate=gaode&callnative=1';
+  var web='https://uri.amap.com/navigation?to='+encodeURIComponent(to+','+nm)+'&via=&mode=walk&policy=&src=zhaodian&coordinate=gaode&callnative=1';
   if(!navigator.geolocation){ window.open(web,'_blank'); return; }
   navigator.geolocation.getCurrentPosition(function(p){
-    var slat=p.coords.latitude, slon=p.coords.longitude;
+    var g=wgs84ToGcj02(p.coords.longitude,p.coords.latitude);  // GPS 原始坐标必须转高德坐标系，否则起点偏几百米
+    var slat=g.lat, slon=g.lng;
     var ua=navigator.userAgent.toLowerCase();
     var app=/iphone|ipad|ipod/.test(ua)
-      ?('iosamap://route?sourceApplication=zhaodian&slat='+slat+'&slon='+slon+'&sname=我的位置&dlat='+pos.lat+'&dlon='+pos.lng+'&dname='+nm+'&dev=0&t=0')
-      :('androidamap://route?sourceApplication=zhaodian&slat='+slat+'&slon='+slon+'&sname=我的位置&dlat='+pos.lat+'&dlon='+pos.lng+'&dname='+nm+'&dev=0&t=0');
-    var nav='https://uri.amap.com/navigation?from='+encodeURIComponent(slon+','+slat+',我的位置')+'&to='+encodeURIComponent(to+','+nm)+'&via=&mode=car&policy=&src=zhaodian&coordinate=gaode&callnative=1';
+      ?('iosamap://route?sourceApplication=zhaodian&slat='+slat+'&slon='+slon+'&sname=我的位置&dlat='+pos.lat+'&dlon='+pos.lng+'&dname='+nm+'&dev=0&t=2')
+      :('androidamap://route?sourceApplication=zhaodian&slat='+slat+'&slon='+slon+'&sname=我的位置&dlat='+pos.lat+'&dlon='+pos.lng+'&dname='+nm+'&dev=0&t=2');
+    var nav='https://uri.amap.com/navigation?from='+encodeURIComponent(slon+','+slat+',我的位置')+'&to='+encodeURIComponent(to+','+nm)+'&via=&mode=walk&policy=&src=zhaodian&coordinate=gaode&callnative=1';
     jumpApp(app, nav);
   }, function(){
     window.open(web,'_blank');
