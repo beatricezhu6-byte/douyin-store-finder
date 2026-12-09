@@ -25,7 +25,8 @@ button.pri{background:#6b5240;color:#fff;border-color:#6b5240}
 button.sm{padding:6px 10px;font-size:12px}
 .card{border:1px solid #e7ddd0;border-radius:14px;padding:13px 13px 11px;margin-bottom:10px;background:#fff;position:relative;box-shadow:0 1px 4px rgba(90,68,51,.05)}
 .card-top{display:flex;align-items:flex-start;gap:10px}
-.ava{width:36px;height:36px;border-radius:50%;background:#efe6dc;color:#6b5240;font-size:14px;font-weight:600;display:flex;align-items:center;justify-content:center;flex:none}
+.ava{width:36px;height:36px;border-radius:50%;background:#efe6dc;color:#6b5240;font-size:14px;font-weight:600;display:flex;align-items:center;justify-content:center;flex:none;overflow:hidden}
+.ava .ava-img{width:36px;height:36px;border-radius:50%;object-fit:cover;display:block;cursor:pointer}
 .card-mid{flex:1;min-width:0;padding-top:1px}
 .nmline{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
 .card .nm{font-weight:600;font-size:15px;line-height:1.4;word-break:break-all}
@@ -276,7 +277,25 @@ function q(p){
 }
 var GONE={}, ADDR_FIX={}, CAT_FIX={}, FOLLOWS={};
 // 备注 / ABC等级 / 门头照 / 跟进：云端共享，所有推广员互相可见
-var NOTES={}, GRADES={}, HASPHOTO={}, PHOTO_DATA={};
+var NOTES={}, GRADES={}, HASPHOTO={}, PHOTO_DATA={}, THUMBS={};
+// 照片压成 96px 方形缩略图，给卡片圆头像用；done 回调用于统一刷新
+function makeThumb(n, dataUrl, done){
+  try{
+    var img=new Image();
+    img.onload=function(){
+      try{
+        var cv=document.createElement('canvas'); cv.width=96; cv.height=96;
+        var cx=cv.getContext('2d');
+        var w=img.width,h=img.height,sz=Math.min(w,h);
+        cx.drawImage(img,(w-sz)/2,(h-sz)/2,sz,sz,0,0,96,96);
+        THUMBS[n]=cv.toDataURL('image/jpeg',0.7);
+      }catch(e){}
+      if(done)done();
+    };
+    img.onerror=function(){ if(done)done(); };
+    img.src=dataUrl;
+  }catch(e){ if(done)done(); }
+}
 var IMPORTED=[], IMP_LOC=null, ONLY_FOLLOW=false;
 var FILLER='';
 try{FILLER=localStorage.getItem('zhaodian_filler')||''}catch(e){}
@@ -371,6 +390,16 @@ function loadCloud(){
       if(res.error)return;
       var c={};(res.data||[]).forEach(function(r){c[r.store_name]=1});
       Object.keys(c).forEach(function(k){ HASPHOTO[k]=1; });
+      // 圆头像缩略图：批量拉照片内容，本地压成 96px 小图（不动 PHOTO_DATA，不触发卡片大图）
+      CLOUD.database.from('store_photos').select('store_name,photo').limit(1000).then(function(res2){
+        if(res2.error)return;
+        var list2=(res2.data||[]).filter(function(r){return r.photo});
+        if(!list2.length)return;
+        var done=0;
+        list2.forEach(function(r2){
+          makeThumb(r2.store_name,r2.photo,function(){ if(++done===list2.length)renderFind(); });
+        });
+      }).catch(function(){});
     }).catch(function(){}),
     CLOUD.database.from('store_imports').select('*').order('created_at',{ascending:false}).limit(1000).then(function(res){
       if(res.error)return;
@@ -825,9 +854,12 @@ function renderFind(){
     if(r.address||(r.lng&&r.lat))acts+='<button class="act btn-map" data-mn="'+esc(r.name)+'" data-ma="'+esc(r.address||'')+'" data-lng="'+esc(r.lng||'')+'" data-lat="'+esc(r.lat||'')+'">'+IC_PIN+'地图</button>';
     if(r.phone)acts+='<a class="act" href="tel:'+esc(r.phone)+'">'+IC_TEL+'拨号</a>';
     var tagsHtml=(r.cat?'<span class="cat-tag">'+esc(catShort(r.cat))+'</span>':'')+(r.tier==='near'?'<span class="cat-tag near-tag">邻近路段</span>':'')+(r.chain?'<span class="cat-tag chain-tag" title="'+esc(r.chain_reason||'连锁/加盟')+'">连锁</span>':'')+(CAT_FIX[r.name]?'<span class="addr-fixed-tag">分类已改</span>':'')+sg(r);
+    var avaHtml=(PHOTO_DATA[r.name]||THUMBS[r.name])
+      ?'<div class="ava"><img class="ava-img" data-p="'+esc(r.name)+'" src="'+esc(PHOTO_DATA[r.name]||THUMBS[r.name])+'" alt="门头照"></div>'
+      :'<div class="ava">'+esc((r.name||'?').charAt(0))+'</div>';
     return '<div class="card'+(gone?' gone':'')+'" data-k="'+esc(r.name)+'">'+
       '<div class="card-top">'+
-        '<div class="ava">'+esc((r.name||'?').charAt(0))+'</div>'+
+        avaHtml+
         '<div class="card-mid">'+
           '<div class="nmline"><span class="nm">'+esc(r.name)+'</span>'+stBadge+goneTag+'</div>'+
           '<div class="meta">'+esc(r.address||'暂无地址')+(r.phone?' · '+esc(r.phone):'')+fixed+'</div>'+
@@ -860,7 +892,7 @@ function renderFind(){
   $('fList').querySelectorAll('.dots').forEach(function(b){
     b.onclick=function(){ openMore(b.dataset.m) };
   });
-  $('fList').querySelectorAll('.photo-thumb').forEach(function(im){
+  $('fList').querySelectorAll('.photo-thumb,.ava-img').forEach(function(im){
     im.onclick=function(){ showPhotoBig(PHOTO_DATA[im.dataset.p]||'') };
   });
 }
