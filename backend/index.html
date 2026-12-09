@@ -114,6 +114,9 @@ a{color:#6b5240}
 .hist .hchip{font-size:12px;padding:4px 10px;border-radius:20px;background:#fff;border:1px solid #e4d9cd;color:#7a6552;cursor:pointer}
 .hist .hchip.on{background:#8a5a38;border-color:#8a5a38;color:#fff}
 .only-street{display:inline-flex;align-items:center;gap:4px;font-size:12px;color:#7a6552;margin-left:6px;white-space:nowrap}
+.filter-checks{align-items:center;gap:6px 12px}
+.filter-checks .only-street{margin-left:0}
+.filter-checks .btn-note{margin-left:auto}
 </style>
 </head>
 <body>
@@ -152,7 +155,10 @@ a{color:#6b5240}
           <label><input type="checkbox" value="dss"> 抖省省</label>
         </div>
       </div>
-      <select id="fc"><option value="all">全部分类</option></select><label class="only-street"><input type="checkbox" id="fOnly"> 只看本街</label><label class="only-street" title="只认提到本店分店的证据，品牌级内容不算"><input type="checkbox" id="fStrict" checked> 只看本店</label><label class="only-street" title="隐藏连锁/加盟店（现阶段暂不跟）"><input type="checkbox" id="fNoChain"> 隐藏连锁</label><select id="fsort" title="排序"><option value="dist">默认排序</option><option value="dy">有抖音优先</option><option value="phone">有电话优先</option><option value="name">按店名</option></select><select id="fsc" class="hide"><option value="all">全部小类</option></select><button class="btn-note" id="followFilter">只看待回访</button>
+      <select id="fc"><option value="all">全部分类</option></select><select id="fsort" title="排序"><option value="dist">默认排序</option><option value="dy">有抖音优先</option><option value="phone">有电话优先</option><option value="name">按店名</option></select><select id="fsc" class="hide"><option value="all">全部小类</option></select>
+    </div>
+    <div class="row filter-checks">
+      <label class="only-street"><input type="checkbox" id="fOnly"> 只看本街</label><label class="only-street" title="只认提到本店分店的证据，品牌级内容不算"><input type="checkbox" id="fStrict" checked> 只看本店</label><label class="only-street" title="隐藏连锁/加盟店（现阶段暂不跟）"><input type="checkbox" id="fNoChain"> 隐藏连锁</label><button class="btn-note" id="followFilter">只看待回访</button>
     </div>
     <div class="msg" id="fMsg" style="font-size:12px;color:#8a6f5c;margin:6px 0"></div>
     <div class="hist" id="hist"></div>
