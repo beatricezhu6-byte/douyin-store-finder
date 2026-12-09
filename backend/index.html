@@ -23,7 +23,7 @@ input[type=checkbox],input[type=radio]{flex:none;min-width:0;width:15px;height:1
 button{cursor:pointer;background:#efe6dc;white-space:nowrap}
 button.pri{background:#6b5240;color:#fff;border-color:#6b5240}
 button.sm{padding:6px 10px;font-size:12px}
-.card{border:1px solid #ecdfd0;border-radius:10px;padding:11px;margin-bottom:8px;background:#fdfbf8;position:relative}
+.card{border:1px solid #e7ddd0;border-radius:12px;padding:12px;margin-bottom:9px;background:#fff;position:relative;box-shadow:0 1px 3px rgba(90,68,51,.05)}
 .card-head{display:flex;align-items:flex-start;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:8px}
 .card-head .nm{flex:1 1 200px;font-weight:600;font-size:14px;margin-bottom:4px;line-height:1.45;word-break:break-all}
 .card-top{display:flex;align-items:center;gap:6px;flex-wrap:wrap;flex:none}
@@ -38,6 +38,13 @@ button.sm{padding:6px 10px;font-size:12px}
 .btn-more{border:1px solid #c9b49b;background:#fbf6ef;color:#6b5240;padding:5px 10px;font-size:12px;border-radius:8px;cursor:pointer}
 .card.open-more .btn-more{background:#6b5240;color:#fff;border-color:#6b5240}
 .badge{display:inline-block;font-size:11px;padding:2px 7px;border-radius:20px;white-space:nowrap}
+.st-badge{display:inline-block;font-size:11px;padding:2px 9px;border-radius:20px;white-space:nowrap;font-weight:600;letter-spacing:.3px}
+.st-follow{background:#f6e3dc;color:#a23f28}
+.st-done{background:#e7efe0;color:#4f6b3c}
+.st-todo{background:#efe4d2;color:#7a5a2e}
+.next-box{background:#faf5ee;border:1px solid #efe4d5;border-left:3px solid #8a6b4e;border-radius:0 9px 9px 0;padding:9px 11px;margin-top:9px}
+.next-box .nk{font-size:11px;color:#9a8270;letter-spacing:1px}
+.next-box .nv{font-size:13px;font-weight:600;color:#5a4331;margin-top:3px;line-height:1.5}
 .b-hot{background:#f6e3dc;color:#a23f28}
 .b-ok{background:#e7efe0;color:#4f6b3c}
 .b-no{background:#ebe5de;color:#8a7a6a}
@@ -798,13 +805,17 @@ function renderFind(){
     var nt=NOTES[r.name];
     var noteHtml=(nt&&nt.note)?'<div class="note-line">'+esc(nt.note)+'<span class="note-by">—— '+esc(nt.filler||'推广员')+'</span></div>':'';
     var fw=FOLLOWS[r.name];
-    var followHtml=(fw&&fw.status)?'<div class="note-line">跟进：'+esc(fw.status)+(fw.due_date?' · '+esc(fw.due_date):'')+' · '+esc(fw.filler||'推广员')+'</div>':'';
+    var fst=(fw&&fw.status)||'';
+    var stBadge=fst==='待回访'?'<span class="st-badge st-follow">待回访</span>'
+      :fst==='已联系'?'<span class="st-badge st-done">已联系</span>':'';
+    var nextHtml=(fst==='待回访'&&fw.due_date)?'<div class="next-box"><div class="nk">下一步 · '+esc(fw.filler||'推广员')+'</div><div class="nv">'+esc(fw.due_date)+' 回访</div></div>':'';
+    var followHtml='';
     var photoHtml=(HASPHOTO[r.name]&&PHOTO_DATA[r.name])?'<img class="photo-thumb" data-p="'+esc(r.name)+'" src="'+PHOTO_DATA[r.name]+'" alt="门头照">':'';
     var successBtn='<button class="btn-success" data-n="'+esc(r.name)+'">'+(gone?'✓ 已成功':'标成功')+'</button>';
     return '<div class="card'+(gone?' gone':'')+'" data-k="'+esc(r.name)+'">'+
-      '<div class="card-head"><div class="nm">'+esc(r.name)+'</div><div class="card-top">'+gradeHtml+successBtn+'</div></div>'+
+      '<div class="card-head"><div class="nm">'+esc(r.name)+stBadge+'</div><div class="card-top">'+gradeHtml+successBtn+'</div></div>'+
       '<div class="tags">'+(r.cat?'<span class="cat-tag">'+esc(catShort(r.cat))+'</span>':'')+(r.tier==='near'?'<span class="cat-tag near-tag">邻近路段</span>':'')+(r.chain?'<span class="cat-tag chain-tag" title="'+esc(r.chain_reason||'连锁/加盟')+'">连锁</span>':'')+(CAT_FIX[r.name]?'<span class="addr-fixed-tag">分类已改</span>':'')+sg(r)+'</div>'+
-      '<div class="meta">'+esc(r.address)+(r.phone?' · '+esc(r.phone):'')+fixed+'</div>'+noteHtml+followHtml+photoHtml+'<div class="acts">'+acts+'</div><div class="acts-more">'+actsMore+'</div></div>';
+      '<div class="meta">'+esc(r.address)+(r.phone?' · '+esc(r.phone):'')+fixed+'</div>'+noteHtml+nextHtml+photoHtml+'<div class="acts">'+acts+'</div><div class="acts-more">'+actsMore+'</div></div>';
   }).join(''):(FOUND.length?'<div class="empty">没有匹配的店</div>':(RESTORED?'<div class="empty">上次这条街没挖到店，点「挖店」重挖</div>':'<div class="empty">输街道点「挖店」</div>'));
   var more=(typeof LAST_TOTAL==='number'?LAST_TOTAL:FOUND.length)-FOUND.length;
   if(more>0){
