@@ -23,20 +23,43 @@ input[type=checkbox],input[type=radio]{flex:none;min-width:0;width:15px;height:1
 button{cursor:pointer;background:#efe6dc;white-space:nowrap}
 button.pri{background:#6b5240;color:#fff;border-color:#6b5240}
 button.sm{padding:6px 10px;font-size:12px}
-.card{border:1px solid #e7ddd0;border-radius:12px;padding:12px;margin-bottom:9px;background:#fff;position:relative;box-shadow:0 1px 3px rgba(90,68,51,.05)}
-.card-head{display:flex;align-items:flex-start;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:8px}
-.card-head .nm{flex:1 1 200px;font-weight:600;font-size:14px;margin-bottom:4px;line-height:1.45;word-break:break-all}
-.card-top{display:flex;align-items:center;gap:6px;flex-wrap:wrap;flex:none}
+.card{border:1px solid #e7ddd0;border-radius:14px;padding:13px 13px 11px;margin-bottom:10px;background:#fff;position:relative;box-shadow:0 1px 4px rgba(90,68,51,.05)}
+.card-top{display:flex;align-items:flex-start;gap:10px}
+.ava{width:36px;height:36px;border-radius:50%;background:#efe6dc;color:#6b5240;font-size:14px;font-weight:600;display:flex;align-items:center;justify-content:center;flex:none}
+.card-mid{flex:1;min-width:0;padding-top:1px}
+.nmline{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+.card .nm{font-weight:600;font-size:15px;line-height:1.4;word-break:break-all}
+.dots{flex:none;width:30px;height:30px;border-radius:50%;background:#faf6ef;border:1px solid #e7ddd0;display:flex;align-items:center;justify-content:center;cursor:pointer}
+.dots svg{width:15px;height:15px;fill:#8a7561}
 .btn-success{border:1px solid #d8c9b8;background:#fff;color:#7a6352;padding:4px 9px;font-size:11px;border-radius:8px;cursor:pointer;white-space:nowrap}
 .card.gone .btn-success{background:#6b5240;color:#fff;border-color:#6b5240}
-.card .tags{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-bottom:6px}
-.card .meta{font-size:12px;color:#8a6f5c;line-height:1.7}
-.card .acts{display:flex;gap:6px;margin-top:8px;flex-wrap:wrap}
-.card .acts-more{display:none;gap:6px;margin-top:8px;padding:9px;background:#faf5ee;border:1px solid #efe4d5;border-radius:9px;flex-wrap:wrap}
-.card.open-more .acts-more{display:flex}
-.card .acts-more .btn-addr,.card .acts-more .btn-note{background:#fff;border-color:#e3d8cb;color:#7a6352}
-.btn-more{border:1px solid #c9b49b;background:#fbf6ef;color:#6b5240;padding:5px 10px;font-size:12px;border-radius:8px;cursor:pointer}
-.card.open-more .btn-more{background:#6b5240;color:#fff;border-color:#6b5240}
+.card .tags{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:8px}
+.card .meta{font-size:12px;color:#8a6f5c;line-height:1.6;margin-top:4px}
+.card .acts{display:flex;align-items:center;gap:4px;margin-top:11px;flex-wrap:wrap}
+.call{background:#6b5240;color:#fff;border:none;border-radius:9px;padding:7px 14px;font-size:12px;font-weight:500;cursor:pointer;white-space:nowrap}
+.act{display:flex;align-items:center;gap:4px;background:none;border:none;color:#7a6352;font-size:12px;padding:7px 5px;cursor:pointer;text-decoration:none}
+.act svg{width:13px;height:13px;stroke:#9c8b79;fill:none;stroke-width:1.8;flex:none}
+.mask{position:fixed;inset:0;background:rgba(50,36,25,.42);opacity:0;pointer-events:none;transition:opacity .22s;z-index:900}
+.mask.on{opacity:1;pointer-events:auto}
+.sheet{position:fixed;left:50%;bottom:0;transform:translate(-50%,105%);width:100%;max-width:640px;background:#fff;border-radius:20px 20px 0 0;padding:10px 16px 22px;transition:transform .26s cubic-bezier(.32,.72,.34,1);z-index:910;max-height:80vh;overflow:auto}
+.sheet.on{transform:translate(-50%,0)}
+.grab{width:38px;height:4px;border-radius:2px;background:#ddd2c2;margin:4px auto 12px}
+.snm{font-size:15px;font-weight:600}
+.saddr{font-size:12px;color:#9a8270;margin-top:3px;margin-bottom:8px}
+.sec{font-size:10px;color:#a08e7b;letter-spacing:1.5px;margin:9px 0 3px}
+.mi{display:flex;align-items:center;gap:12px;padding:11px 4px;font-size:14px;color:#4a382a;border-radius:9px;cursor:pointer}
+.mi:active{background:#f7f1e8}
+.mi svg{width:17px;height:17px;stroke:#8a7561;fill:none;stroke-width:1.8;flex:none}
+.mi.del{color:#a23f28}
+.mi.del svg{stroke:#a23f28}
+.confirm{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%) scale(.92);width:78%;max-width:300px;background:#fff;border-radius:16px;padding:22px 20px 16px;text-align:center;opacity:0;pointer-events:none;transition:all .2s;z-index:920}
+.confirm.on{opacity:1;pointer-events:auto;transform:translate(-50%,-50%) scale(1)}
+.ct{font-size:16px;font-weight:600;margin-bottom:8px}
+.cd{font-size:13px;color:#8a7561;line-height:1.6;margin-bottom:16px}
+.cbtns{display:flex;gap:9px}
+.cb{flex:1;padding:10px;border-radius:10px;font-size:14px;cursor:pointer;border:none}
+.cb.no{background:#f1e9dd;color:#5a4331}
+.cb.yes{background:#a23f28;color:#fff}
 .badge{display:inline-block;font-size:11px;padding:2px 7px;border-radius:20px;white-space:nowrap}
 .st-badge{display:inline-block;font-size:11px;padding:2px 9px;border-radius:20px;white-space:nowrap;font-weight:600;letter-spacing:.3px}
 .st-follow{background:#f6e3dc;color:#a23f28}
@@ -551,17 +574,15 @@ function openNote(n, card){
     q(CLOUD.database.from('store_notes').upsert({store_name:n,note:note,filler:by||FILLER||'推广员'},{onConflict:'store_name'}));
   };
 }
-// 删门头照：本地即时移除，云端同步删除
+// 删门头照：本地即时移除，云端同步删除（二次确认由弹层 confirmAction 负责）
 function delPhoto(n){
   if(!HASPHOTO[n])return;
-  if(!confirm('删除「'+n+'」的门头照？'))return;
   delete PHOTO_DATA[n];delete HASPHOTO[n];
   renderFind();
   if(CLOUD_OK)q(CLOUD.database.from('store_photos').delete().eq('store_name',n));
 }
 // 删人工导入：删本机列表 + 云端导入记录，避免刷新后重新出现
 function delImported(n){
-  if(!confirm('删除人工导入的「'+n+'」？'))return;
   FOUND=FOUND.filter(function(x){return x.name!==n});
   IMPORTED=IMPORTED.filter(function(r){return r.store_name!==n});
   saveCache($('fq').value.trim(),FOUND,$('ftype').value.trim());
@@ -753,6 +774,12 @@ function toggleChain(name, act){
     $('fMsg').textContent=on?('已把「'+brand+'」记为连锁，同名店铺都会隐藏'):('已取消「'+brand+'」的连锁标记');
   }).catch(function(){ $('fMsg').textContent='连锁标记保存失败（连不上后台）'; });
 }
+// 卡片小图标（线性 SVG，配合 .act 样式）
+var IC_CAM='<svg viewBox="0 0 24 24"><path d="M4 8h3l2-3h6l2 3h3a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13" r="3.5"/></svg>';
+var IC_PEN='<svg viewBox="0 0 24 24"><path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg>';
+var IC_PIN='<svg viewBox="0 0 24 24"><path d="M12 21s7-6.1 7-11a7 7 0 1 0-14 0c0 4.9 7 11 7 11z"/><circle cx="12" cy="10" r="2.5"/></svg>';
+var IC_TEL='<svg viewBox="0 0 24 24"><path d="M5 4h4l2 5-2.5 1.5a12 12 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2z"/></svg>';
+var IC_MORE='<svg viewBox="0 0 24 24"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg>';
 function renderFind(){
   var c=curCat();
   var sortBy=($('fsort')?$('fsort').value:'dist');
@@ -782,26 +809,6 @@ function renderFind(){
     var fixed=ADDR_FIX[r.name]?'<span class="addr-fixed-tag">地址已改</span>'
       :(r.addr_rough?'<span class="addr-rough-tag">仅街道·需现场确认</span>':'')
       +(r.addr_offstreet?'<span class="addr-off-tag">不在本街道</span>':'');
-    // 高频操作外露；低频管理类收进「⋯ 更多」，避免一屏按钮太多
-    var acts='<button class="btn-note btn-follow" data-f="'+esc(r.name)+'">跟进</button>';
-    if(r.phone)acts+='<a class="btn-act" href="tel:'+esc(r.phone)+'">拨号</a>';
-    if(r.address||(r.lng&&r.lat))acts+='<button class="btn-act btn-map" data-mn="'+esc(r.name)+'" data-ma="'+esc(r.address||'')+'" data-lng="'+esc(r.lng||'')+'" data-lat="'+esc(r.lat||'')+'">地图</button>';
-    acts+='<button class="btn-note" data-note="'+esc(r.name)+'">'+((NOTES[r.name]&&NOTES[r.name].note)?'改备注':'备注')+'</button>';
-    acts+='<button class="btn-note btn-photo" data-photo="'+esc(r.name)+'">'+(HASPHOTO[r.name]?(PHOTO_DATA[r.name]?'换门头照':'看门头照'):'传门头照')+'</button>';
-    acts+='<button class="btn-more">⋯ 更多</button>';
-    var actsMore='<button class="btn-addr" data-a="'+esc(r.name)+'">改地址</button><button class="btn-addr" data-c="'+esc(r.name)+'">改分类</button>';
-    if(HASPHOTO[r.name])actsMore+='<button class="btn-note btn-del-photo" data-dp="'+esc(r.name)+'">删门头照</button>';
-    if(r.imported)actsMore+='<button class="btn-note btn-del-import" data-di="'+esc(r.name)+'">删导入</button>';
-    if(r.chain&&r.chain_reason==='手动标记')actsMore+='<button class="btn-note btn-chain" data-ch="'+esc(r.name)+'" data-ca="remove">取消连锁</button>';
-    else if(!r.chain)actsMore+='<button class="btn-note btn-chain" data-ch="'+esc(r.name)+'" data-ca="add">标连锁</button>';
-    // ABC 等级（推广员自己点）+ 备注 + 门头照
-    var gradeHtml='<div class="grade-bar">'+
-      ['A','B','C'].map(function(g){
-        var on=GRADES[r.name]&&GRADES[r.name].grade===g;
-        return '<button class="gbtn'+(on?(' on-'+g.toLowerCase()):'')+'" data-g="'+g+'" data-n="'+esc(r.name)+'">'+g+'</button>';
-      }).join('')+
-      (GRADES[r.name]&&GRADES[r.name].grade?'<span class="gfill">'+esc(GRADES[r.name].grade)+'（'+esc(GRADES[r.name].filler||'推广员')+'评）</span>':'')+
-      '</div>';
     var nt=NOTES[r.name];
     var noteHtml=(nt&&nt.note)?'<div class="note-line">'+esc(nt.note)+'<span class="note-by">—— '+esc(nt.filler||'推广员')+'</span></div>':'';
     var fw=FOLLOWS[r.name];
@@ -809,13 +816,26 @@ function renderFind(){
     var stBadge=fst==='待回访'?'<span class="st-badge st-follow">待回访</span>'
       :fst==='已联系'?'<span class="st-badge st-done">已联系</span>':'';
     var nextHtml=(fst==='待回访'&&fw.due_date)?'<div class="next-box"><div class="nk">下一步 · '+esc(fw.filler||'推广员')+'</div><div class="nv">'+esc(fw.due_date)+' 回访</div></div>':'';
-    var followHtml='';
     var photoHtml=(HASPHOTO[r.name]&&PHOTO_DATA[r.name])?'<img class="photo-thumb" data-p="'+esc(r.name)+'" src="'+PHOTO_DATA[r.name]+'" alt="门头照">':'';
-    var successBtn='<button class="btn-success" data-n="'+esc(r.name)+'">'+(gone?'✓ 已成功':'标成功')+'</button>';
+    var goneTag=gone?'<span class="st-badge st-todo">已成功</span>':'';
+    // 高频动作外露；修改/删除类收进右上角 ⋮ 底部弹层
+    var acts='<button class="call btn-follow" data-f="'+esc(r.name)+'">跟进</button>';
+    acts+='<button class="act btn-photo" data-photo="'+esc(r.name)+'">'+IC_CAM+'门头照</button>';
+    acts+='<button class="act" data-note="'+esc(r.name)+'">'+IC_PEN+'备注</button>';
+    if(r.address||(r.lng&&r.lat))acts+='<button class="act btn-map" data-mn="'+esc(r.name)+'" data-ma="'+esc(r.address||'')+'" data-lng="'+esc(r.lng||'')+'" data-lat="'+esc(r.lat||'')+'">'+IC_PIN+'地图</button>';
+    if(r.phone)acts+='<a class="act" href="tel:'+esc(r.phone)+'">'+IC_TEL+'拨号</a>';
+    var tagsHtml=(r.cat?'<span class="cat-tag">'+esc(catShort(r.cat))+'</span>':'')+(r.tier==='near'?'<span class="cat-tag near-tag">邻近路段</span>':'')+(r.chain?'<span class="cat-tag chain-tag" title="'+esc(r.chain_reason||'连锁/加盟')+'">连锁</span>':'')+(CAT_FIX[r.name]?'<span class="addr-fixed-tag">分类已改</span>':'')+sg(r);
     return '<div class="card'+(gone?' gone':'')+'" data-k="'+esc(r.name)+'">'+
-      '<div class="card-head"><div class="nm">'+esc(r.name)+stBadge+'</div><div class="card-top">'+gradeHtml+successBtn+'</div></div>'+
-      '<div class="tags">'+(r.cat?'<span class="cat-tag">'+esc(catShort(r.cat))+'</span>':'')+(r.tier==='near'?'<span class="cat-tag near-tag">邻近路段</span>':'')+(r.chain?'<span class="cat-tag chain-tag" title="'+esc(r.chain_reason||'连锁/加盟')+'">连锁</span>':'')+(CAT_FIX[r.name]?'<span class="addr-fixed-tag">分类已改</span>':'')+sg(r)+'</div>'+
-      '<div class="meta">'+esc(r.address)+(r.phone?' · '+esc(r.phone):'')+fixed+'</div>'+noteHtml+nextHtml+photoHtml+'<div class="acts">'+acts+'</div><div class="acts-more">'+actsMore+'</div></div>';
+      '<div class="card-top">'+
+        '<div class="ava">'+esc((r.name||'?').charAt(0))+'</div>'+
+        '<div class="card-mid">'+
+          '<div class="nmline"><span class="nm">'+esc(r.name)+'</span>'+stBadge+goneTag+'</div>'+
+          '<div class="meta">'+esc(r.address||'暂无地址')+(r.phone?' · '+esc(r.phone):'')+fixed+'</div>'+
+          (tagsHtml?'<div class="tags">'+tagsHtml+'</div>':'')+
+        '</div>'+
+        '<div class="dots" data-m="'+esc(r.name)+'" title="更多操作">'+IC_MORE+'</div>'+
+      '</div>'+
+      nextHtml+noteHtml+photoHtml+'<div class="acts">'+acts+'</div></div>';
   }).join(''):(FOUND.length?'<div class="empty">没有匹配的店</div>':(RESTORED?'<div class="empty">上次这条街没挖到店，点「挖店」重挖</div>':'<div class="empty">输街道点「挖店」</div>'));
   var more=(typeof LAST_TOTAL==='number'?LAST_TOTAL:FOUND.length)-FOUND.length;
   if(more>0){
@@ -825,23 +845,8 @@ function renderFind(){
     $('fList').appendChild(mb);
     mb.querySelector('#moreBtn').onclick=loadMore;
   }
-  $('fList').querySelectorAll('.btn-chain').forEach(function(b){
-    b.onclick=function(){ toggleChain(b.dataset.ch, b.dataset.ca) };
-  });
-  $('fList').querySelectorAll('.btn-success').forEach(function(b){
-    b.onclick=function(){toggleGone(b.dataset.n)};
-  });
-  $('fList').querySelectorAll('.btn-addr[data-a]').forEach(function(b){
-    b.onclick=function(){fixAddr(b.dataset.a,b.closest('.card'))};
-  });
-  $('fList').querySelectorAll('.btn-addr[data-c]').forEach(function(b){
-    b.onclick=function(){fixCat(b.dataset.c,b.closest('.card'))};
-  });
   $('fList').querySelectorAll('.btn-map').forEach(function(b){
     b.onclick=function(){ openMap(b.dataset.mn, b.dataset.ma, b.dataset.lng&&b.dataset.lat?{lng:b.dataset.lng,lat:b.dataset.lat}:null) };
-  });
-  $('fList').querySelectorAll('.gbtn').forEach(function(b){
-    b.onclick=function(){ setGrade(b.dataset.n, b.dataset.g) };
   });
   $('fList').querySelectorAll('.btn-note[data-note]').forEach(function(b){
     b.onclick=function(){ openNote(b.dataset.note, b.closest('.card')) };
@@ -849,20 +854,11 @@ function renderFind(){
   $('fList').querySelectorAll('.btn-photo').forEach(function(b){
     b.onclick=function(){ onPhotoBtn(b) };
   });
-  $('fList').querySelectorAll('.btn-del-photo').forEach(function(b){
-    b.onclick=function(){ delPhoto(b.dataset.dp) };
-  });
-  $('fList').querySelectorAll('.btn-del-import').forEach(function(b){
-    b.onclick=function(){ delImported(b.dataset.di) };
-  });
   $('fList').querySelectorAll('.btn-follow').forEach(function(b){
     b.onclick=function(){ cycleFollow(b.dataset.f) };
   });
-  $('fList').querySelectorAll('.btn-more').forEach(function(b){
-    b.onclick=function(){
-      var open=b.closest('.card').classList.toggle('open-more');
-      b.textContent=open?'收起':'⋯ 更多';
-    };
+  $('fList').querySelectorAll('.dots').forEach(function(b){
+    b.onclick=function(){ openMore(b.dataset.m) };
   });
   $('fList').querySelectorAll('.photo-thumb').forEach(function(im){
     im.onclick=function(){ showPhotoBig(PHOTO_DATA[im.dataset.p]||'') };
@@ -1143,6 +1139,88 @@ initCatSelect();
 renderFind();
 loadCloud();
 loadHist();  // 拉取云端共享标记 + 地址修正
+</script>
+
+<!-- ⋮ 底部弹层：修改/删除类操作统一入口；删除走二次确认 -->
+<div class="mask" id="mask" onclick="closeSheet()"></div>
+<div class="sheet" id="sheet">
+  <div class="grab"></div>
+  <div class="snm" id="sName"></div>
+  <div class="saddr" id="sAddr"></div>
+  <div id="sMenu"></div>
+</div>
+<div class="confirm" id="confirm">
+  <div class="ct" id="cTitle"></div>
+  <div class="cd">删除后无法恢复，确定要删吗？</div>
+  <div class="cbtns"><button class="cb no" onclick="closeSheet()">取消</button><button class="cb yes" id="cYes">删除</button></div>
+</div>
+<script>
+var SHEET_NAME='',CONFIRM_FN=null;
+function cardOf(name){
+  var el=null;
+  document.querySelectorAll('.card[data-k]').forEach(function(c){ if(c.dataset.k===name&&!el)el=c; });
+  return el;
+}
+function closeSheet(){
+  document.getElementById('mask').classList.remove('on');
+  document.getElementById('sheet').classList.remove('on');
+  document.getElementById('confirm').classList.remove('on');
+  CONFIRM_FN=null;
+}
+function confirmAction(title,fn){
+  document.getElementById('cTitle').textContent=title;
+  CONFIRM_FN=fn;
+  document.getElementById('mask').classList.add('on');
+  document.getElementById('confirm').classList.add('on');
+}
+document.getElementById('cYes').onclick=function(){
+  var f=CONFIRM_FN; closeSheet();
+  if(f)f();
+};
+function openMore(name){
+  SHEET_NAME=name;
+  var r=null;
+  FOUND.forEach(function(x){ if(x.name===name&&!r)r=x; });
+  r=r||{};
+  document.getElementById('sName').textContent=name;
+  document.getElementById('sAddr').textContent=(r.address||'暂无地址')+(r.phone?' · '+r.phone:'');
+  var gone=isGone(name);
+  var h='<div class="sec">修改</div>';
+  h+='<div class="mi" data-x="addr">'+IC_PEN+'改地址</div>';
+  h+='<div class="mi" data-x="cat"><svg viewBox="0 0 24 24"><path d="M20 12l-8.5 8.5a2 2 0 0 1-3 0L3 15V5h10l7 7z"/><circle cx="7.5" cy="9.5" r="1.3"/></svg>改分类</div>';
+  if(r.chain&&r.chain_reason==='手动标记')h+='<div class="mi" data-x="chain-rm"><svg viewBox="0 0 24 24"><path d="M9 12a4 4 0 0 1 4-4h4M15 12a4 4 0 0 1-4 4H7"/><rect x="3" y="9" width="6" height="6" rx="2"/><rect x="15" y="9" width="6" height="6" rx="2"/></svg>取消连锁</div>';
+  else if(!r.chain)h+='<div class="mi" data-x="chain-add"><svg viewBox="0 0 24 24"><path d="M9 12a4 4 0 0 1 4-4h4M15 12a4 4 0 0 1-4 4H7"/><rect x="3" y="9" width="6" height="6" rx="2"/><rect x="15" y="9" width="6" height="6" rx="2"/></svg>标连锁</div>';
+  h+='<div class="mi" data-x="gone"><svg viewBox="0 0 24 24"><path d="M20 6L9 17l-5-5"/></svg>'+(gone?'取消成功':'标成功')+'</div>';
+  var g=GRADES[name]&&GRADES[name].grade;
+  h+='<div class="sec">等级'+(g?' · '+esc(g)+'（'+esc(GRADES[name].filler||'推广员')+'评）':'')+'</div>';
+  h+='<div style="display:flex;gap:8px;padding:2px 0 4px">';
+  ['A','B','C'].forEach(function(k){
+    h+='<button class="gbtn'+(g===k?(' on-'+k.toLowerCase()):'')+'" data-g="'+k+'" data-n="'+esc(name)+'" style="flex:1">'+k+'</button>';
+  });
+  h+='</div>';
+  h+='<div class="sec">删除</div>';
+  if(HASPHOTO[name])h+='<div class="mi del" data-x="del-photo"><svg viewBox="0 0 24 24"><path d="M4 7h16M9 7V5a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2M6 7l1 13a1 1 0 0 0 1 1h8a1 1 0 0 0 1-1l1-13"/></svg>删门头照</div>';
+  if(r.imported)h+='<div class="mi del" data-x="del-import"><svg viewBox="0 0 24 24"><path d="M4 7h16M9 7V5a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2M6 7l1 13a1 1 0 0 0 1 1h8a1 1 0 0 0 1-1l1-13"/></svg>删导入</div>';
+  document.getElementById('sMenu').innerHTML=h;
+  document.getElementById('sMenu').querySelectorAll('.mi').forEach(function(b){
+    b.onclick=function(){
+      var x=b.dataset.x;
+      closeSheet();
+      if(x==='addr')fixAddr(name,cardOf(name));
+      else if(x==='cat')fixCat(name,cardOf(name));
+      else if(x==='chain-add')toggleChain(name,'add');
+      else if(x==='chain-rm')toggleChain(name,'remove');
+      else if(x==='gone')toggleGone(name);
+      else if(x==='del-photo')confirmAction('删除门头照？',function(){delPhoto(name)});
+      else if(x==='del-import')confirmAction('删除导入记录？',function(){delImported(name)});
+    };
+  });
+  document.getElementById('sMenu').querySelectorAll('.gbtn').forEach(function(b){
+    b.onclick=function(){ closeSheet(); setGrade(b.dataset.n,b.dataset.g); };
+  });
+  document.getElementById('mask').classList.add('on');
+  document.getElementById('sheet').classList.add('on');
+}
 </script>
 </body>
 </html>
