@@ -950,7 +950,7 @@ class H(BaseHTTPRequestHandler):
         self.send_header("Content-Type", ctype)
         # 只允许自己的托管域名同源访问，不再 CORS * 全放开
         origin = self.headers.get("Origin", "")
-        if origin and ("douyin-zhaodian-tool.app.workbuddy.host" in origin
+        if origin and (".app.workbuddy.host" in origin
                        or origin.startswith("http://127.0.0.1:3000")
                        or origin.startswith("http://localhost:3000")):
             self.send_header("Access-Control-Allow-Origin", origin)
