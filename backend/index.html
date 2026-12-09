@@ -1,4 +1,4 @@
-<!doctype html>
+﻿<!doctype html>
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8">
@@ -42,7 +42,9 @@ button.sm{padding:6px 10px;font-size:12px}
 .r4{background:#9a8b7a;color:#fff}
 .card.gone{opacity:.62;background:#f2ece5}
 .gone-tag{display:inline-block;font-size:11px;padding:2px 7px;border-radius:20px;background:#6b5240;color:#fff;white-space:nowrap}
+.near-tag{background:#f3e5d6;color:#8a5a38}
 .cat-tag{display:inline-block;font-size:11px;padding:2px 7px;border-radius:6px;background:#e9dfd2;color:#7a6350;white-space:nowrap}
+.chain-tag{background:#f3e2cf;color:#8a4b1f;border:1px solid #e2c9ad}
 .btn-gone{border:1px solid #d8c9b8;background:#fff;color:#7a6352;padding:5px 10px;font-size:12px;border-radius:8px;cursor:pointer}
 .card.gone .btn-gone{background:#6b5240;color:#fff;border-color:#6b5240}
 .btn-addr{border:1px solid #c9b49b;background:#fbf6ef;color:#6b5240;padding:5px 10px;font-size:12px;border-radius:8px;cursor:pointer}
@@ -107,6 +109,11 @@ button.sm{padding:6px 10px;font-size:12px}
 a{color:#6b5240}
 .sect{font-size:12px;color:#8a6f5c;font-weight:600;margin:12px 0 6px}
 .foot{position:fixed;bottom:0;left:0;right:0;background:#fff;border-top:1px solid #e3d8cb;padding:9px;text-align:center;font-size:11px;color:#a08e7e}
+.hist{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 8px}
+.hist:empty{display:none}
+.hist .hchip{font-size:12px;padding:4px 10px;border-radius:20px;background:#fff;border:1px solid #e4d9cd;color:#7a6552;cursor:pointer}
+.hist .hchip.on{background:#8a5a38;border-color:#8a5a38;color:#fff}
+.only-street{display:inline-flex;align-items:center;gap:4px;font-size:12px;color:#7a6552;margin-left:6px;white-space:nowrap}
 </style>
 </head>
 <body>
@@ -145,9 +152,10 @@ a{color:#6b5240}
           <label><input type="checkbox" value="dss"> 抖省省</label>
         </div>
       </div>
-      <select id="fc"><option value="all">全部分类</option></select><select id="fsc" class="hide"><option value="all">全部小类</option></select>
+      <select id="fc"><option value="all">全部分类</option></select><label class="only-street"><input type="checkbox" id="fOnly"> 只看本街</label><label class="only-street" title="只认提到本店分店的证据，品牌级内容不算"><input type="checkbox" id="fStrict" checked> 只看本店</label><label class="only-street" title="隐藏连锁/加盟店（现阶段暂不跟）"><input type="checkbox" id="fNoChain"> 隐藏连锁</label><select id="fsort" title="排序"><option value="dist">默认排序</option><option value="dy">有抖音优先</option><option value="phone">有电话优先</option><option value="name">按店名</option></select><select id="fsc" class="hide"><option value="all">全部小类</option></select><button class="btn-note" id="followFilter">只看待回访</button>
     </div>
     <div class="msg" id="fMsg" style="font-size:12px;color:#8a6f5c;margin:6px 0"></div>
+    <div class="hist" id="hist"></div>
     <div class="row" style="margin:4px 0 8px">
       <button class="btn-note" id="impToggle">＋ 人工导入</button>
     </div>
@@ -201,6 +209,7 @@ ${l.stack}`)}else c=o?.stack??"";let f=this.url.toString().length;return o?.name
 // 内置已核好的门店：[店名,地址,抖音,团购,美团,分级,电话,证据链接]
 var PRESET=[["喜家德虾仁水饺(黄岛青医附院正合汇店)","山东省青岛市黄岛区长江路街道五台山路1268号正合汇生活广场一楼(青医附院门诊对面)","有","有","","重点跑","",""],["悦港海鲜·青岛菜·海肠捞饭(五台山路店)","山东省青岛市黄岛区长江路街道万科新都会五台山路1416号","有","","","重点跑","0532-86762799",""],["长新家和宴·34年青岛老菜·手作水饺(五台山路店)","山东省青岛市黄岛区长江路街道五台山路662号(近高科技创业中心)","","","有","可以跑","",""],["都源家宴小厨·小船海鲜·鲅鱼汤饺(三美云街店)","山东省青岛市黄岛区长江路街道香江瑞城78-16号商铺","有","有","有","重点跑","0532-86895252",""],["吕氏疙瘩汤·胶东小海鲜(西海岸江山南路店)","山东省青岛市黄岛区长江路街道江山南路506号(汉庭酒店对面)","有","有","","重点跑","",""],["半天妖青花椒烤鱼(维客运海城店)","山东省青岛市黄岛区长江路街道香江路127号维客运海城购物中心F4","有","","","重点跑","",""],["RICO莱可墨西哥西餐厅(保税区店)","山东省青岛市黄岛区寿峰支路6号闯创驿(兰溪路)","","","有","可以跑","13361287808",""],["半天妖青花椒烤鱼(黄岛正合汇店)","山东省青岛市黄岛区长江路街道五台山路1268号3层302号","有","","","重点跑","",""],["李连贵熏肉大饼(太行山路分店)","山东省青岛市黄岛区长江路街道太行山路525号","","","","不建议","0532-66822112",""],["博山酱猪头肉","山东省青岛市黄岛区长江路街道大旭山路","","","","不建议","",""],["丰禾市集(保税区店)","山东省青岛市黄岛区长江路街道漩湾路66号","有","","","重点跑","",""],["彤德莱火锅(香江路店)","山东省青岛市黄岛区长江路街道香江路","有","","","重点跑","18866233515",""],["东门龙虾·青岛菜(保税区店)","山东省青岛市黄岛区长江路街道太行山一支路76号附近","有","","有","重点跑","",""],["泥锅小黄牛(黄岛店)","山东省青岛市黄岛区长江路街道太行山路551号中泰兴业产业园","有","有","","重点跑","17667638278",""],["三旺成辣子鸡(钱塘江路店)","山东省青岛市黄岛区长江路街道钱塘江路市场中段路西","","","","不建议","15964250016",""],["丽博源成一锅羊蝎子","山东省青岛市黄岛区长江路街道钱塘江支路23号1单元101户","","","","未核","",""],["野火大油边","山东省青岛市黄岛区长江路街道五台山路609号","","","","不建议","",""],["要麻川小馆(太行山路店)","山东省青岛市黄岛区长江路街道太行山路549号1003户","","","有","可以跑","19819991166",""],["必胜客(香江路店)","山东省青岛市黄岛区长江路街道香江路127号维客运海城购物中心F1","有","","","重点跑","",""],["渝井巷重庆老火锅(青岛西海岸店)","山东省青岛市黄岛区长江路街道太行山路272号附近","","","","不建议","",""],["佳二妞烤骨头·小串(五台山路店)","山东省青岛市黄岛区长江路街道五台山路贵信花园106号","有","","","重点跑","53258723366",""],["麦当劳(五台山路店)","山东省青岛市黄岛区长江路街道五台山路1268号","有","","有","重点跑","0532-86722369",""],["刘一碗羊汤行家(青岛五台山路店)","山东省青岛市黄岛区长江路街道五台山路1442、1444号","有","","","重点跑","18724771055",""]];
 var $=function(id){return document.getElementById(id)};
+function catShort(c){var p=String(c||'').split(/[:：]/);return (p[p.length-1]||'').trim()||c}
 function esc(s){return (s||'').replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
 // 已去标记：云端共享池，所有人互相可见（按店名全局去重）
 var CLOUD=null, CLOUD_OK=false;
@@ -223,10 +232,10 @@ function q(p){
     return null;
   });
 }
-var GONE={}, ADDR_FIX={}, CAT_FIX={};
-// 备注 / ABC等级 / 门头照：云端共享，所有推广员互相可见
+var GONE={}, ADDR_FIX={}, CAT_FIX={}, FOLLOWS={};
+// 备注 / ABC等级 / 门头照 / 跟进：云端共享，所有推广员互相可见
 var NOTES={}, GRADES={}, HASPHOTO={}, PHOTO_DATA={};
-var IMPORTED=[], IMP_LOC=null;
+var IMPORTED=[], IMP_LOC=null, ONLY_FOLLOW=false;
 var FILLER='';
 try{FILLER=localStorage.getItem('zhaodian_filler')||''}catch(e){}
 function isGone(n){return !!GONE[n]}
@@ -273,9 +282,9 @@ function applyCat(){
   });
 }
 // 本地缓存：挖店结果刷新后还在（云端标记另算）
-var CACHE_KEY='zhaodian_cache_v1';
-function saveCache(area,rows,type){
-  try{localStorage.setItem(CACHE_KEY,JSON.stringify({area:area,type:type||'',at:Date.now(),rows:rows}))}catch(e){}
+var CACHE_KEY='zhaodian_cache_v2';
+function saveCache(area,rows,type,total){
+  try{localStorage.setItem(CACHE_KEY,JSON.stringify({area:area,type:type||'',at:Date.now(),rows:rows,total:(typeof total==='number'?total:rows.length)}))}catch(e){}
 }
 function loadCache(){
   try{
@@ -324,6 +333,11 @@ function loadCloud(){
     CLOUD.database.from('store_imports').select('*').order('created_at',{ascending:false}).limit(1000).then(function(res){
       if(res.error)return;
       IMPORTED=res.data||[];
+    }).catch(function(){}),
+    CLOUD.database.from('store_followups').select('store_name,status,filler,due_date').limit(1000).then(function(res){
+      if(res.error)return;
+      var c={};(res.data||[]).forEach(function(r){c[r.store_name]=r});
+      FOLLOWS=c;
     }).catch(function(){})
   ]).then(function(){mergeImported(IMPORTED);renderFind();return true});
 }
@@ -467,6 +481,26 @@ function setGrade(n, g){
   renderFind();
   if(!CLOUD_OK)return;
   q(CLOUD.database.from('store_grades').upsert({store_name:n,grade:g,filler:FILLER||'推广员'},{onConflict:'store_name'}));
+}
+// 一键跟进：未跟 → 已联系 → 待回访 → 取消；日期和填写人自动记
+function cycleFollow(n){
+  var flow=['','已联系','待回访'];
+  var cur=FOLLOWS[n]&&FOLLOWS[n].status||'';
+  var next=flow[(flow.indexOf(cur)+1)%flow.length];
+  if(next){
+    var due=null;
+    if(next==='待回访'){
+      var d=new Date();d.setDate(d.getDate()+3);
+      due=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+    }
+    FOLLOWS[n]={store_name:n,status:next,filler:FILLER||'推广员',due_date:due,updated_at:new Date().toISOString()};
+  }else{
+    delete FOLLOWS[n];
+  }
+  renderFind();
+  if(!CLOUD_OK)return;
+  var p=next?CLOUD.database.from('store_followups').upsert(FOLLOWS[n],{onConflict:'store_name'}):CLOUD.database.from('store_followups').delete().eq('store_name',n);
+  q(p);
 }
 // 备注 + 填写人：卡片内展开输入，不用弹窗
 function openNote(n, card){
@@ -677,25 +711,68 @@ function sg(r){
 }
 var PLATS=[];  // 选中的平台，空=全部
 var RESTORED=false;  // 本次结果是否来自缓存恢复（区分空结果文案）
+function brandKey(n){
+  var x=String(n||'').trim();
+  x=x.replace(/[（(][^）)]*[）)]/g,'');
+  x=x.split(/[·•]/)[0].split(/[-—–]/)[0].trim();
+  x=x.replace(/(有限责任公司|有限公司|分公司|公司)$/,'');
+  return x;
+}
+function toggleChain(name, act){
+  var brand=brandKey(name);
+  var url='/api/chain/manual?act='+encodeURIComponent(act)+'&name='+encodeURIComponent(name)+'&brand='+encodeURIComponent(brand);
+  fetch(url).then(function(r){return r.json()}).then(function(d){
+    if(!d.ok){ $('fMsg').textContent='连锁标记没保存上：'+(d.error||''); return; }
+    var on=(act==='add');
+    FOUND.forEach(function(x){
+      if(x.name===name||(brand&&brandKey(x.name)===brand)){
+        x.chain=on; x.chain_reason=on?'手动标记':'';
+      }
+    });
+    saveCache($('fq').value,FOUND,$('ftype').value,LAST_TOTAL);
+    renderFind();
+    $('fMsg').textContent=on?('已把「'+brand+'」记为连锁，同名店铺都会隐藏'):('已取消「'+brand+'」的连锁标记');
+  }).catch(function(){ $('fMsg').textContent='连锁标记保存失败（连不上后台）'; });
+}
 function renderFind(){
   var c=curCat();
+  var sortBy=($('fsort')?$('fsort').value:'dist');
+  var onlyStreet=!!($('fOnly')&&$('fOnly').checked);
+  var noChain=!!(document.getElementById('fNoChain')&&document.getElementById('fNoChain').checked);
   var list=FOUND.filter(function(r){
+    if(noChain&&r.chain)return false;
+    if(onlyStreet&&r.tier==='near')return false;
     if(PLATS.length&&!PLATS.some(function(k){return hasPlat(r,k)}))return false;
     if(c!=='all'&&r.cat!==c)return false;
+    if(ONLY_FOLLOW&&!(FOLLOWS[r.name]&&FOLLOWS[r.name].status==='待回访'))return false;
     return true;
   });
+  if(sortBy==='dy'){
+    list=list.slice().sort(function(a,b){
+      var wa=(a.dy?0:1)*10+((GRADES[a.name]&&GRADES[a.name].grade==='A')?0:1);
+      var wb=(b.dy?0:1)*10+((GRADES[b.name]&&GRADES[b.name].grade==='A')?0:1);
+      return wa-wb;
+    });
+  }else if(sortBy==='phone'){
+    list=list.slice().sort(function(a,b){return (b.phone?1:0)-(a.phone?1:0)});
+  }else if(sortBy==='name'){
+    list=list.slice().sort(function(a,b){return (a.name||'').localeCompare(b.name||'','zh')});
+  }
   $('fList').innerHTML=list.length?list.map(function(r){
     var gone=isGone(r.name);
     var fixed=ADDR_FIX[r.name]?'<span class="addr-fixed-tag">地址已改</span>'
       :(r.addr_rough?'<span class="addr-rough-tag">仅街道·需现场确认</span>':'')
       +(r.addr_offstreet?'<span class="addr-off-tag">不在本街道</span>':'');
     var acts='<button class="btn-addr" data-a="'+esc(r.name)+'">改地址</button><button class="btn-addr" data-c="'+esc(r.name)+'">改分类</button>';
+    acts+='<button class="btn-note btn-follow" data-f="'+esc(r.name)+'">跟进</button>';
     if(r.phone)acts+='<a class="btn-act" href="tel:'+esc(r.phone)+'">拨号</a>';
     if(r.address||(r.lng&&r.lat))acts+='<button class="btn-act btn-map" data-mn="'+esc(r.name)+'" data-ma="'+esc(r.address||'')+'" data-lng="'+esc(r.lng||'')+'" data-lat="'+esc(r.lat||'')+'">地图</button>';
     acts+='<button class="btn-note" data-note="'+esc(r.name)+'">'+((NOTES[r.name]&&NOTES[r.name].note)?'改备注':'备注')+'</button>';
     acts+='<button class="btn-note btn-photo" data-photo="'+esc(r.name)+'">'+(HASPHOTO[r.name]?(PHOTO_DATA[r.name]?'换门头照':'看门头照'):'传门头照')+'</button>';
     if(HASPHOTO[r.name])acts+='<button class="btn-note btn-del-photo" data-dp="'+esc(r.name)+'">删门头照</button>';
     if(r.imported)acts+='<button class="btn-note btn-del-import" data-di="'+esc(r.name)+'">删导入</button>';
+  if(r.chain&&r.chain_reason==='手动标记')acts+='<button class="btn-note btn-chain" data-ch="'+esc(r.name)+'" data-ca="remove">取消连锁</button>';
+  else if(!r.chain)acts+='<button class="btn-note btn-chain" data-ch="'+esc(r.name)+'" data-ca="add">标连锁</button>';
     // ABC 等级（推广员自己点）+ 备注 + 门头照
     var gradeHtml='<div class="grade-bar">'+
       ['A','B','C'].map(function(g){
@@ -706,13 +783,26 @@ function renderFind(){
       '</div>';
     var nt=NOTES[r.name];
     var noteHtml=(nt&&nt.note)?'<div class="note-line">'+esc(nt.note)+'<span class="note-by">—— '+esc(nt.filler||'推广员')+'</span></div>':'';
+    var fw=FOLLOWS[r.name];
+    var followHtml=(fw&&fw.status)?'<div class="note-line">跟进：'+esc(fw.status)+(fw.due_date?' · '+esc(fw.due_date):'')+' · '+esc(fw.filler||'推广员')+'</div>':'';
     var photoHtml=(HASPHOTO[r.name]&&PHOTO_DATA[r.name])?'<img class="photo-thumb" data-p="'+esc(r.name)+'" src="'+PHOTO_DATA[r.name]+'" alt="门头照">':'';
     var successBtn='<button class="btn-success" data-n="'+esc(r.name)+'">'+(gone?'✓ 已成功':'标成功')+'</button>';
     return '<div class="card'+(gone?' gone':'')+'" data-k="'+esc(r.name)+'">'+
       '<div class="card-head"><div class="nm">'+esc(r.name)+'</div><div class="card-top">'+gradeHtml+successBtn+'</div></div>'+
-      '<div class="tags">'+(r.cat?'<span class="cat-tag">'+esc(r.cat)+'</span>':'')+(CAT_FIX[r.name]?'<span class="addr-fixed-tag">分类已改</span>':'')+sg(r)+'</div>'+
-      '<div class="meta">'+esc(r.address)+(r.phone?' · '+esc(r.phone):'')+fixed+'</div>'+noteHtml+photoHtml+'<div class="acts">'+acts+'</div></div>';
+      '<div class="tags">'+(r.cat?'<span class="cat-tag">'+esc(catShort(r.cat))+'</span>':'')+(r.tier==='near'?'<span class="cat-tag near-tag">邻近路段</span>':'')+(r.chain?'<span class="cat-tag chain-tag" title="'+esc(r.chain_reason||'连锁/加盟')+'">连锁</span>':'')+(CAT_FIX[r.name]?'<span class="addr-fixed-tag">分类已改</span>':'')+sg(r)+'</div>'+
+      '<div class="meta">'+esc(r.address)+(r.phone?' · '+esc(r.phone):'')+fixed+'</div>'+noteHtml+followHtml+photoHtml+'<div class="acts">'+acts+'</div></div>';
   }).join(''):(FOUND.length?'<div class="empty">没有匹配的店</div>':(RESTORED?'<div class="empty">上次这条街没挖到店，点「挖店」重挖</div>':'<div class="empty">输街道点「挖店」</div>'));
+  var more=(typeof LAST_TOTAL==='number'?LAST_TOTAL:FOUND.length)-FOUND.length;
+  if(more>0){
+    var mb=document.createElement('div');
+    mb.className='more-wrap';
+    mb.innerHTML='<button class="btn-note more-btn" id="moreBtn">加载更多（还有 '+more+' 家）</button>';
+    $('fList').appendChild(mb);
+    mb.querySelector('#moreBtn').onclick=loadMore;
+  }
+  $('fList').querySelectorAll('.btn-chain').forEach(function(b){
+    b.onclick=function(){ toggleChain(b.dataset.ch, b.dataset.ca) };
+  });
   $('fList').querySelectorAll('.btn-success').forEach(function(b){
     b.onclick=function(){toggleGone(b.dataset.n)};
   });
@@ -739,6 +829,9 @@ function renderFind(){
   });
   $('fList').querySelectorAll('.btn-del-import').forEach(function(b){
     b.onclick=function(){ delImported(b.dataset.di) };
+  });
+  $('fList').querySelectorAll('.btn-follow').forEach(function(b){
+    b.onclick=function(){ cycleFollow(b.dataset.f) };
   });
   $('fList').querySelectorAll('.photo-thumb').forEach(function(im){
     im.onclick=function(){ showPhotoBig(PHOTO_DATA[im.dataset.p]||'') };
@@ -869,6 +962,66 @@ $('fdPanel').querySelectorAll('input').forEach(function(cb){
 });
 document.addEventListener('click',function(){$('fdPanel').classList.add('hide')});
 var DIGGING=false;
+var LAST_TOTAL=0, LOADING_MORE=false;
+
+function fmtAgo(ts){
+  if(!ts)return '';
+  var m=Math.round((Date.now()/1000-ts)/60);
+  if(m<1)return '刚刚'; if(m<60)return m+' 分钟前';
+  var hh=Math.round(m/60); if(hh<24)return hh+' 小时前';
+  return Math.round(hh/24)+' 天前';
+}
+function isStrict(){var e=document.getElementById('fStrict');return !!(e&&e.checked)}
+
+function loadHist(){
+  fetch('/api/scans').then(function(r){return r.json()}).then(function(d){
+    if(!d.ok||!d.items||!d.items.length){$('hist').innerHTML='';return}
+    $('hist').innerHTML=d.items.slice(0,12).map(function(it){
+      var on=(it.kw===($('fq').value||'').trim())?' on':'';
+      return '<button class="hchip'+on+'" data-kw="'+esc(it.kw)+'">'+esc(it.kw)+' · '+it.total+'家<span style="opacity:.6"> · '+fmtAgo(it.at)+'</span></button>';
+    }).join('');
+    $('hist').querySelectorAll('.hchip').forEach(function(b){
+      b.onclick=function(){openScan(b.dataset.kw)};
+    });
+  }).catch(function(){});
+}
+function openScan(kw){
+  fetch('/api/scans?kw='+encodeURIComponent(kw)+'&strict='+(isStrict()?1:0)).then(function(r){return r.json()}).then(function(d){
+    if(!d.ok){$('fMsg').textContent=d.error||'载入失败';return}
+    $('fq').value=kw;
+    FOUND=d.rows||[]; LAST_TOTAL=d.total||FOUND.length;
+    saveCache(kw,FOUND,'',LAST_TOTAL);
+    $('fMsg').textContent='已载入「'+kw+'」'+LAST_TOTAL+' 家（'+fmtAgo(d.at)+'挖的，0 额度）';
+    renderFind(); loadHist();
+  }).catch(function(){$('fMsg').textContent='载入失败，检查后台是否在跑'});
+}
+function loadMore(){
+  if(LOADING_MORE)return;
+  var area=($('fq').value||'').trim();
+  if(!area)return;
+  var btn=document.getElementById('moreBtn');
+  if(btn){btn.disabled=true;btn.textContent='加载中…'}
+  LOADING_MORE=true;
+  fetch('/api/area/more?kw='+encodeURIComponent(area)+'&offset='+FOUND.length+'&limit=20'+'&strict='+(isStrict()?1:0))
+    .then(function(r){return r.json()})
+    .then(function(d){
+      LOADING_MORE=false;
+      if(!d.ok||!d.rows||!d.rows.length){
+        LAST_TOTAL=FOUND.length;renderFind();
+        if(btn){btn.disabled=false;btn.textContent='没有更多了'}
+        return;
+      }
+      FOUND=FOUND.concat(d.rows);
+      LAST_TOTAL=(typeof d.total==='number')?d.total:FOUND.length;
+      saveCache(area,FOUND,$('ftype').value.trim(),LAST_TOTAL);
+      renderFind();
+      $('fMsg').textContent='已显示 '+FOUND.length+' / '+LAST_TOTAL+' 家';
+    }).catch(function(){
+      LOADING_MORE=false;
+      if(btn){btn.disabled=false;btn.textContent='加载失败，点重试'}
+    });
+}
+
 function dig(){
   if(DIGGING)return;  // 防连点，一次只跑一单，别重复烧额度
   var area=$('fq').value.trim();
@@ -879,7 +1032,7 @@ function dig(){
   $('fMsg').textContent='后台挖店 + 逐家查抖音中，别关页面…';
   $('fList').innerHTML='<div class="empty">挖店中…</div>';
   var sc=new URLSearchParams(location.search).get('sharecode')||'';
-  var url='/api/area?kw='+encodeURIComponent(area)+(type?'&type='+encodeURIComponent(type):'')+(sc?'&sharecode='+encodeURIComponent(sc):'');
+  var url='/api/area?kw='+encodeURIComponent(area)+(type?'&type='+encodeURIComponent(type):'')+(sc?'&sharecode='+encodeURIComponent(sc):'')+(isStrict()?'&strict=1':'');
   var ctrl=(typeof AbortController!=='undefined')?new AbortController():null;
   var timer=setTimeout(function(){if(ctrl)ctrl.abort()},120000);  // 2 分钟超时
   function done(){
@@ -892,9 +1045,11 @@ function dig(){
     done();
     if(!d.ok){$('fMsg').textContent=d.error||'挖店失败';$('fList').innerHTML='<div class="empty">'+(d.error||'挖店失败')+'</div>';return}
     FOUND=d.rows||[];
-    saveCache(area,FOUND,type);  // 刷新后还在
+    LAST_TOTAL=(typeof d.total==='number'&&d.total>FOUND.length)?d.total:FOUND.length;
+    saveCache(area,FOUND,type,LAST_TOTAL);  // 刷新后还在
     if(FOUND.length){
-      $('fMsg').textContent=(d.note?d.note+' · ':'')+'挖到 '+FOUND.length+' 家';
+      var costTip=(typeof d.cost==='number')?(d.cost>0?('，本次花 '+d.cost+' 次额度'):('，本次未花额度')):'';
+      $('fMsg').textContent=(d.note?d.note+' · ':'')+'已显示 '+FOUND.length+' / '+LAST_TOTAL+' 家'+costTip;
       renderFind();  // 先出列表，不等云端
     }else{
       var empty=d.note||'这条街没找到这一类店';
@@ -902,12 +1057,22 @@ function dig(){
       $('fList').innerHTML='<div class="empty">'+empty+'</div>';
     }
     loadCloud();   // 云端标记/导入店拿到后再刷新一次
+    loadHist();
   }).catch(function(e){
     done();
     var msg=(e&&e.name==='AbortError')?'挖店超时，请重试':(e&&e.message==='HTTP 500'?'后台出错，请稍后重试':'连不上后台');
     $('fMsg').textContent=msg;$('fList').innerHTML='<div class="empty">'+msg+'</div>';
   });
 }
+var ncb=document.getElementById('fNoChain'); if(ncb)ncb.onchange=renderFind;
+$('fOnly').onchange=renderFind;
+if($('fStrict'))$('fStrict').onchange=function(){ if(FOUND.length){ dig() } };
+$('fsort').onchange=renderFind;
+$('followFilter').onclick=function(){
+  ONLY_FOLLOW=!ONLY_FOLLOW;
+  this.textContent=ONLY_FOLLOW?'显示全部':'只看待回访';
+  renderFind();
+};
 $('fBtn').onclick=dig;
 $('fq').addEventListener('keydown',function(e){if(e.key==='Enter')dig()});
 $('impToggle').onclick=function(){
@@ -939,12 +1104,15 @@ if(_cached){
   RESTORED=true;
   $('fq').value=_cached.area||'';
   $('ftype').value=_cached.type||'';
+  LAST_TOTAL=_cached.total||_cached.rows.length;
   var d=new Date(_cached.at);
   $('fMsg').textContent='已恢复 '+_cached.area+' 的结果（'+d.getHours()+':'+('0'+d.getMinutes()).slice(-2)+' 挖的），点「挖店」可重挖';
 }
 initCatSelect();
 renderFind();
-loadCloud();  // 拉取云端共享标记 + 地址修正
+loadCloud();
+loadHist();  // 拉取云端共享标记 + 地址修正
 </script>
 </body>
 </html>
+
