@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>找店工具 · 抖音商家</title>
+<title>扫街宝</title>
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 body{margin:0;background:#f5f0e9;color:#3f2f24;font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;font-size:15px;line-height:1.5}
@@ -46,6 +46,9 @@ button.sm{padding:6px 10px;font-size:12px}
 .sheet.on{transform:translate(-50%,0)}
 .grab{width:38px;height:4px;border-radius:2px;background:#ddd2c2;margin:4px auto 12px}
 .snm{font-size:15px;font-weight:600}
+.fkw{width:100%;box-sizing:border-box;border:1px solid #e4d8ca;border-radius:10px;padding:9px 12px;font-size:14px;background:#fff;margin:2px 0 6px;outline:none}
+.fbar{position:sticky;top:44px;z-index:5;background:#f5f0e9;padding:6px 0 2px}
+.dist{color:#8a6f5c;font-size:12px}
 .saddr{font-size:12px;color:#9a8270;margin-top:3px;margin-bottom:8px}
 .sec{font-size:10px;color:#a08e7b;letter-spacing:1.5px;margin:9px 0 3px}
 .mi{display:flex;align-items:center;gap:12px;padding:11px 4px;font-size:14px;color:#4a382a;border-radius:9px;cursor:pointer}
@@ -165,7 +168,7 @@ a{color:#6b5240}
 <symbol id="app-tg" viewBox="0 0 96 96"><image href="data:image/webp;base64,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" width="96" height="96"/></symbol>
 </svg>
 <div class="wrap">
-<h1>找店工具 · 抖音商家</h1>
+<h1>扫街宝</h1>
 
 <div class="tabs">
   <div class="tab on" data-p="find">按街找店</div>
@@ -182,8 +185,10 @@ a{color:#6b5240}
     </div>
     <div class="row">
       <input id="ftype" placeholder="只挖某一类（可选），如：美甲店">
+<label class="only-street" style="display:none" title="挖店时只认提到本店分店的证据"><input type="checkbox" id="fStrict" checked> 只看本店分店证据（挖店时生效）</label>
     </div>
-    <div class="row">
+    <div class="fbar" id="fbar">
+<div class="row">
       <div class="ms" id="msFd"><button type="button" class="ms-btn" id="fdBtn">全部 ▾</button>
         <div class="ms-panel hide" id="fdPanel">
           <label><input type="checkbox" value="meituan"> 美团</label>
@@ -195,9 +200,12 @@ a{color:#6b5240}
       <select id="fc"><option value="all">全部分类</option></select><select id="fsort" title="排序"><option value="dist">默认排序</option><option value="dy">有抖音优先</option><option value="phone">有电话优先</option><option value="name">按店名</option></select><select id="fsc" class="hide"><option value="all">全部小类</option></select>
     </div>
     <div class="row filter-checks">
-      <label class="only-street"><input type="checkbox" id="fOnly"> 只看本街</label><label class="only-street" title="只认提到本店分店的证据，品牌级内容不算"><input type="checkbox" id="fStrict" checked> 只看本店</label><label class="only-street" title="隐藏连锁/加盟店（现阶段暂不跟）"><input type="checkbox" id="fNoChain"> 隐藏连锁</label><button class="btn-note" id="followFilter">只看待回访</button>
+      <label class="only-street"><input type="checkbox" id="fOnly"> 只看本街</label><label class="only-street" title="隐藏连锁/加盟店（现阶段暂不跟）"><input type="checkbox" id="fNoChain"> 隐藏连锁</label><label class="only-street" title="商场/购物中心里的专柜不是临街门店，勾上就不显示"><input type="checkbox" id="fNoMall" checked> 排除商场专柜</label><label class="only-street" title="默认不显示；勾上才把「人工导入」的店混进列表"><input type="checkbox" id="fShowImp"> 含人工导入</label><button class="btn-note" id="followFilter">只看待回访</button>
     </div>
-    <div class="msg" id="fMsg" style="font-size:12px;color:#8a6f5c;margin:6px 0"></div>
+    </div>
+<div class="msg" id="fMsg" style="font-size:12px;color:#8a6f5c;margin:6px 0"></div>
+    <input id="fkw" class="fkw" type="search" placeholder="搜店名 / 品类，如 美甲、烧烤、超市">
+<div class="msg" id="fCount" style="font-size:12px;color:#8a6f5c;margin:-2px 0 6px"></div>
     <div class="hist" id="hist"></div>
     <div class="row" style="margin:4px 0 8px">
       <button class="btn-note" id="impToggle">＋ 人工导入</button>
@@ -253,17 +261,20 @@ ${l.stack}`)}else c=o?.stack??"";let f=this.url.toString().length;return o?.name
 var PRESET=[["喜家德虾仁水饺(黄岛青医附院正合汇店)","山东省青岛市黄岛区长江路街道五台山路1268号正合汇生活广场一楼(青医附院门诊对面)","有","有","","重点跑","",""],["悦港海鲜·青岛菜·海肠捞饭(五台山路店)","山东省青岛市黄岛区长江路街道万科新都会五台山路1416号","有","","","重点跑","0532-86762799",""],["长新家和宴·34年青岛老菜·手作水饺(五台山路店)","山东省青岛市黄岛区长江路街道五台山路662号(近高科技创业中心)","","","有","可以跑","",""],["都源家宴小厨·小船海鲜·鲅鱼汤饺(三美云街店)","山东省青岛市黄岛区长江路街道香江瑞城78-16号商铺","有","有","有","重点跑","0532-86895252",""],["吕氏疙瘩汤·胶东小海鲜(西海岸江山南路店)","山东省青岛市黄岛区长江路街道江山南路506号(汉庭酒店对面)","有","有","","重点跑","",""],["半天妖青花椒烤鱼(维客运海城店)","山东省青岛市黄岛区长江路街道香江路127号维客运海城购物中心F4","有","","","重点跑","",""],["RICO莱可墨西哥西餐厅(保税区店)","山东省青岛市黄岛区寿峰支路6号闯创驿(兰溪路)","","","有","可以跑","13361287808",""],["半天妖青花椒烤鱼(黄岛正合汇店)","山东省青岛市黄岛区长江路街道五台山路1268号3层302号","有","","","重点跑","",""],["李连贵熏肉大饼(太行山路分店)","山东省青岛市黄岛区长江路街道太行山路525号","","","","不建议","0532-66822112",""],["博山酱猪头肉","山东省青岛市黄岛区长江路街道大旭山路","","","","不建议","",""],["丰禾市集(保税区店)","山东省青岛市黄岛区长江路街道漩湾路66号","有","","","重点跑","",""],["彤德莱火锅(香江路店)","山东省青岛市黄岛区长江路街道香江路","有","","","重点跑","18866233515",""],["东门龙虾·青岛菜(保税区店)","山东省青岛市黄岛区长江路街道太行山一支路76号附近","有","","有","重点跑","",""],["泥锅小黄牛(黄岛店)","山东省青岛市黄岛区长江路街道太行山路551号中泰兴业产业园","有","有","","重点跑","17667638278",""],["三旺成辣子鸡(钱塘江路店)","山东省青岛市黄岛区长江路街道钱塘江路市场中段路西","","","","不建议","15964250016",""],["丽博源成一锅羊蝎子","山东省青岛市黄岛区长江路街道钱塘江支路23号1单元101户","","","","未核","",""],["野火大油边","山东省青岛市黄岛区长江路街道五台山路609号","","","","不建议","",""],["要麻川小馆(太行山路店)","山东省青岛市黄岛区长江路街道太行山路549号1003户","","","有","可以跑","19819991166",""],["必胜客(香江路店)","山东省青岛市黄岛区长江路街道香江路127号维客运海城购物中心F1","有","","","重点跑","",""],["渝井巷重庆老火锅(青岛西海岸店)","山东省青岛市黄岛区长江路街道太行山路272号附近","","","","不建议","",""],["佳二妞烤骨头·小串(五台山路店)","山东省青岛市黄岛区长江路街道五台山路贵信花园106号","有","","","重点跑","53258723366",""],["麦当劳(五台山路店)","山东省青岛市黄岛区长江路街道五台山路1268号","有","","有","重点跑","0532-86722369",""],["刘一碗羊汤行家(青岛五台山路店)","山东省青岛市黄岛区长江路街道五台山路1442、1444号","有","","","重点跑","18724771055",""]];
 var $=function(id){return document.getElementById(id)};
 function catShort(c){var p=String(c||'').split(/[:：]/);return (p[p.length-1]||'').trim()||c}
-function esc(s){return (s||'').replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
 // 已去标记：云端共享池，所有人互相可见（按店名全局去重）
 var CLOUD=null, CLOUD_OK=false;
-try{
-  CLOUD=WorkBuddyCloud.createWorkBuddyCloud({
-    endpoint: location.origin,
-    oauthRelayBaseUrl:'https://www.workbuddy.cn/v2/as/genie-baas/oauth',
-    publishableKey:'YOUR_PUBLISHABLE_KEY'
-  });
-  CLOUD_OK=true;
-}catch(e){}
+function initCloud(){
+  try{
+    if(typeof WorkBuddyCloud==='undefined')return false;
+    CLOUD=WorkBuddyCloud.createWorkBuddyCloud({
+      endpoint: location.origin,
+      oauthRelayBaseUrl:'https://www.workbuddy.cn/v2/as/genie-baas/oauth',
+      publishableKey:'YOUR_PUBLISHABLE_KEY'
+    });
+    CLOUD_OK=true; return true;
+  }catch(e){ CLOUD_OK=false; return false; }
+}
 // PostgREST builder 只有 then（thenable），没有 catch；直接挂 .catch 会抛错被吞。
 // 统一用 Promise.resolve 包一层，失败时给看得见的提示。
 function q(p){
@@ -351,6 +362,18 @@ function loadCache(){
   try{
     var c=JSON.parse(localStorage.getItem(CACHE_KEY)||'null');
     if(!c||!c.rows)return null;
+    var a=String(c.area||'').trim();
+    if(a){
+      c.rows=c.rows.filter(function(r){
+        if(!r.imported)return true;
+        var ad=String(r.address||'');
+        return !ad || ad.indexOf(a)>=0;
+      });
+      var _nm=[],_im=[];
+      c.rows.forEach(function(r){ (r.imported?_im:_nm).push(r); });
+      c.rows=_nm.concat(_im);
+      try{localStorage.setItem(CACHE_KEY,JSON.stringify(c))}catch(e){}
+    }
     return c;
   }catch(e){return null}
 }
@@ -417,8 +440,10 @@ function mergeImported(rows){
   var area=$('fq').value.trim(),added=false;
   (rows||[]).forEach(function(r){
     if(area&&r.area&&r.area!==area)return;
+    var _ad=String(r.address||'').trim();
+    if(area&&_ad&&_ad.indexOf(area)<0)return;   // 地址不在本街，不塞进来
     if(FOUND.some(function(x){return x.name===r.store_name}))return;
-    FOUND.unshift({
+    FOUND.push({
       name:r.store_name,address:r.address||'',phone:r.phone||'',
       cat:r.cat||guessCat(r.store_name),rank:r.rank||'未核',
       dy:!!r.dy,group:!!r.group_signal,mt:!!r.mt,
@@ -478,9 +503,12 @@ function saveImported(){
     lng:IMP_LOC?IMP_LOC.lng:'',lat:IMP_LOC?IMP_LOC.lat:'',
     source:'人工导入',evidence:[],imported:true
   };
-  FOUND.unshift(row);
+  FOUND.push(row);
   saveCache(area,FOUND,$('ftype').value.trim());
   renderFind();
+  if(typeof initGeo==='function')initGeo();
+  if(typeof restoreView==='function')restoreView();
+  document.addEventListener('change',function(e){if(e.target&&e.target.id==='fShowImp')renderFind()});
   $('impBox').classList.add('hide');
   $('impName').value='';$('impAddr').value='';$('impPhone').value='';
   $('impDy').checked=false;$('impGroup').checked=false;$('impMt').checked=false;
@@ -697,7 +725,8 @@ var CAT_GROUPS=[
  ['美业生活',['美发','美甲','美容SPA','按摩足疗','家政维修','摄影','宠物','快递物流','其他生活服务']],
  ['零售生鲜',['超市','便利店','烟酒专卖','服装鞋包','母婴儿童','数码家电','眼镜店','文具','农贸市场','五金建材','其他零售']],
  ['医疗汽车',['药店','诊所医院','汽车维修','汽车养护']],
- ['其他',['其他服务']]
+ ['其他',['其他服务']],
+ ['酒店住宿',['酒店','宾馆','民宿']]
 ];
 var CAT_ALL=[];CAT_GROUPS.forEach(function(g){g[1].forEach(function(c){CAT_ALL.push(c)})});
 var CAT_KW=[
@@ -740,16 +769,25 @@ function initCatSelect(){
   // 第二级：选了大类才显示对应小类
   sel.onchange=function(){
     var v=sel.value,sub=$('fsc');
-    if(v==='all'){sub.classList.add('hide');sub.innerHTML='<option value="all">全部小类</option>'}
-    else{
-      var g=CAT_GROUPS[parseInt(v.slice(1),10)];
-      sub.innerHTML='<option value="all">全部'+esc(g[0])+'</option>'+g[1].map(function(c){
-        return '<option value="'+c+'">'+c+'</option>'}).join('');
-      sub.classList.remove('hide');
+    if(sub){
+      if(v==='all'||v.charAt(0)!=='g'){sub.classList.add('hide');sub.innerHTML='<option value="all">全部小类</option>'}
+      else{
+        var gi=parseInt(v.slice(1),10), leaves={};
+        (typeof FOUND!=='undefined'?FOUND:[]).forEach(function(r){
+          var c=String(r.cat||''); if(catGroupOf(c)!==gi)return;
+          var leaf=(c.split(/[:：]/).pop()||'').trim(); if(leaf)leaves[leaf]=1;
+        });
+        var ks=Object.keys(leaves).sort();
+        if(ks.length){
+          sub.innerHTML='<option value="all">全部</option>'+ks.map(function(c){
+            return '<option value="'+esc(c)+'">'+esc(c)+'</option>'}).join('');
+          sub.classList.remove('hide');
+        }else{sub.classList.add('hide');sub.innerHTML='<option value="all">全部</option>'}
+      }
     }
     renderFind();
   };
-  $('fsc').onchange=renderFind;
+  if($('fsc'))$('fsc').onchange=renderFind;
 }
 function curCat(){
   var s=$('fsc');
@@ -809,19 +847,103 @@ var IC_PEN='<svg viewBox="0 0 24 24"><path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 
 var IC_PIN='<svg viewBox="0 0 24 24"><path d="M12 21s7-6.1 7-11a7 7 0 1 0-14 0c0 4.9 7 11 7 11z"/><circle cx="12" cy="10" r="2.5"/></svg>';
 var IC_TEL='<svg viewBox="0 0 24 24"><path d="M5 4h4l2 5-2.5 1.5a12 12 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2z"/></svg>';
 var IC_MORE='<svg viewBox="0 0 24 24"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg>';
-function renderFind(){
+function guessGroup(cat){
+  var s=String(cat||'');
+  for(var i=0;i<CAT_KW.length;i++){var kv=CAT_KW[i];for(var j=0;j<kv[1].length;j++)if(s.indexOf(kv[1][j])>=0)return kv[0]}
+  return '其他服务';
+}
+function catGroupOf(cat){
+  var s=String(cat||'');
+  if(/^(美食|餐饮|小吃)/.test(s)||/(火锅|烧烤|小吃|快餐|面馆|水饺|包子|海鲜|咖啡|奶茶|茶饮|蛋糕|烘焙|餐厅|餐馆|菜馆|酒楼|饭店|酒吧|粥)/.test(s))return 0;
+  if(/^(购物|零售|市场)/.test(s)||/(超市|便利店|服装|鞋包|母婴|数码|眼镜|文具|五金|水果|生鲜|烟酒)/.test(s))return 2;
+  if(/^(医疗|汽车)/.test(s)||/(药店|药房|诊所|医院|汽车|维修|养护)/.test(s))return 3;
+  if(/(酒店|宾馆|民宿|旅馆|客栈)/.test(s))return 5;
+  if(/^(生活服务|丽人|休闲|运动|美容)/.test(s)||/(美发|理发|美甲|美容|按摩|足疗|摄影|宠物|洗衣|快递|家政)/.test(s))return 1;
+  return 4;
+}
+function catMatch(cat, sel){
+  if(!sel||sel==='all')return true;
+  var full=String(cat||'');
+  var leaf=(full.split(/[:：]/).pop()||'').trim();
+  if(sel.charAt(0)==='g')return catGroupOf(full)===parseInt(sel.slice(1),10);
+  return leaf===sel||full===sel||full.indexOf(sel)>=0;
+}
+function rebuildCatOptions(){
+  var sel=document.getElementById('fc'); if(!sel)return;
+  var cur=sel.value, leaves={}, gc={};
+  var rows=(typeof FOUND!=='undefined'?FOUND:[]);
+  rows.forEach(function(r){
+    var full=String(r.cat||'');
+    var leaf=(full.split(/[:：]/).pop()||'').trim();
+    if(leaf&&leaf!=='其他服务')leaves[leaf]=(leaves[leaf]||0)+1;
+    var gi=catGroupOf(full); gc[gi]=(gc[gi]||0)+1;
+  });
+  var html='<option value="all">全部分类（'+rows.length+'）</option><optgroup label="大类">';
+  CAT_GROUPS.forEach(function(g,i){
+    var n=gc[i]||0;
+    html+='<option value="g'+i+'">'+g[0]+' ('+n+')</option>';
+  });
+  html+='</optgroup>';
+  var ks=Object.keys(leaves).sort(function(a,b){return leaves[b]-leaves[a]});
+  if(ks.length){html+='<optgroup label="小类">';ks.forEach(function(l){html+='<option value="'+esc(l)+'">'+esc(l)+' ('+leaves[l]+')</option>'});html+='</optgroup>'}
+  sel.innerHTML=html;
+  var has=false;for(var i=0;i<sel.options.length;i++)if(sel.options[i].value===cur)has=true;
+  if(!has&&cur&&cur!=='all'){var o=document.createElement('option');o.value=cur;o.textContent=cur;sel.appendChild(o);has=true}
+  sel.value=has?cur:'all';
+}
+var CATBUILT=-1;
+var MY_POS=null;
+function distM(a,b){var R=6371000,t=Math.PI/180;var dLat=(b.lat-a.lat)*t,dLng=(b.lng-a.lng)*t;var x=Math.sin(dLat/2)*Math.sin(dLat/2)+Math.cos(a.lat*t)*Math.cos(b.lat*t)*Math.sin(dLng/2)*Math.sin(dLng/2);return Math.round(2*R*Math.asin(Math.sqrt(x)))}
+function fmtDist(m){return m<1000?(m+'米'):((m/1000).toFixed(1)+'公里')}
+function initGeo(){ if(!navigator.geolocation)return; navigator.geolocation.getCurrentPosition(function(p){ MY_POS={lat:p.coords.latitude,lng:p.coords.longitude}; try{ if(FOUND&&FOUND.length)renderFind() }catch(e){} }, function(){}, {timeout:6000,maximumAge:120000}); }
+var PENDING_CALL=null;
+function dialQuick(name){
+  PENDING_CALL=null;
+  var old=document.querySelector('.map-sheet');if(old)old.remove();
+  var box=document.createElement('div');box.className='map-sheet';
+  var rs=['接通了','没人接','空号','停机','已加微信'];
+  box.innerHTML='<div class="map-mask"></div><div class="map-panel">'+
+    '<div class="empty" style="padding:8px">刚才这家店，电话结果？</div>'+
+    rs.map(function(t){ return '<button class="map-opt" data-r="'+t+'">'+t+'</button>'; }).join('')+
+    '<button class="map-cancel">跳过</button></div>';
+  document.body.appendChild(box);
+  box.querySelector('.map-mask').onclick=function(){box.remove()};
+  box.querySelector('.map-cancel').onclick=function(){box.remove()};
+  box.querySelectorAll('.map-opt').forEach(function(b){
+    b.onclick=function(){
+      var t=b.dataset.r; box.remove();
+      var cur=NOTES[name]||{note:'',filler:''};
+      NOTES[name]={note:(cur.note?cur.note+'；':'')+'电话：'+t,filler:cur.filler||FILLER||'推广员'};
+      renderFind();
+      if(CLOUD_OK)q(CLOUD.database.from('store_notes').upsert({store_name:name,note:NOTES[name].note,filler:NOTES[name].filler},{onConflict:'store_name'}));
+    };
+  });
+}
+// 当前筛选是否放行这家店（renderFind 和“加载更多”共用）
+function passFind(r){
+  var kw=(document.getElementById('fkw')?document.getElementById('fkw').value:'').trim();
+  if(kw){ var hay=(r.name||'')+' '+(r.cat||'')+' '+(r.address||''); if(hay.indexOf(kw)<0)return false; }
   var c=curCat();
-  var sortBy=($('fsort')?$('fsort').value:'dist');
   var onlyStreet=!!($('fOnly')&&$('fOnly').checked);
   var noChain=!!(document.getElementById('fNoChain')&&document.getElementById('fNoChain').checked);
-  var list=FOUND.filter(function(r){
-    if(noChain&&r.chain)return false;
-    if(onlyStreet&&(r.tier==='near'||r.addr_offstreet))return false;
-    if(PLATS.length&&!PLATS.some(function(k){return hasPlat(r,k)}))return false;
-    if(c!=='all'&&r.cat!==c)return false;
-    if(ONLY_FOLLOW&&!(FOLLOWS[r.name]&&FOLLOWS[r.name].status==='待回访'))return false;
-    return true;
-  });
+  var noMall=!!(document.getElementById('fNoMall')&&document.getElementById('fNoMall').checked);
+  if(noMall&&/(购物中心|广场|商厦|百货|购物城|F\d|\d+层|专柜)/.test(r.address||''))return false;
+  var _area=($('fq')&&$('fq').value||'').trim();
+  if(r.imported){
+    if(!(document.getElementById('fShowImp')&&document.getElementById('fShowImp').checked)) return false;
+    var _ad=String(r.address||'');
+    if(!_ad || (_area && _ad.indexOf(_area)<0)) return false;
+  }
+  if(noChain&&r.chain)return false;
+  if(onlyStreet&&(r.tier==='near'||r.addr_offstreet))return false;
+  if(PLATS.length&&!PLATS.some(function(k){return hasPlat(r,k)}))return false;
+  if(!catMatch(r.cat,c))return false;
+  if(ONLY_FOLLOW&&!(FOLLOWS[r.name]&&FOLLOWS[r.name].status==='待回访'))return false;
+  return true;
+}
+function renderFind(){
+  var sortBy=($('fsort')?$('fsort').value:'dist');
+  var list=FOUND.filter(passFind);
   if(sortBy==='dy'){
     list=list.slice().sort(function(a,b){
       var wa=(a.dy?0:1)*10+((GRADES[a.name]&&GRADES[a.name].grade==='A')?0:1);
@@ -830,8 +952,32 @@ function renderFind(){
     });
   }else if(sortBy==='phone'){
     list=list.slice().sort(function(a,b){return (b.phone?1:0)-(a.phone?1:0)});
+  }else if(sortBy==='dist'){
+    list=list.slice().sort(function(a,b){
+      var da=(a.lng&&a.lat&&MY_POS)?distM(MY_POS,{lat:parseFloat(a.lat),lng:parseFloat(a.lng)}):999999;
+      var db=(b.lng&&b.lat&&MY_POS)?distM(MY_POS,{lat:parseFloat(b.lat),lng:parseFloat(b.lng)}):999999;
+      return da-db;
+    });
   }else if(sortBy==='name'){
     list=list.slice().sort(function(a,b){return (a.name||'').localeCompare(b.name||'','zh')});
+  }
+  var __cnt=document.getElementById('fCount');
+  if(typeof rebuildCatOptions==='function'&&typeof CATBUILT!=='undefined'&&CATBUILT!==FOUND.length){
+    CATBUILT=FOUND.length; rebuildCatOptions();
+  }
+  if(__cnt){
+    var __loaded=(typeof FOUND!=='undefined'?FOUND.length:0);
+    if(VIEW_FILTERED){
+      var st=Math.max(STREET_TOTAL||0,__loaded);
+      __cnt.textContent='显示 '+list.length+' / 全街符合 '+__loaded+' 家（全街共 '+st+' 家）';
+    }else{
+      var __total=Math.max(__loaded,(typeof LAST_TOTAL==='number'?LAST_TOTAL:0));
+      var __more=__total-__loaded;
+      var __t='显示 '+list.length+' / 共 '+__total+' 家';
+      if(list.length<__loaded)__t+='（筛掉 '+(__loaded-list.length)+' 家）';
+      if(__more>0)__t+=' · 还有 '+__more+' 家没加载（点底部「加载更多」）';
+      __cnt.textContent=__t;
+    }
   }
   $('fList').innerHTML=list.length?list.map(function(r){
     var gone=isGone(r.name);
@@ -849,10 +995,10 @@ function renderFind(){
     var goneTag=gone?'<span class="st-badge st-todo">已成功</span>':'';
     // 高频动作外露；修改/删除类收进右上角 ⋮ 底部弹层
     var acts='<button class="call btn-follow" data-f="'+esc(r.name)+'">跟进</button>';
-    acts+='<button class="act btn-photo" data-photo="'+esc(r.name)+'">'+IC_CAM+'门头照</button>';
-    acts+='<button class="act" data-note="'+esc(r.name)+'">'+IC_PEN+'备注</button>';
-    if(r.address||(r.lng&&r.lat))acts+='<button class="act btn-map" data-mn="'+esc(r.name)+'" data-ma="'+esc(r.address||'')+'" data-lng="'+esc(r.lng||'')+'" data-lat="'+esc(r.lat||'')+'">'+IC_PIN+'地图</button>';
-    if(r.phone)acts+='<a class="act" href="tel:'+esc(r.phone)+'">'+IC_TEL+'拨号</a>';
+    if(!HASPHOTO[r.name])acts+='<button class="act btn-photo" data-photo="'+esc(r.name)+'">'+IC_CAM+'拍照</button>';
+    if(r.address||(r.lng&&r.lat))acts+='<button class="act btn-map" data-mn="'+esc(r.name)+'" data-ma="'+esc(r.address||'')+'" data-lng="'+esc(r.lng||'')+'" data-lat="'+esc(r.lat||'')+'">'+IC_PIN+'导航</button>';
+    if(r.phone)acts+='<a class="act btn-call" href="tel:'+esc(r.phone)+'" data-call="'+esc(r.name)+'">'+IC_TEL+'拨号</a>';
+    if(r.imported&&!(r.lng&&r.lat))acts+='<button class="act btn-loc" data-loc="'+esc(r.name)+'">'+IC_PIN+'定位</button>';
     var tagsHtml=(r.cat?'<span class="cat-tag">'+esc(catShort(r.cat))+'</span>':'')+(r.tier==='near'?'<span class="cat-tag near-tag">邻近路段</span>':'')+(r.chain?'<span class="cat-tag chain-tag" title="'+esc(r.chain_reason||'连锁/加盟')+'">连锁</span>':'')+(CAT_FIX[r.name]?'<span class="addr-fixed-tag">分类已改</span>':'')+sg(r);
     var avaHtml=(PHOTO_DATA[r.name]||THUMBS[r.name])
       ?'<div class="ava"><img class="ava-img" data-p="'+esc(r.name)+'" src="'+esc(PHOTO_DATA[r.name]||THUMBS[r.name])+'" alt="门头照"></div>'
@@ -862,7 +1008,8 @@ function renderFind(){
         avaHtml+
         '<div class="card-mid">'+
           '<div class="nmline"><span class="nm">'+esc(r.name)+'</span>'+stBadge+goneTag+'</div>'+
-          '<div class="meta">'+esc(r.address||'暂无地址')+(r.phone?' · '+esc(r.phone):'')+fixed+'</div>'+
+          '<div class="meta">'+esc(r.address||'暂无地址')+(r.phone?' · '+esc(r.phone):'')+fixed+
+          ((MY_POS&&r.lng&&r.lat)?(' <span class="dist">· 距'+fmtDist(distM(MY_POS,{lat:parseFloat(r.lat),lng:parseFloat(r.lng)}))+'</span>'):'')+'</div>'+
           (tagsHtml?'<div class="tags">'+tagsHtml+'</div>':'')+
         '</div>'+
         '<div class="dots" data-m="'+esc(r.name)+'" title="更多操作">'+IC_MORE+'</div>'+
@@ -870,21 +1017,34 @@ function renderFind(){
       nextHtml+noteHtml+photoHtml+'<div class="acts">'+acts+'</div></div>';
   }).join(''):(FOUND.length?'<div class="empty">没有匹配的店</div>':(RESTORED?'<div class="empty">上次这条街没挖到店，点「挖店」重挖</div>':'<div class="empty">输街道点「挖店」</div>'));
   var more=(typeof LAST_TOTAL==='number'?LAST_TOTAL:FOUND.length)-FOUND.length;
+  if(VIEW_FILTERED)more=0;
   if(more>0){
     var mb=document.createElement('div');
     mb.className='more-wrap';
-    mb.innerHTML='<button class="btn-note more-btn" id="moreBtn">加载更多（还有 '+more+' 家）</button>';
+    var _filtered=list.length<FOUND.length;
+    var _label=_filtered?('继续加载（在剩下的 '+more+' 家里找符合筛选的）'):('加载更多（还有 '+more+' 家没加载）');
+    mb.innerHTML='<button class="btn-note more-btn" id="moreBtn">'+_label+'</button>';
     $('fList').appendChild(mb);
     mb.querySelector('#moreBtn').onclick=loadMore;
   }
   $('fList').querySelectorAll('.btn-map').forEach(function(b){
-    b.onclick=function(){ openMap(b.dataset.mn, b.dataset.ma, b.dataset.lng&&b.dataset.lat?{lng:b.dataset.lng,lat:b.dataset.lat}:null) };
+    var pos=b.dataset.lng&&b.dataset.lat?{lng:b.dataset.lng,lat:b.dataset.lat}:null;
+    var tick=null, lp=false;
+    b.addEventListener('touchstart',function(){ lp=false; tick=setTimeout(function(){ lp=true; openMap(b.dataset.mn,b.dataset.ma,pos,true); },550); },{passive:true});
+    ['touchend','touchmove','touchcancel'].forEach(function(ev){ b.addEventListener(ev,function(){ if(tick){clearTimeout(tick);tick=null;} }); });
+    b.onclick=function(e){ if(lp){e.preventDefault();return;} openMap(b.dataset.mn,b.dataset.ma,pos) };
+  });
+  $('fList').querySelectorAll('.btn-loc').forEach(function(b){
+    b.onclick=function(){ locateRow(b.dataset.loc) };
   });
   $('fList').querySelectorAll('.btn-note[data-note]').forEach(function(b){
     b.onclick=function(){ openNote(b.dataset.note, b.closest('.card')) };
   });
   $('fList').querySelectorAll('.btn-photo').forEach(function(b){
     b.onclick=function(){ onPhotoBtn(b) };
+  });
+  $('fList').querySelectorAll('.btn-call').forEach(function(a){
+    a.addEventListener('click',function(){ PENDING_CALL=a.dataset.call; setTimeout(function(){ if(PENDING_CALL) dialQuick(PENDING_CALL); },1500); });
   });
   $('fList').querySelectorAll('.btn-follow').forEach(function(b){
     b.onclick=function(){ cycleFollow(b.dataset.f) };
@@ -898,103 +1058,214 @@ function renderFind(){
 }
 
 // 唤起手机本地地图 App：先地理编码拿店铺精确坐标（没配高德 Key 自动降级为关键词搜索）
-function openMap(name, addr, pos){
-  var kw=((name||'')+' '+(addr||'')).trim();
-  if(!kw&&!pos) return;
-  if(pos){buildMapPanel(kw||name, name, pos);return}  // 定位导入的店：坐标优先，不用 Key
+// 导入的店没有坐标：在现场点「定位」，用 GPS 补坐标和地址
+function locateRow(name){
+  if(!navigator.geolocation){ $('fMsg').textContent='这台设备不给定位'; return; }
+  $('fMsg').textContent='定位中…请保持页面打开';
+  navigator.geolocation.getCurrentPosition(function(p){
+    var g=wgs84ToGcj02(p.coords.longitude,p.coords.latitude);
+    var lat=String(g.lat), lng=String(g.lng);
+    $('fMsg').textContent='已定位 '+lat+','+lng+'，正在查地址…';
+    fetch('/api/locate?lng='+encodeURIComponent(lng)+'&lat='+encodeURIComponent(lat))
+      .then(function(r){return r.json()}).catch(function(){return {ok:false}})
+      .then(function(d){
+        var row=FOUND.filter(function(x){return x.name===name})[0];
+        if(!row){return}
+        row.lng=lng; row.lat=lat;
+        if(d&&d.ok&&(d.formatted||d.area)&&(!row.address||row.address.length<6))row.address=d.formatted||d.area;
+        saveCache($('fq').value,FOUND,$('ftype').value,LAST_TOTAL);
+        renderFind();
+        $('fMsg').textContent='已给「'+name+'」补上坐标，点「地图」可直接导航';
+        if(CLOUD_OK){
+          q(CLOUD.database.from('store_imports').upsert({
+            store_name:row.name,address:row.address,lng:lng,lat:lat
+          },{onConflict:'store_name'}));
+        }
+      });
+  },function(e){
+    $('fMsg').textContent='定位失败：'+((e&&e.code===1)?'没给定位权限':(e&&e.message||'再试一次'));
+  },{enableHighAccuracy:true,timeout:12000,maximumAge:30000});
+}
+function openMap(name, addr, pos, forcePanel){
+  var kw=(name||'').trim();
+  if(!kw&&!addr&&!pos) return;
+  window.__navAddr=addr||'';
+  if(/micromessenger/i.test(navigator.userAgent)){ wechatTip(name,addr); return; }
+  if(!forcePanel && pos && pos.lng && pos.lat && /android|iphone|ipad|ipod/.test(navigator.userAgent.toLowerCase())){
+    navFromHere(name, pos, localStorage.getItem('zhaodian_nav_app')||'amap'); return;
+  }
+  var __ua=navigator.userAgent.toLowerCase();
+  var __mobile=/android|iphone|ipad|ipod/.test(__ua);
+  if(pos&&pos.lng&&pos.lat){
+    if(__mobile){
+      var __saved=localStorage.getItem('zhaodian_nav_app');
+      if(__saved){navFromHere(name,pos,__saved);return}
+      buildMapPanel(name,name,pos);return;   // 第一次让你选一次 App
+    }
+    buildMapPanel(name, name, pos);return
+  }
   var old=document.querySelector('.map-sheet');if(old)old.remove();
   var sheet=document.createElement('div');
   sheet.className='map-sheet';
   sheet.innerHTML='<div class="map-mask"></div><div class="map-panel"><div class="empty">定位中…</div></div>';
   document.body.appendChild(sheet);
   sheet.querySelector('.map-mask').onclick=function(){sheet.remove()};
-  fetch('/api/geocode?addr='+encodeURIComponent(addr||kw))
+  fetch('/api/geocode?addr='+encodeURIComponent(addr||kw)+'&kw='+encodeURIComponent(kw))
     .then(function(r){return r.json()}).catch(function(){return {ok:false}})
     .then(function(g){
       sheet.remove();
-      buildMapPanel(kw, name, (g&&g.ok)?{lng:g.lng,lat:g.lat}:null);
+      var __p=(g&&g.ok)?{lng:g.lng,lat:g.lat}:null;
+      var __u=navigator.userAgent.toLowerCase();
+      if(__p&&/android|iphone|ipad|ipod/.test(__u)){
+        var __sv=localStorage.getItem('zhaodian_nav_app');
+        if(__sv){navFromHere(name||kw,__p,__sv);return}
+        buildMapPanel(kw,name,__p);return;
+      }
+      buildMapPanel(kw, name, __p);
     });
 }
 function buildMapPanel(kw, name, pos){
   var old=document.querySelector('.map-sheet');if(old)old.remove();
-  var ua=navigator.userAgent.toLowerCase();
-  var isIOS=/iphone|ipad|ipod/.test(ua);
-  var isAndroid=/android/.test(ua);
   var enc=encodeURIComponent(kw);
-  var web, options=[];
   var nm=encodeURIComponent(name||kw);
+  var options=[];
+  var web='https://uri.amap.com/search?keyword='+enc;
   if(pos){
-    var xy=pos.lng+','+pos.lat;
-    web='https://uri.amap.com/marker?position='+xy+'&name='+nm+'&src=zhaodian&callnative=1';
-    if(isIOS){
-      options.push(['高德地图 · 看店定位','iosamap://viewMap?sourceApplication=zhaodian&poiname='+nm+'&lat='+pos.lat+'&lon='+pos.lng+'&dev=0']);
-      options.push(['腾讯地图 · 看店定位','qqmap://map/marker?marker=coord:'+pos.lat+','+pos.lng+';title:'+nm+'&referer=zhaodian']);
-      options.push(['系统地图','geo:'+pos.lat+','+pos.lng+'?q='+pos.lat+','+pos.lng+'('+nm+')']);
-    }else if(isAndroid){
-      options.push(['高德地图 · 看店定位','androidamap://viewMap?sourceApplication=zhaodian&poiname='+nm+'&lat='+pos.lat+'&lon='+pos.lng+'&dev=0']);
-      options.push(['腾讯地图 · 看店定位','qqmap://map/marker?marker=coord:'+pos.lat+','+pos.lng+';title:'+nm+'&referer=zhaodian']);
-      options.push(['系统地图','geo:'+pos.lat+','+pos.lng+'?q='+pos.lat+','+pos.lng+'('+nm+')']);
-    }
-    options.push(['导航到这家店（从我的位置）','NAV']);
+    options.push(['高德地图 · 导航','NAV:amap']);
+    options.push(['腾讯地图 · 导航','NAV:qq']);
+    options.push(['百度地图 · 导航','NAV:baidu']);
+    options.push(['系统地图 · 导航','NAV:sys']);
+    web='https://uri.amap.com/marker?position='+pos.lng+','+pos.lat+'&name='+nm+'&src=zhaodian&callnative=1';
   }else{
-    web='https://uri.amap.com/search?keyword='+enc;
-    if(isIOS){
-      options.push(['高德地图','iosamap://poi?sourceApplication=zhaodian&name='+enc+'&dev=0']);
-      options.push(['腾讯地图','qqmap://map/search?keyword='+enc]);
-      options.push(['百度地图','baidumap://map/place/search?query='+enc+'&src=ios.zhaodian']);
-      options.push(['苹果地图','maps://?q='+enc]);
-    }else if(isAndroid){
-      options.push(['高德地图','androidamap://poi?sourceApplication=zhaodian&keywords='+enc+'&dev=0']);
-      options.push(['腾讯地图','qqmap://map/search?keyword='+enc]);
-      options.push(['百度地图','baidumap://map/place/search?query='+enc+'&src=andr.zhaodian']);
-      options.push(['系统地图','geo:0,0?q='+enc]);
-    }
+    options.push(['高德地图 · 搜索','https://uri.amap.com/search?keyword='+enc+'&callnative=1']);
+    options.push(['腾讯地图 · 搜索','https://apis.map.qq.com/uri/v1/search?keyword='+enc+'&referer=zhaodian']);
+    options.push(['百度地图 · 搜索','https://api.map.baidu.com/place/search?query='+enc+'&region='+encodeURIComponent('青岛')+'&src=webapp.zhaodian']);
   }
-  // 桌面/无 App 时也要出面板，别直接 window.open（会被浏览器拦截，点了没反应）
-
   var box=document.createElement('div');
   box.className='map-sheet';
   var html='<div class="map-mask"></div><div class="map-panel">';
-  if(!pos)html+='<div class="empty" style="padding:8px">没拿到精确坐标，按地址关键词搜</div>';
+  if(!pos)html+='<div class="empty" style="padding:8px">这家店没拿到精确坐标，先按店名搜</div>';
   options.forEach(function(o,i){
     html += '<button class="map-opt" data-i="'+i+'">'+o[0]+'</button>';
   });
   html += '<button class="map-opt map-web">网页版地图</button><button class="map-cancel">取消</button></div>';
   box.innerHTML = html;
   document.body.appendChild(box);
-
   box.querySelector('.map-mask').onclick = function(){ box.remove() };
   box.querySelector('.map-cancel').onclick = function(){ box.remove() };
   box.querySelector('.map-web').onclick = function(){ box.remove(); window.open(web,'_blank') };
   box.querySelectorAll('.map-opt[data-i]').forEach(function(b){
     b.onclick = function(){
       var url = options[+b.dataset.i][1];
-      if(url==='NAV'){ box.remove(); navFromHere(name||kw, pos); return; }
       box.remove();
-      jumpApp(url, web);
+      if(url.indexOf('NAV:')===0){ navFromHere(name||kw, pos, url.slice(4)); return; }
+      location.href = url;   // 统一走各家 https 通用链接，不再用会被拦的 scheme
     };
   });
 }
-// 从推广员当前位置导航到店（拿 GPS 定位，失败就降级网页导航）
-function navFromHere(name, pos){
-  var to=pos.lng+','+pos.lat;
-  var nm=encodeURIComponent(name||'目的地');
-  var web='https://uri.amap.com/navigation?to='+encodeURIComponent(to+','+nm)+'&via=&mode=walk&policy=&src=zhaodian&coordinate=gaode&callnative=1';
-  if(!navigator.geolocation){ window.open(web,'_blank'); return; }
-  navigator.geolocation.getCurrentPosition(function(p){
-    var g=wgs84ToGcj02(p.coords.longitude,p.coords.latitude);  // GPS 原始坐标必须转高德坐标系，否则起点偏几百米
-    var slat=g.lat, slon=g.lng;
-    var ua=navigator.userAgent.toLowerCase();
-    var app=/iphone|ipad|ipod/.test(ua)
-      ?('iosamap://route?sourceApplication=zhaodian&slat='+slat+'&slon='+slon+'&sname=我的位置&dlat='+pos.lat+'&dlon='+pos.lng+'&dname='+nm+'&dev=0&t=2')
-      :('androidamap://route?sourceApplication=zhaodian&slat='+slat+'&slon='+slon+'&sname=我的位置&dlat='+pos.lat+'&dlon='+pos.lng+'&dname='+nm+'&dev=0&t=2');
-    var nav='https://uri.amap.com/navigation?from='+encodeURIComponent(slon+','+slat+',我的位置')+'&to='+encodeURIComponent(to+','+nm)+'&via=&mode=walk&policy=&src=zhaodian&coordinate=gaode&callnative=1';
-    jumpApp(app, nav);
-  }, function(){
-    window.open(web,'_blank');
-  }, {timeout:6000, maximumAge:60000});
+// 微信内置浏览器不允许唤起外部 App：明确提示 + 可复制/可看网页版
+function wechatTip(name, addr){
+  var old=document.querySelector('.map-sheet'); if(old)old.remove();
+  var box=document.createElement('div');
+  box.className='map-sheet';
+  box.innerHTML='<div class="map-mask"></div><div class="map-panel">'+
+    '<div class="empty" style="padding:10px 6px;line-height:1.7">微信里不能直接打开地图 App。'+
+    '<br>要导航：点右上角「…」→「在默认浏览器打开」'+
+    '<br>或者先复制地址，粘到地图 App 里搜。</div>'+
+    '<button class="map-opt map-copy">复制店名和地址</button>'+
+    '<button class="map-opt map-open">在高德网页版看位置</button>'+
+    '<button class="map-cancel">知道了</button></div>';
+  document.body.appendChild(box);
+  box.querySelector('.map-mask').onclick=function(){box.remove()};
+  box.querySelector('.map-cancel').onclick=function(){box.remove()};
+  box.querySelector('.map-copy').onclick=function(){
+    var t=((name||'')+' '+(addr||'')).trim();
+    try{ navigator.clipboard.writeText(t); }catch(e){}
+    box.remove();
+  };
+  box.querySelector('.map-open').onclick=function(){
+    var u='https://uri.amap.com/search?keyword='+encodeURIComponent(((name||'')+' '+(addr||'')).trim());
+    box.remove(); location.href=u;
+  };
 }
-
+// 从推广员当前位置导航到店；app = amap | qq | baidu | sys
+function navFromHere(name, pos, app){
+  app = app || localStorage.getItem('zhaodian_nav_app') || 'amap';
+  localStorage.setItem('zhaodian_nav_app', app);
+  window.__navPos = pos;
+  if(app==='sys'){ openSystemMap(pos, name); return; }
+  if(/micromessenger/i.test(navigator.userAgent)){ wechatTip(name, window.__navAddr||''); return; }
+  // 关键：必须在点击的同一个调用栈里跳转，异步（定位回调）里跳会被 iOS/安卓当成“非用户操作”，
+  // 结果就是 App 不拉起、只显示网页版。起点由地图 App 自己算，这里不需要先定位。
+  var uni = universalNav(app, pos, name, null);
+  var scheme = appScheme(app, pos, name);
+  var ua=navigator.userAgent.toLowerCase();
+  var first = /android/.test(ua) ? intentUrl(app, pos, name) : scheme;   // 安卓优先 intent://，iOS 优先 scheme
+  try{ location.href = first || uni; }catch(e){}
+  setTimeout(function(){
+    if(!document.hidden){ try{ location.href = /android/.test(ua) ? scheme : uni; }catch(e){} }
+  }, 1200);
+}
+// 安卓最稳的“直接拉起 App”：intent:// + package
+function intentUrl(app, pos, name){
+  var nm=encodeURIComponent(name||'目的地');
+  var path, scheme, pkg;
+  if(app==='amap'){ scheme='androidamap'; pkg='com.autonavi.minimap';
+    path='viewMap?sourceApplication=zhaodian&poiname='+nm+'&lat='+pos.lat+'&lon='+pos.lng+'&dev=0'; }
+  else if(app==='qq'){ scheme='qqmap'; pkg='com.tencent.map';
+    path='map/marker?marker=coord:'+pos.lat+','+pos.lng+';title:'+nm+'&referer=zhaodian'; }
+  else if(app==='baidu'){ scheme='baidumap'; pkg='com.baidu.BaiduMap';
+    var bd=gcjToBd09(parseFloat(pos.lat),parseFloat(pos.lng));
+    path='map/marker?location='+bd.lat+','+bd.lng+'&title='+nm+'&content='+nm+'&coord_type=bd09ll&src=andr.zhaodian'; }
+  else return '';
+  return 'intent://'+path+'#Intent;scheme='+scheme+';package='+pkg+';end';
+}
+// 直连 App 的 scheme（第二跳兜底，仍保留）
+function appScheme(app, pos, name){
+  var nm=encodeURIComponent(name||'目的地');
+  var ua=navigator.userAgent.toLowerCase();
+  var ios=/iphone|ipad|ipod/.test(ua);
+  if(app==='amap')return (ios?'iosamap://':'androidamap://')+'viewMap?sourceApplication=zhaodian&poiname='+nm+'&lat='+pos.lat+'&lon='+pos.lng+'&dev=0';
+  if(app==='qq')return 'qqmap://map/marker?marker=coord:'+pos.lat+','+pos.lng+';title:'+nm+'&referer=zhaodian';
+  if(app==='baidu'){var bd=gcjToBd09(parseFloat(pos.lat),parseFloat(pos.lng));return 'baidumap://map/marker?location='+bd.lat+','+bd.lng+'&title='+nm+'&content='+nm+'&coord_type=bd09ll&src=andr.zhaodian';}
+  return '';
+}
+// 各家“通用链接”：https 形式 + callnative，微信外一般能直接拉起 App
+function universalNav(app, pos, name, from){
+  var nm=encodeURIComponent(name||'目的地');
+  var to=pos.lng+','+pos.lat;
+  if(app==='amap'){
+    var q='to='+encodeURIComponent(to+','+(name||'目的地'))+'&coordinate=gaode&mode=walk&src=zhaodian&callnative=1';
+    if(from)q+='&from='+encodeURIComponent(from.lng+','+from.lat+',我的位置');
+    return 'https://uri.amap.com/navigation?'+q;
+  }
+  if(app==='qq'){
+    var q2='type=walk&to='+nm+'&tocoord='+pos.lat+','+pos.lng+'&referer=zhaodian';
+    if(from)q2+='&from=我的位置&fromcoord='+from.lat+','+from.lng;
+    return 'https://apis.map.qq.com/uri/v1/routeplan?'+q2;
+  }
+  if(app==='baidu'){
+    var bd=gcjToBd09(parseFloat(pos.lat),parseFloat(pos.lng));
+    var q3='destination='+encodeURIComponent('latlng:'+bd.lat+','+bd.lng+'|name:'+(name||''))+'&mode=walking&src=webapp.zhaodian&coord_type=bd09ll';
+    if(from){var bs=gcjToBd09(from.lat,from.lng); q3='origin='+encodeURIComponent('latlng:'+bs.lat+','+bs.lng+'|name:我的位置')+'&'+q3}
+    return 'https://api.map.baidu.com/direction?'+q3;
+  }
+  return '';
+}
+// 系统地图：让手机自己弹选择
+function openSystemMap(pos, name){
+  var ua=navigator.userAgent.toLowerCase();
+  var nm=encodeURIComponent(name||'目的地');
+  if(/iphone|ipad|ipod/.test(ua)){
+    location.href='maps://?daddr='+pos.lat+','+pos.lng+'&dirflg=w';
+  }else{
+    location.href='geo:'+pos.lat+','+pos.lng+'?q='+pos.lat+','+pos.lng+'('+nm+')';
+  }
+}
+function gcjToBd09(lat, lng){
+  var x=lng, y=lat, z=Math.sqrt(x*x+y*y)+0.00002*Math.sin(y*Math.PI), t=Math.atan2(y,x)+0.000003*Math.cos(x*Math.PI);
+  return {lat: z*Math.sin(t)+0.006, lng: z*Math.cos(t)+0.0065};
+}
 // 唤起 App，没切走就降级网页
 function jumpApp(app, web){
   var jumped = false;
@@ -1062,26 +1333,35 @@ function loadMore(){
   var btn=document.getElementById('moreBtn');
   if(btn){btn.disabled=true;btn.textContent='加载中…'}
   LOADING_MORE=true;
-  fetch('/api/area/more?kw='+encodeURIComponent(area)+'&offset='+FOUND.length+'&limit=20'+'&strict='+(isStrict()?1:0))
-    .then(function(r){return r.json()})
-    .then(function(d){
-      LOADING_MORE=false;
-      if(!d.ok||!d.rows||!d.rows.length){
-        LAST_TOTAL=FOUND.length;renderFind();
-        if(btn){btn.disabled=false;btn.textContent='没有更多了'}
-        return;
-      }
-      FOUND=FOUND.concat(d.rows);
-      LAST_TOTAL=(typeof d.total==='number')?d.total:FOUND.length;
-      saveCache(area,FOUND,$('ftype').value.trim(),LAST_TOTAL);
-      renderFind();
-      $('fMsg').textContent='已显示 '+FOUND.length+' / '+LAST_TOTAL+' 家';
-    }).catch(function(){
-      LOADING_MORE=false;
-      if(btn){btn.disabled=false;btn.textContent='加载失败，点重试'}
-    });
+  var tries=0, added=0;
+  function step(){
+    return fetch('/api/area/more?kw='+encodeURIComponent(area)+'&offset='+FOUND.length+'&limit=20'+'&strict='+(isStrict()?1:0))
+      .then(function(r){return r.json()})
+      .then(function(d){
+        if(!d.ok||!d.rows||!d.rows.length)return 'done';
+        FOUND=FOUND.concat(d.rows);
+        if(typeof d.total==='number')LAST_TOTAL=d.total;
+        saveCache(area,FOUND,($('ftype')?$('ftype').value.trim():''),LAST_TOTAL);
+        added+=d.rows.filter(passFind).length;
+        tries++;
+        if(added>0||tries>=3||FOUND.length>=LAST_TOTAL)return 'done';
+        return step();
+      });
+  }
+  step().then(function(){
+    LOADING_MORE=false;
+    renderFind();
+    var b=document.getElementById('moreBtn'); if(b)b.disabled=false;
+    $('fMsg').textContent=added
+      ? ('已加载 '+FOUND.length+' / 共 '+LAST_TOTAL+' 家')
+      : ('这次没找到符合当前筛选的店（已加载 '+FOUND.length+' / '+LAST_TOTAL+' 家，剩下的大多不符合筛选）');
+  }).catch(function(){
+    LOADING_MORE=false;
+    renderFind();
+    var b=document.getElementById('moreBtn'); if(b)b.disabled=false;
+    $('fMsg').textContent='加载失败，检查下后台还开着没有';
+  });
 }
-
 function dig(){
   if(DIGGING)return;  // 防连点，一次只跑一单，别重复烧额度
   var area=$('fq').value.trim();
@@ -1090,6 +1370,14 @@ function dig(){
   DIGGING=true;
   var btn=$('fBtn');btn.disabled=true;btn.textContent='挖店中…';
   $('fMsg').textContent='后台挖店 + 逐家查抖音中，别关页面…';
+  var _t0=Date.now();
+  window.__digTimer=setInterval(function(){
+    fetch('/api/area/progress?kw='+encodeURIComponent($('fq').value)).then(function(r){return r.json()}).then(function(d){
+      if(!d||!d.total||!DIGGING)return;
+      if(String(d.area||'')!==String(document.getElementById('fq').value||''))return;
+      $('fMsg').textContent='正在核抖音：已核 '+d.done+' / '+d.total+' 家，已等 '+Math.round((Date.now()-_t0)/1000)+' 秒…';
+    }).catch(function(){});
+  }, 1200);
   $('fList').innerHTML='<div class="empty">挖店中…</div>';
   var sc=new URLSearchParams(location.search).get('sharecode')||'';
   var url='/api/area?kw='+encodeURIComponent(area)+(type?'&type='+encodeURIComponent(type):'')+(sc?'&sharecode='+encodeURIComponent(sc):'')+(isStrict()?'&strict=1':'');
@@ -1097,6 +1385,7 @@ function dig(){
   var timer=setTimeout(function(){if(ctrl)ctrl.abort()},120000);  // 2 分钟超时
   function done(){
     clearTimeout(timer);DIGGING=false;btn.disabled=false;btn.textContent='挖店';
+    if(window.__digTimer){clearInterval(window.__digTimer);window.__digTimer=null}
   }
   fetch(url,{signal:ctrl?ctrl.signal:undefined}).then(function(r){
     if(!r.ok)throw new Error('HTTP '+r.status);
@@ -1120,14 +1409,15 @@ function dig(){
     loadHist();
   }).catch(function(e){
     done();
-    var msg=(e&&e.name==='AbortError')?'挖店超时，请重试':(e&&e.message==='HTTP 500'?'后台出错，请稍后重试':'连不上后台');
+    var msg=(e&&e.name==='AbortError')?'挖店超时，请重试':(e&&e.message==='HTTP 500'?'后台出错，请稍后重试':('连不上后台'+(e&&e.message?'（'+e.message+'）':'')));
     $('fMsg').textContent=msg;$('fList').innerHTML='<div class="empty">'+msg+'</div>';
   });
 }
-var ncb=document.getElementById('fNoChain'); if(ncb)ncb.onchange=renderFind;
-$('fOnly').onchange=renderFind;
-if($('fStrict'))$('fStrict').onchange=function(){ if(FOUND.length){ dig() } };
-$('fsort').onchange=renderFind;
+var ncb=document.getElementById('fNoChain'); if(ncb)ncb.onchange=function(){ renderFind(); if($('fMsg'))$('fMsg').textContent=this.checked?'已隐藏连锁店':'显示连锁店' };
+  var nmb=document.getElementById('fNoMall'); if(nmb)nmb.onchange=function(){ if(typeof applyView==='function'){applyView()}else{renderFind()} };
+$('fOnly').onchange=function(){ renderFind(); if($('fMsg'))$('fMsg').textContent=this.checked?'只看本街：已隐藏邻近路段的店':'显示全街道' };
+if($('fStrict'))$('fStrict').onchange=function(){ if($('fMsg'))$('fMsg').textContent=this.checked?'信号只认本店分店证据：重新点「挖店」后生效':'信号含品牌级证据：重新点「挖店」后生效' };
+$('fsort').onchange=function(){ renderFind(); if($('fMsg'))$('fMsg').textContent='已按「'+this.options[this.selectedIndex].text+'」排序' };
 $('followFilter').onclick=function(){
   ONLY_FOLLOW=!ONLY_FOLLOW;
   this.textContent=ONLY_FOLLOW?'显示全部':'只看待回访';
@@ -1148,7 +1438,7 @@ function exportCsv(rows,name){
   var csv='\ufeff'+rows.map(function(r){return r.map(function(c){return '"'+String(c||'').replace(/"/g,'""')+'"'}).join(',')}).join('\n');
   var a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));a.download=name;a.click();
 }
-$('expBtn').onclick=function(){var rows=[['店名','分类','地址','抖音','团购','美团点评','系统分级','电话','来源','是否成功','成功希望(ABC)','评级人','备注','备注填写人','门头照']];FOUND.forEach(function(r){var g=GRADES[r.name]||{},nt=NOTES[r.name]||{};rows.push([r.name,r.cat||'',r.address,r.dy?'有':'',r.group?'有':'',r.mt?'有':'',r.rank,r.phone,r.source,isGone(r.name)?'成功':'',g.grade||'',g.filler||'',nt.note||'',nt.filler||'',(HASPHOTO[r.name]?'有':'')])});exportCsv(rows,'挖店结果.csv')};
+$('expBtn').onclick=function(){var rows=[['店名','分类','地址','抖音','团购','美团点评','系统分级','电话','来源','是否成功','成功希望(ABC)','评级人','备注','备注填写人','门头照']];FOUND.forEach(function(r){var g=GRADES[r.name]||{},nt=NOTES[r.name]||{};rows.push([r.name,r.cat||'',r.address,r.dy?'有':'',r.group?'有':'',r.mt?'有':'',r.rank,r.phone,r.source,isGone(r.name)?'成功':'',g.grade||'',g.filler||'',nt.note||'',nt.filler||'',(HASPHOTO[r.name]?'有':'')])});exportCsv(rows,'扫街宝_'+(($('fq')&&$('fq').value)||'门店')+'_'+new Date().toLocaleDateString('sv-SE')+'.csv')};
 $('markDate').value=new Date().toLocaleDateString('sv-SE');
 $('markBtn').onclick=loadMarks;
 document.querySelectorAll('.tab').forEach(function(t){t.onclick=function(){
@@ -1168,8 +1458,39 @@ if(_cached){
   var d=new Date(_cached.at);
   $('fMsg').textContent='已恢复 '+_cached.area+' 的结果（'+d.getHours()+':'+('0'+d.getMinutes()).slice(-2)+' 挖的），点「挖店」可重挖';
 }
+var VIEW_FILTERED=false, STREET_TOTAL=0;
+function syncFilterView(){
+  var area=($('fq').value||'').trim();
+  if(!area)return;
+  var cat=($('fc')?$('fc').value:'all');
+  var sub=$('fsc');
+  if(sub&&!sub.classList.contains('hide')&&sub.value&&sub.value!=='all')cat=sub.value;
+  var only=!!($('fOnly')&&$('fOnly').checked);
+  var nc=!!(document.getElementById('fNoChain')&&document.getElementById('fNoChain').checked);
+  var nm=!!(document.getElementById('fNoMall')&&document.getElementById('fNoMall').checked);
+  var qs='kw='+encodeURIComponent(area)+'&cat='+encodeURIComponent(cat)+'&only='+(only?1:0)+'&nochain='+(nc?1:0)+'&nomall='+(nm?1:0);
+  fetch('/api/area/view?'+qs).then(function(r){return r.json()}).then(function(d){
+    if(!d.ok||!d.rows)return;
+    var keep=(document.getElementById('fShowImp')&&document.getElementById('fShowImp').checked)?FOUND.filter(function(x){return x.imported}):[];
+    var _street=Math.max(STREET_TOTAL||0,(typeof LAST_TOTAL==='number'?LAST_TOTAL:0),FOUND.length);
+    FOUND=d.rows.concat(keep);
+    VIEW_FILTERED=(cat&&cat!=='all')||only||nc||nm;
+    if(VIEW_FILTERED){STREET_TOTAL=_street}
+    else{LAST_TOTAL=FOUND.length;STREET_TOTAL=FOUND.length}
+    renderFind();
+    $('fMsg').textContent=VIEW_FILTERED?('全街筛选：符合 '+FOUND.length+' 家（全街共 '+STREET_TOTAL+' 家）'):('已恢复全街 '+FOUND.length+' 家');
+  }).catch(function(){});
+}
 initCatSelect();
 renderFind();
+var __kwT=null;
+document.getElementById('fkw').addEventListener('input',function(){
+  clearTimeout(__kwT);
+  __kwT=setTimeout(function(){ if(!VIEW_FILTERED)syncFilterView(); else renderFind(); },280);
+});
+['fc','fsc','fOnly','fNoChain'].forEach(function(id){
+  var el=$(id); if(el)el.addEventListener('change',function(){setTimeout(syncFilterView,0)});
+});
 loadCloud();
 loadHist();  // 拉取云端共享标记 + 地址修正
 </script>
@@ -1221,6 +1542,8 @@ function openMore(name){
   var h='<div class="sec">修改</div>';
   h+='<div class="mi" data-x="addr">'+IC_PEN+'改地址</div>';
   h+='<div class="mi" data-x="cat"><svg viewBox="0 0 24 24"><path d="M20 12l-8.5 8.5a2 2 0 0 1-3 0L3 15V5h10l7 7z"/><circle cx="7.5" cy="9.5" r="1.3"/></svg>改分类</div>';
+  h+='<div class="mi" data-x="note">'+IC_PEN+'写备注</div>';
+  h+='<div class="mi" data-x="photo">'+IC_CAM+'传门头照</div>';
   if(r.chain&&r.chain_reason==='手动标记')h+='<div class="mi" data-x="chain-rm"><svg viewBox="0 0 24 24"><path d="M9 12a4 4 0 0 1 4-4h4M15 12a4 4 0 0 1-4 4H7"/><rect x="3" y="9" width="6" height="6" rx="2"/><rect x="15" y="9" width="6" height="6" rx="2"/></svg>取消连锁</div>';
   else if(!r.chain)h+='<div class="mi" data-x="chain-add"><svg viewBox="0 0 24 24"><path d="M9 12a4 4 0 0 1 4-4h4M15 12a4 4 0 0 1-4 4H7"/><rect x="3" y="9" width="6" height="6" rx="2"/><rect x="15" y="9" width="6" height="6" rx="2"/></svg>标连锁</div>';
   h+='<div class="mi" data-x="gone"><svg viewBox="0 0 24 24"><path d="M20 6L9 17l-5-5"/></svg>'+(gone?'取消成功':'标成功')+'</div>';
@@ -1241,6 +1564,8 @@ function openMore(name){
       closeSheet();
       if(x==='addr')fixAddr(name,cardOf(name));
       else if(x==='cat')fixCat(name,cardOf(name));
+else if(x==='note')openNote(name,cardOf(name));
+else if(x==='photo'){var pb=cardOf(name).querySelector('.btn-photo'); if(pb)onPhotoBtn(pb); else pickPhoto(name);}
       else if(x==='chain-add')toggleChain(name,'add');
       else if(x==='chain-rm')toggleChain(name,'remove');
       else if(x==='gone')toggleGone(name);
@@ -1255,6 +1580,8 @@ function openMore(name){
   document.getElementById('sheet').classList.add('on');
 }
 </script>
+
+<script>if(typeof initCloud==='function'){if(initCloud()&&typeof loadCloud==='function'){try{loadCloud()}catch(e){}}}</script>
 </body>
 </html>
 

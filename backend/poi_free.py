@@ -127,3 +127,9 @@ if __name__ == "__main__":
     print("原始 %s 条 / 街上命中 %s 条" % (meta["raw"], meta["matched"]))
     for r in rows:
         print(r["name"], "|", r["address"], "|", r["dist"], "m")
+
+
+def search_name(keyword, city="青岛"):
+    """360 手机版按名称搜（免费兜底，无 key）。"""
+    rows, _meta = search_street(keyword, keyword, city, radius=1200, with_meta=True)
+    return rows

@@ -1,11 +1,18 @@
 {
-  "source": "dataxapi",
-  "doubao_search_key": "",
-  "amap_key": "",
-  "dataxapi_key": "",
-  "jzl_key": "",
-  "jzl_api": "",
-  "client_key": "",
-  "client_secret": "",
-  "city": "青岛"
+ "source": "dataxapi",
+ "doubao_search_key": "",
+ "amap_key": "",
+ "dataxapi_key": "",
+ "jzl_key": "",
+ "jzl_api": "",
+ "client_key": "",
+ "client_secret": "",
+ "city": "青岛",
+ "tencent_key": "",
+ "poi_radius": 1200,
+ "district": "黄岛区",
+ "poi_pages": 10,
+ "tencent_key_backup": "",
+ "doubao_search_enabled": false,
+ "doubao_daily_limit": 20
 }
