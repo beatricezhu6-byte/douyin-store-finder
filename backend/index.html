@@ -9,10 +9,15 @@
 body{margin:0;background:#f5f0e9;color:#3f2f24;font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;font-size:15px;line-height:1.5}
 .wrap{max-width:640px;margin:0 auto;padding:14px 14px 80px}
 h1{font-size:19px;margin:2px 0 3px;font-weight:600}
+.hd{display:flex;align-items:center;justify-content:space-between}
+.map-entry{font-size:13px;font-weight:600;color:#fff;background:#8a5c3c;border:0;border-radius:8px;padding:9px 16px;text-decoration:none;white-space:nowrap;cursor:pointer}
+.map-entry.on{background:#5e3d26}
 .sub{font-size:12px;color:#8a6f5c;margin-bottom:12px}
 .tabs{display:flex;gap:4px;background:#ece2d6;border-radius:10px;padding:4px;margin-bottom:12px;position:sticky;top:0;z-index:5;box-shadow:0 2px 8px rgba(90,68,51,.12)}
 .tab{flex:1;text-align:center;padding:9px 2px;border-radius:8px;font-size:13px;color:#7a6352;cursor:pointer}
 .tab.on{background:#fff;color:#4a3527;font-weight:600;box-shadow:0 1px 3px rgba(90,68,51,.08)}
+.tab.maplink{background:#8a5c3c;color:#fff;text-decoration:none;font-weight:600}
+.tab.maplink.on{background:#8a5c3c;color:#fff}
 .box{background:#fff;border:1px solid #e3d8cb;border-radius:12px;padding:13px;margin-bottom:12px}
 .box h2{font-size:15px;margin:0 0 8px;font-weight:600}
 .tip{font-size:12px;color:#8a6f5c;line-height:1.6;margin-bottom:10px}
@@ -39,6 +44,7 @@ button.sm{padding:6px 10px;font-size:12px}
 .card .acts{display:flex;align-items:center;gap:4px;margin-top:11px;flex-wrap:wrap}
 .call{background:#6b5240;color:#fff;border:none;border-radius:9px;padding:7px 14px;font-size:12px;font-weight:500;cursor:pointer;white-space:nowrap}
 .act{display:flex;align-items:center;gap:4px;background:none;border:none;color:#7a6352;font-size:12px;padding:7px 5px;cursor:pointer;text-decoration:none}
+.act[disabled]{opacity:.45;cursor:default}
 .act svg{width:13px;height:13px;stroke:#9c8b79;fill:none;stroke-width:1.8;flex:none}
 .mask{position:fixed;inset:0;background:rgba(50,36,25,.42);opacity:0;pointer-events:none;transition:opacity .22s;z-index:900}
 .mask.on{opacity:1;pointer-events:auto}
@@ -69,6 +75,8 @@ button.sm{padding:6px 10px;font-size:12px}
 .st-follow{background:#f6e3dc;color:#a23f28}
 .st-done{background:#e7efe0;color:#4f6b3c}
 .st-todo{background:#efe4d2;color:#7a5a2e}
+.st-closed{background:#e2e2e6;color:#4c4c55}
+.card.closed{opacity:.55;background:#f2f0ee}
 .next-box{background:#faf5ee;border:1px solid #efe4d5;border-left:3px solid #8a6b4e;border-radius:0 9px 9px 0;padding:9px 11px;margin-top:9px}
 .next-box .nk{font-size:11px;color:#9a8270;letter-spacing:1px}
 .next-box .nv{font-size:13px;font-weight:600;color:#5a4331;margin-top:3px;line-height:1.5}
@@ -168,11 +176,11 @@ a{color:#6b5240}
 <symbol id="app-tg" viewBox="0 0 96 96"><image href="data:image/webp;base64,UklGRmQHAABXRUJQVlA4IFgHAABwJACdASpgAGAAPm0wlEakIyIhKPgMAIANiWIAyjSrj++7/jBuKMOz/AfblutfVE8wH6bfqr7AHqY9AD/K/zPrAPQa/YD0tvZC/Zz0k7xG/J+F/ge79+zO5hZnfsH+m8IrwB9tH8z6gX4t/Mv7x+WnAr1o/2HqBeqHzP/K/ml5wWpHeef5PjfaAH5B/7X23fGt/z/6H0DfnH+E/7nuG/y3+u/8X85GICOwl0O6s3SRUfqXM2qZfDQx4yqFEHoYt/F13GtfFwUdXIflMBUlpmpxXz62AmitJsIrWe+2xObGfvnHwxuylA9xnh2V3urLq045tx9mV3XYZH7lDRRcwWQodmRas6YaNMJnNK2Hzg6AnWjvp1vyQ/iLue/TzuEUyb0eLN1JSQ4CBGzFo2AA/uHDfNhU3c3/+n1fT6vp9X6fNnwxNwivFfGzSqidk4ir5PvjQBL5RN03Uy+Drcb9u2L71aW3KhIv7SHEZvRcRfqLQeYfQfezyCifFzleTyA598Mo+/jLkrO54M6HDU/NV7htiJ+ImXSE5IcmFFbG1mp9O1O3upJ8vAH6Bgh4lxMx5gjHcJB/z7S+N4L1flNT1MG0N3Egk37i+VLZnN/dawzSRlp+YN+d57AfvcSO5hB1rZPYoira7WK2o3tb7lXtABUSZAhffLKiXAf/3SCfBemP4LWq7J82q/BSiXomzCKESg/1Njn7k9Usi9b8pUR74g7SJiwqRShhmB7/4ARzulvNQXtibckA3LcmEEDZcNlMRXEUza3Ulc8JyrGI98dJ3As8A919SZAMO2W6vGg/CX2bCCsdXOB0NC9r0cN9jDEUx0ci9xaU4lTH2PKz9V4hawOKm4NllgAq5fc+aEyLuo9EFNhl90o4nrVV4a8/hnTGLsDg3Wf3ySJB0dvUuSqAf4Lr1PgsJVqH99lESTfJsvLEscCZalPI/diKzEl6SvyvbKTsQ8Pv9gioS+yxlvd4FinzIyqj9Q7lClvF5+XAs2Gz6b8npetY95BKR/DcwT9XGkHGk3DqoHewTFmIJjJJFj2K247pTdOsVy3hTaZnqm1bKOdoXLH7TD2xa4mhy9OiEFNpeeAku+aHIrq0EI+YjowaVzHcnUQp83gZD2imgnF7fgIx/m38aQtTj4Nh5xhKUQWaVwJ5Mn49yFWhu8xZQc3Qa7A94Iyl4W95wg5GCRpdZP0xh4FuiaVG++cQHvwK7/fyygX2vJ7cXuLSlZPS0v6tpQJ64vD0aI+fXIvoKuWnnk310Cp1hlHhh3wmehxjvK3XAW/Bt0XRk9rJubqm/gSjQGytpsvZ4V4WICwAWam76ye+vXNEgtuMYKuZw2FTLgvbhCdwmz7bd5irG6IvAGYwRqAannjoLzg4pHsHMBIV5m0buC6Mp+pvyUIqTxaZe385Rtq+Vo+o1/eY2rGGKBVVRD46Uhm6bv6r5eVQ3Nul6+Q5gZDEOOPlnCF1Ud+7buAxlvA2gH8R77Qw+3viVcMUdX8+t3JgjsVeBSDh1x5u80CMheqoE7/8lpTps9YceSFqJsRZG8+QdX+HwQi4c/IfaoJwFM5iRMBahZo2l/0Lxm+G4+6BDdQMkSpWmgsiz32ZSj/Gn9KJSewAdsPtr/4xHvUHaXUQw9EfjFWL0dgARAdjEXBQeSJp5F+dWqPIrHb9USDmtRFtUAQwP42UGZy0xZ+YT+pheWr/Hvc5jOrUdPs90dndnrheEYY2aTopAst4b5EwQP51l0YI0TkiivzRXt4OVyupsKaI/PgesbiXBk329JxIkIqFzHpmtJtNqMgYJYij1SInaAUMjP5S7CmtBr2MdDBFUF5nIPfTswPn/YptlwgX+1CT9C3JX4hat55lYMJ9OGcfFVV5NPLwJE0VcwFJOyC1m2ks/nZ7wV4YLyabeGR5PwMEdC+jorbsgHACtj3SAdjEJbAY8u4TBzNybzuuMa2sr55D3G2R/YODkOctRJtC7OBB1oXL+Axi2Ty6k9BPR3JIm7rDFuB8k3SWNwc40tTW3EHG009KHJeHeo0zfjVBKV+PMZvfX/f+4UMDRVHRI4oD0Wbyz1Y5zXvDeSCXldVYicYN/hxpeoavHhp4NDzEba6/FW+kIo6eYro43IjVji1FPntqjnct7nYPqsXzhDlN81IbaF/2sxfMEe4aKPbqC6xhntBlJV4FWdEer/t/Lkchc/MBPpj17pjvKTrqK+rMuCVJ94NenE0IBDVYRUHUU7eCVLX26eNTvsRkoJwJl03yDLOMVWjY1Cro5hNNEsso1K3E6HhdZD5GU8z5k0Sy1z60vE6Uo3t62BerfFs6XEfPcF2uIKsS38E93AjX9bxk0MP1+XbSkf5VUklT+XkUDHsFS2kodPnNnmHNsO8MoX7XkKkpM/aRc8ZpuyG7vgXOT+ADANvMNNvDM0OwIfwo3A9wz9eonkpEE8xVkywuE56BIwvDA3rHkTsiTcctgL4/QWaz4vobOP+/kR+nExFOZjTbfJJfUBK+b75DR/ZLbwAAAA==" width="96" height="96"/></symbol>
 </svg>
 <div class="wrap">
-<h1>扫街宝</h1>
+<div class="hd"><h1>扫街宝</h1><button class="map-entry" id="dataBtn">数据</button></div>
 
 <div class="tabs">
   <div class="tab on" data-p="find">按街找店</div>
-  <div class="tab" data-p="data">数据</div>
+  <a class="tab maplink" id="mapEntry" href="/map.html">地图找店 ›</a>
 </div>
 
 <!-- 按街找店 -->
@@ -200,12 +208,12 @@ a{color:#6b5240}
       <select id="fc"><option value="all">全部分类</option></select><select id="fsort" title="排序"><option value="dist">默认排序</option><option value="dy">有抖音优先</option><option value="phone">有电话优先</option><option value="name">按店名</option></select><select id="fsc" class="hide"><option value="all">全部小类</option></select>
     </div>
     <div class="row filter-checks">
-      <label class="only-street"><input type="checkbox" id="fOnly"> 只看本街</label><label class="only-street" title="隐藏连锁/加盟店（现阶段暂不跟）"><input type="checkbox" id="fNoChain"> 隐藏连锁</label><label class="only-street" title="商场/购物中心里的专柜不是临街门店，勾上就不显示"><input type="checkbox" id="fNoMall" checked> 排除商场专柜</label><label class="only-street" title="默认不显示；勾上才把「人工导入」的店混进列表"><input type="checkbox" id="fShowImp"> 含人工导入</label><button class="btn-note" id="followFilter">只看待回访</button>
+      <label class="only-street"><input type="checkbox" id="fOnly"> 只看本街</label><label class="only-street" title="隐藏连锁/加盟店（现阶段暂不跟）"><input type="checkbox" id="fNoChain"> 隐藏连锁</label><label class="only-street" title="默认显示商场/购物中心里的店铺；勾上则隐藏"><input type="checkbox" id="fNoMall"> 排除商场专柜</label><label class="only-street" title="默认不显示；勾上才把「人工导入」的店混进列表"><input type="checkbox" id="fShowImp"> 含人工导入</label><button class="btn-note" id="followFilter">只看待回访</button>
     </div>
     </div>
 <div class="msg" id="fMsg" style="font-size:12px;color:#8a6f5c;margin:6px 0"></div>
     <input id="fkw" class="fkw" type="search" placeholder="搜店名 / 品类，如 美甲、烧烤、超市">
-<div class="msg" id="fCount" style="font-size:12px;color:#8a6f5c;margin:-2px 0 6px"></div>
+<div class="msg" id="fCount" style="display:none;font-size:12px;color:#8a6f5c;margin:-2px 0 6px"></div>
     <div class="hist" id="hist"></div>
     <div class="row" style="margin:4px 0 8px">
       <button class="btn-note" id="impToggle">＋ 人工导入</button>
@@ -260,6 +268,8 @@ ${l.stack}`)}else c=o?.stack??"";let f=this.url.toString().length;return o?.name
 // 内置已核好的门店：[店名,地址,抖音,团购,美团,分级,电话,证据链接]
 var PRESET=[["喜家德虾仁水饺(黄岛青医附院正合汇店)","山东省青岛市黄岛区长江路街道五台山路1268号正合汇生活广场一楼(青医附院门诊对面)","有","有","","重点跑","",""],["悦港海鲜·青岛菜·海肠捞饭(五台山路店)","山东省青岛市黄岛区长江路街道万科新都会五台山路1416号","有","","","重点跑","0532-86762799",""],["长新家和宴·34年青岛老菜·手作水饺(五台山路店)","山东省青岛市黄岛区长江路街道五台山路662号(近高科技创业中心)","","","有","可以跑","",""],["都源家宴小厨·小船海鲜·鲅鱼汤饺(三美云街店)","山东省青岛市黄岛区长江路街道香江瑞城78-16号商铺","有","有","有","重点跑","0532-86895252",""],["吕氏疙瘩汤·胶东小海鲜(西海岸江山南路店)","山东省青岛市黄岛区长江路街道江山南路506号(汉庭酒店对面)","有","有","","重点跑","",""],["半天妖青花椒烤鱼(维客运海城店)","山东省青岛市黄岛区长江路街道香江路127号维客运海城购物中心F4","有","","","重点跑","",""],["RICO莱可墨西哥西餐厅(保税区店)","山东省青岛市黄岛区寿峰支路6号闯创驿(兰溪路)","","","有","可以跑","13361287808",""],["半天妖青花椒烤鱼(黄岛正合汇店)","山东省青岛市黄岛区长江路街道五台山路1268号3层302号","有","","","重点跑","",""],["李连贵熏肉大饼(太行山路分店)","山东省青岛市黄岛区长江路街道太行山路525号","","","","不建议","0532-66822112",""],["博山酱猪头肉","山东省青岛市黄岛区长江路街道大旭山路","","","","不建议","",""],["丰禾市集(保税区店)","山东省青岛市黄岛区长江路街道漩湾路66号","有","","","重点跑","",""],["彤德莱火锅(香江路店)","山东省青岛市黄岛区长江路街道香江路","有","","","重点跑","18866233515",""],["东门龙虾·青岛菜(保税区店)","山东省青岛市黄岛区长江路街道太行山一支路76号附近","有","","有","重点跑","",""],["泥锅小黄牛(黄岛店)","山东省青岛市黄岛区长江路街道太行山路551号中泰兴业产业园","有","有","","重点跑","17667638278",""],["三旺成辣子鸡(钱塘江路店)","山东省青岛市黄岛区长江路街道钱塘江路市场中段路西","","","","不建议","15964250016",""],["丽博源成一锅羊蝎子","山东省青岛市黄岛区长江路街道钱塘江支路23号1单元101户","","","","未核","",""],["野火大油边","山东省青岛市黄岛区长江路街道五台山路609号","","","","不建议","",""],["要麻川小馆(太行山路店)","山东省青岛市黄岛区长江路街道太行山路549号1003户","","","有","可以跑","19819991166",""],["必胜客(香江路店)","山东省青岛市黄岛区长江路街道香江路127号维客运海城购物中心F1","有","","","重点跑","",""],["渝井巷重庆老火锅(青岛西海岸店)","山东省青岛市黄岛区长江路街道太行山路272号附近","","","","不建议","",""],["佳二妞烤骨头·小串(五台山路店)","山东省青岛市黄岛区长江路街道五台山路贵信花园106号","有","","","重点跑","53258723366",""],["麦当劳(五台山路店)","山东省青岛市黄岛区长江路街道五台山路1268号","有","","有","重点跑","0532-86722369",""],["刘一碗羊汤行家(青岛五台山路店)","山东省青岛市黄岛区长江路街道五台山路1442、1444号","有","","","重点跑","18724771055",""]];
 var $=function(id){return document.getElementById(id)};
+var SHARECODE=new URLSearchParams(location.search).get('sharecode')||'';
+function api(p){var u=p;if(SHARECODE)u+=(u.indexOf('?')>=0?'&':'?')+'sharecode='+encodeURIComponent(SHARECODE);return u}
 function catShort(c){var p=String(c||'').split(/[:：]/);return (p[p.length-1]||'').trim()||c}
 function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
 // 已去标记：云端共享池，所有人互相可见（按店名全局去重）
@@ -286,7 +296,7 @@ function q(p){
     return null;
   });
 }
-var GONE={}, ADDR_FIX={}, CAT_FIX={}, FOLLOWS={};
+var GONE={}, CLOSED={}, ADDR_FIX={}, CAT_FIX={}, FOLLOWS={};
 // 备注 / ABC等级 / 门头照 / 跟进：云端共享，所有推广员互相可见
 var NOTES={}, GRADES={}, HASPHOTO={}, PHOTO_DATA={}, THUMBS={};
 // 照片压成 96px 方形缩略图，给卡片圆头像用；done 回调用于统一刷新
@@ -311,6 +321,7 @@ var IMPORTED=[], IMP_LOC=null, ONLY_FOLLOW=false;
 var FILLER='';
 try{FILLER=localStorage.getItem('zhaodian_filler')||''}catch(e){}
 function isGone(n){return !!GONE[n]}
+function isClosed(n){return !!CLOSED[n]}
 // 按日期查当天所有标记记录（各云端表都有 created_at）
 function loadMarks(){
   var d=$('markDate').value;
@@ -378,6 +389,35 @@ function loadCache(){
   }catch(e){return null}
 }
 // 从云端拉取「已去标记」+「地址修正」
+var SENT={};
+function loadSent(){
+  if(!CLOUD_OK)return;
+  q(CLOUD.database.from('store_pipeline').select('store_name').limit(2000)).then(function(res){
+    if(!res||res.error)return;
+    (res.data||[]).forEach(function(r){ if(r&&r.store_name)SENT[r.store_name]=1; });
+    try{ if(typeof renderFind==='function')renderFind(); }catch(e){}
+  });
+}
+function pushStore(r){
+  var rec={store_name:r.name,address:r.address||'',phone:r.phone||'',cat:r.cat||'',
+    lng:String(r.lng||''),lat:String(r.lat||''),status:'想谈',from_tool:'找店',
+    updated_at:new Date().toISOString()};
+  return q(CLOUD.database.from('store_pipeline').upsert(rec,{onConflict:'store_name'})).then(function(res){
+    if(res&&res.error)return false;
+    SENT[r.name]=1; return true;
+  },function(){ return false; });
+}
+function sendRow(n){
+  if(!CLOUD_OK){ $('fMsg').textContent='云端没连上，送不了'; return; }
+  if(SENT[n]){ $('fMsg').textContent='这家已经送过了'; return; }
+  var r=(typeof FOUND!=='undefined'?FOUND:[]).filter(function(x){return x.name===n})[0];
+  if(!r){ $('fMsg').textContent='没找到这家店，刷新一下'; return; }
+  $('fMsg').textContent='正在送…';
+  pushStore(r).then(function(ok){
+    try{ renderFind(); }catch(e){}
+    $('fMsg').textContent=ok?('已送去记路：'+n):'送失败，重试一次';
+  });
+}
 function loadCloud(){
   if(!CLOUD_OK)return Promise.resolve(false);
   IMPORTED=[];
@@ -386,6 +426,12 @@ function loadCloud(){
       if(res.error)return;
       var c={};(res.data||[]).forEach(function(r){c[r.store_name]=1});
       Object.keys(c).forEach(function(k){ if(!GONE[k]) GONE[k]=1; });
+    }).catch(function(){}),
+    CLOUD.database.from('store_closed').select('store_name').limit(1000).then(function(res){
+      if(res.error)return;
+      var c={};(res.data||[]).forEach(function(r){c[r.store_name]=1});
+      Object.keys(c).forEach(function(k){ if(!CLOSED[k]) CLOSED[k]=1; });
+      renderFind();
     }).catch(function(){}),
     CLOUD.database.from('store_address_fixes').select('store_name,address').limit(1000).then(function(res){
       if(res.error)return;
@@ -477,7 +523,7 @@ function locateImport(){
     var lat=String(g.lat),lng=String(g.lng);
     IMP_LOC={lng:lng,lat:lat};
     $('fMsg').textContent='已定位 '+lat+','+lng+'，正在查地址…';
-    fetch('/api/locate?lng='+encodeURIComponent(lng)+'&lat='+encodeURIComponent(lat))
+    fetch(api('/api/locate?lng='+encodeURIComponent(lng)+'&lat='+encodeURIComponent(lat)))
       .then(function(r){return r.json()}).catch(function(){return {ok:false}})
       .then(function(d){
         if(d&&d.ok&&d.area){
@@ -717,6 +763,22 @@ function toggleGone(n){
     CLOUD.database.from('store_marks').insert({store_name:n,marked_by:'推广员'}).then(function(res){
       if(res&&res.error){delete GONE[n];renderFind()}
     }).catch(function(){delete GONE[n];renderFind()});
+  }
+}
+// 标关门 / 取消（云端 store_closed，结构同 store_marks）
+function toggleClosed(n){
+  var was=!!CLOSED[n];
+  if(was)delete CLOSED[n];else CLOSED[n]=1;
+  renderFind();
+  if(!CLOUD_OK)return;
+  if(was){
+    q(CLOUD.database.from('store_closed').delete().eq('store_name',n)).then(function(res){
+      if(!res||res.error){CLOSED[n]=1;renderFind();}
+    });
+  }else{
+    q(CLOUD.database.from('store_closed').insert({store_name:n,marked_by:'推广员'})).then(function(res){
+      if(!res||res.error){delete CLOSED[n];renderFind();}
+    });
   }
 }
 // 细分业态（与后端 CAT_KEYWORDS 同规则），按大类分组
@@ -981,6 +1043,7 @@ function renderFind(){
   }
   $('fList').innerHTML=list.length?list.map(function(r){
     var gone=isGone(r.name);
+    var closed=isClosed(r.name);
     var fixed=ADDR_FIX[r.name]?'<span class="addr-fixed-tag">地址已改</span>'
       :(r.addr_rough?'<span class="addr-rough-tag">仅街道·需现场确认</span>':'')
       +(r.addr_offstreet?'<span class="addr-off-tag">不在本街道</span>':'');
@@ -993,21 +1056,24 @@ function renderFind(){
     var nextHtml=(fst==='待回访'&&fw.due_date)?'<div class="next-box"><div class="nk">下一步 · '+esc(fw.filler||'推广员')+'</div><div class="nv">'+esc(fw.due_date)+' 回访</div></div>':'';
     var photoHtml=(HASPHOTO[r.name]&&PHOTO_DATA[r.name])?'<img class="photo-thumb" data-p="'+esc(r.name)+'" src="'+PHOTO_DATA[r.name]+'" alt="门头照">':'';
     var goneTag=gone?'<span class="st-badge st-todo">已成功</span>':'';
+    var closedTag=closed?'<span class="st-badge st-closed">已关门</span>':'';
     // 高频动作外露；修改/删除类收进右上角 ⋮ 底部弹层
     var acts='<button class="call btn-follow" data-f="'+esc(r.name)+'">跟进</button>';
     if(!HASPHOTO[r.name])acts+='<button class="act btn-photo" data-photo="'+esc(r.name)+'">'+IC_CAM+'拍照</button>';
     if(r.address||(r.lng&&r.lat))acts+='<button class="act btn-map" data-mn="'+esc(r.name)+'" data-ma="'+esc(r.address||'')+'" data-lng="'+esc(r.lng||'')+'" data-lat="'+esc(r.lat||'')+'">'+IC_PIN+'导航</button>';
     if(r.phone)acts+='<a class="act btn-call" href="tel:'+esc(r.phone)+'" data-call="'+esc(r.name)+'">'+IC_TEL+'拨号</a>';
     if(r.imported&&!(r.lng&&r.lat))acts+='<button class="act btn-loc" data-loc="'+esc(r.name)+'">'+IC_PIN+'定位</button>';
+    if(SENT[r.name])acts+='<button class="act btn-send" data-s="'+esc(r.name)+'" disabled>已送</button>';
+    else acts+='<button class="act btn-send" data-s="'+esc(r.name)+'">送记路</button>';
     var tagsHtml=(r.cat?'<span class="cat-tag">'+esc(catShort(r.cat))+'</span>':'')+(r.tier==='near'?'<span class="cat-tag near-tag">邻近路段</span>':'')+(r.chain?'<span class="cat-tag chain-tag" title="'+esc(r.chain_reason||'连锁/加盟')+'">连锁</span>':'')+(CAT_FIX[r.name]?'<span class="addr-fixed-tag">分类已改</span>':'')+sg(r);
     var avaHtml=(PHOTO_DATA[r.name]||THUMBS[r.name])
       ?'<div class="ava"><img class="ava-img" data-p="'+esc(r.name)+'" src="'+esc(PHOTO_DATA[r.name]||THUMBS[r.name])+'" alt="门头照"></div>'
       :'<div class="ava">'+esc((r.name||'?').charAt(0))+'</div>';
-    return '<div class="card'+(gone?' gone':'')+'" data-k="'+esc(r.name)+'">'+
+    return '<div class="card'+(gone?' gone':'')+(closed?' closed':'')+'" data-k="'+esc(r.name)+'">'+
       '<div class="card-top">'+
         avaHtml+
         '<div class="card-mid">'+
-          '<div class="nmline"><span class="nm">'+esc(r.name)+'</span>'+stBadge+goneTag+'</div>'+
+          '<div class="nmline"><span class="nm">'+esc(r.name)+'</span>'+stBadge+goneTag+closedTag+'</div>'+
           '<div class="meta">'+esc(r.address||'暂无地址')+(r.phone?' · '+esc(r.phone):'')+fixed+
           ((MY_POS&&r.lng&&r.lat)?(' <span class="dist">· 距'+fmtDist(distM(MY_POS,{lat:parseFloat(r.lat),lng:parseFloat(r.lng)}))+'</span>'):'')+'</div>'+
           (tagsHtml?'<div class="tags">'+tagsHtml+'</div>':'')+
@@ -1046,6 +1112,9 @@ function renderFind(){
   $('fList').querySelectorAll('.btn-call').forEach(function(a){
     a.addEventListener('click',function(){ PENDING_CALL=a.dataset.call; setTimeout(function(){ if(PENDING_CALL) dialQuick(PENDING_CALL); },1500); });
   });
+  $('fList').querySelectorAll('.btn-send').forEach(function(b){
+    b.onclick=function(){ if(!b.disabled) sendRow(b.dataset.s); };
+  });
   $('fList').querySelectorAll('.btn-follow').forEach(function(b){
     b.onclick=function(){ cycleFollow(b.dataset.f) };
   });
@@ -1066,7 +1135,7 @@ function locateRow(name){
     var g=wgs84ToGcj02(p.coords.longitude,p.coords.latitude);
     var lat=String(g.lat), lng=String(g.lng);
     $('fMsg').textContent='已定位 '+lat+','+lng+'，正在查地址…';
-    fetch('/api/locate?lng='+encodeURIComponent(lng)+'&lat='+encodeURIComponent(lat))
+    fetch(api('/api/locate?lng='+encodeURIComponent(lng)+'&lat='+encodeURIComponent(lat)))
       .then(function(r){return r.json()}).catch(function(){return {ok:false}})
       .then(function(d){
         var row=FOUND.filter(function(x){return x.name===name})[0];
@@ -1110,7 +1179,7 @@ function openMap(name, addr, pos, forcePanel){
   sheet.innerHTML='<div class="map-mask"></div><div class="map-panel"><div class="empty">定位中…</div></div>';
   document.body.appendChild(sheet);
   sheet.querySelector('.map-mask').onclick=function(){sheet.remove()};
-  fetch('/api/geocode?addr='+encodeURIComponent(addr||kw)+'&kw='+encodeURIComponent(kw))
+  fetch(api('/api/geocode?addr='+encodeURIComponent(addr||kw)+'&kw='+encodeURIComponent(kw)))
     .then(function(r){return r.json()}).catch(function(){return {ok:false}})
     .then(function(g){
       sheet.remove();
@@ -1305,7 +1374,7 @@ function fmtAgo(ts){
 function isStrict(){var e=document.getElementById('fStrict');return !!(e&&e.checked)}
 
 function loadHist(){
-  fetch('/api/scans').then(function(r){return r.json()}).then(function(d){
+  fetch(api('/api/scans')).then(function(r){return r.json()}).then(function(d){
     if(!d.ok||!d.items||!d.items.length){$('hist').innerHTML='';return}
     $('hist').innerHTML=d.items.slice(0,12).map(function(it){
       var on=(it.kw===($('fq').value||'').trim())?' on':'';
@@ -1317,7 +1386,7 @@ function loadHist(){
   }).catch(function(){});
 }
 function openScan(kw){
-  fetch('/api/scans?kw='+encodeURIComponent(kw)+'&strict='+(isStrict()?1:0)).then(function(r){return r.json()}).then(function(d){
+  fetch(api('/api/scans?kw='+encodeURIComponent(kw)+'&strict='+(isStrict()?1:0))).then(function(r){return r.json()}).then(function(d){
     if(!d.ok){$('fMsg').textContent=d.error||'载入失败';return}
     $('fq').value=kw;
     FOUND=d.rows||[]; LAST_TOTAL=d.total||FOUND.length;
@@ -1335,7 +1404,7 @@ function loadMore(){
   LOADING_MORE=true;
   var tries=0, added=0;
   function step(){
-    return fetch('/api/area/more?kw='+encodeURIComponent(area)+'&offset='+FOUND.length+'&limit=20'+'&strict='+(isStrict()?1:0))
+    return fetch(api('/api/area/more?kw='+encodeURIComponent(area)+'&offset='+FOUND.length+'&limit=20'+'&strict='+(isStrict()?1:0)))
       .then(function(r){return r.json()})
       .then(function(d){
         if(!d.ok||!d.rows||!d.rows.length)return 'done';
@@ -1372,7 +1441,7 @@ function dig(){
   $('fMsg').textContent='后台挖店 + 逐家查抖音中，别关页面…';
   var _t0=Date.now();
   window.__digTimer=setInterval(function(){
-    fetch('/api/area/progress?kw='+encodeURIComponent($('fq').value)).then(function(r){return r.json()}).then(function(d){
+    fetch(api('/api/area/progress?kw='+encodeURIComponent($('fq').value))).then(function(r){return r.json()}).then(function(d){
       if(!d||!d.total||!DIGGING)return;
       if(String(d.area||'')!==String(document.getElementById('fq').value||''))return;
       $('fMsg').textContent='正在核抖音：已核 '+d.done+' / '+d.total+' 家，已等 '+Math.round((Date.now()-_t0)/1000)+' 秒…';
@@ -1380,6 +1449,7 @@ function dig(){
   }, 1200);
   $('fList').innerHTML='<div class="empty">挖店中…</div>';
   var sc=new URLSearchParams(location.search).get('sharecode')||'';
+  (function(){var m=document.getElementById('mapEntry');if(m&&sc)m.href+=(m.href.indexOf('?')>=0?'&':'?')+'sharecode='+encodeURIComponent(sc)})();
   var url='/api/area?kw='+encodeURIComponent(area)+(type?'&type='+encodeURIComponent(type):'')+(sc?'&sharecode='+encodeURIComponent(sc):'')+(isStrict()?'&strict=1':'');
   var ctrl=(typeof AbortController!=='undefined')?new AbortController():null;
   var timer=setTimeout(function(){if(ctrl)ctrl.abort()},120000);  // 2 分钟超时
@@ -1406,6 +1476,7 @@ function dig(){
       $('fList').innerHTML='<div class="empty">'+empty+'</div>';
     }
     loadCloud();   // 云端标记/导入店拿到后再刷新一次
+    if(typeof loadSent==='function')loadSent();
     loadHist();
   }).catch(function(e){
     done();
@@ -1441,12 +1512,14 @@ function exportCsv(rows,name){
 $('expBtn').onclick=function(){var rows=[['店名','分类','地址','抖音','团购','美团点评','系统分级','电话','来源','是否成功','成功希望(ABC)','评级人','备注','备注填写人','门头照']];FOUND.forEach(function(r){var g=GRADES[r.name]||{},nt=NOTES[r.name]||{};rows.push([r.name,r.cat||'',r.address,r.dy?'有':'',r.group?'有':'',r.mt?'有':'',r.rank,r.phone,r.source,isGone(r.name)?'成功':'',g.grade||'',g.filler||'',nt.note||'',nt.filler||'',(HASPHOTO[r.name]?'有':'')])});exportCsv(rows,'扫街宝_'+(($('fq')&&$('fq').value)||'门店')+'_'+new Date().toLocaleDateString('sv-SE')+'.csv')};
 $('markDate').value=new Date().toLocaleDateString('sv-SE');
 $('markBtn').onclick=loadMarks;
-document.querySelectorAll('.tab').forEach(function(t){t.onclick=function(){
-  document.querySelectorAll('.tab').forEach(function(x){x.classList.remove('on')});
-  t.classList.add('on');
-  document.querySelectorAll('.panel').forEach(function(p){p.classList.add('hide')});
-  $('p-'+t.dataset.p).classList.remove('hide');
-}});
+function showPanel(p){
+  document.querySelectorAll('.tab[data-p]').forEach(function(x){x.classList.toggle('on',x.dataset.p===p)});
+  $('dataBtn').classList.toggle('on',p==='data');
+  document.querySelectorAll('.panel').forEach(function(q){q.classList.add('hide')});
+  $('p-'+p).classList.remove('hide');
+}
+document.querySelectorAll('.tab[data-p]').forEach(function(t){t.onclick=function(){showPanel(t.dataset.p)}});
+$('dataBtn').onclick=function(){showPanel('data')};
 // 启动时恢复上次挖店结果（刷新不丢）
 var _cached=loadCache();
 if(_cached){
@@ -1469,7 +1542,7 @@ function syncFilterView(){
   var nc=!!(document.getElementById('fNoChain')&&document.getElementById('fNoChain').checked);
   var nm=!!(document.getElementById('fNoMall')&&document.getElementById('fNoMall').checked);
   var qs='kw='+encodeURIComponent(area)+'&cat='+encodeURIComponent(cat)+'&only='+(only?1:0)+'&nochain='+(nc?1:0)+'&nomall='+(nm?1:0);
-  fetch('/api/area/view?'+qs).then(function(r){return r.json()}).then(function(d){
+  fetch(api('/api/area/view?'+qs)).then(function(r){return r.json()}).then(function(d){
     if(!d.ok||!d.rows)return;
     var keep=(document.getElementById('fShowImp')&&document.getElementById('fShowImp').checked)?FOUND.filter(function(x){return x.imported}):[];
     var _street=Math.max(STREET_TOTAL||0,(typeof LAST_TOTAL==='number'?LAST_TOTAL:0),FOUND.length);
@@ -1539,6 +1612,7 @@ function openMore(name){
   document.getElementById('sName').textContent=name;
   document.getElementById('sAddr').textContent=(r.address||'暂无地址')+(r.phone?' · '+r.phone:'');
   var gone=isGone(name);
+  var closed=isClosed(name);
   var h='<div class="sec">修改</div>';
   h+='<div class="mi" data-x="addr">'+IC_PEN+'改地址</div>';
   h+='<div class="mi" data-x="cat"><svg viewBox="0 0 24 24"><path d="M20 12l-8.5 8.5a2 2 0 0 1-3 0L3 15V5h10l7 7z"/><circle cx="7.5" cy="9.5" r="1.3"/></svg>改分类</div>';
@@ -1547,6 +1621,7 @@ function openMore(name){
   if(r.chain&&r.chain_reason==='手动标记')h+='<div class="mi" data-x="chain-rm"><svg viewBox="0 0 24 24"><path d="M9 12a4 4 0 0 1 4-4h4M15 12a4 4 0 0 1-4 4H7"/><rect x="3" y="9" width="6" height="6" rx="2"/><rect x="15" y="9" width="6" height="6" rx="2"/></svg>取消连锁</div>';
   else if(!r.chain)h+='<div class="mi" data-x="chain-add"><svg viewBox="0 0 24 24"><path d="M9 12a4 4 0 0 1 4-4h4M15 12a4 4 0 0 1-4 4H7"/><rect x="3" y="9" width="6" height="6" rx="2"/><rect x="15" y="9" width="6" height="6" rx="2"/></svg>标连锁</div>';
   h+='<div class="mi" data-x="gone"><svg viewBox="0 0 24 24"><path d="M20 6L9 17l-5-5"/></svg>'+(gone?'取消成功':'标成功')+'</div>';
+  h+='<div class="mi" data-x="closed"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M6 6l12 12"/></svg>'+(closed?'取消关门':'标关门')+'</div>';
   var g=GRADES[name]&&GRADES[name].grade;
   h+='<div class="sec">等级'+(g?' · '+esc(g)+'（'+esc(GRADES[name].filler||'推广员')+'评）':'')+'</div>';
   h+='<div style="display:flex;gap:8px;padding:2px 0 4px">';
@@ -1569,6 +1644,7 @@ else if(x==='photo'){var pb=cardOf(name).querySelector('.btn-photo'); if(pb)onPh
       else if(x==='chain-add')toggleChain(name,'add');
       else if(x==='chain-rm')toggleChain(name,'remove');
       else if(x==='gone')toggleGone(name);
+      else if(x==='closed')toggleClosed(name);
       else if(x==='del-photo')confirmAction('删除门头照？',function(){delPhoto(name)});
       else if(x==='del-import')confirmAction('删除导入记录？',function(){delImported(name)});
     };
@@ -1581,7 +1657,7 @@ else if(x==='photo'){var pb=cardOf(name).querySelector('.btn-photo'); if(pb)onPh
 }
 </script>
 
-<script>if(typeof initCloud==='function'){if(initCloud()&&typeof loadCloud==='function'){try{loadCloud()}catch(e){}}}</script>
+<script>if(typeof initCloud==='function'){if(initCloud()&&typeof loadCloud==='function'){try{loadCloud()}catch(e){} if(typeof loadSent==='function'){try{loadSent()}catch(e){}}}}</script>
 </body>
 </html>
 

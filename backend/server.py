@@ -1145,6 +1145,51 @@ class H(BaseHTTPRequestHandler):
                 self._send(200, {"ok": False, "error": ("调用失败:" + str(e))[:120]})
             return
 
+        if u.path == "/api/nearby":
+            # 扫周边：以经纬度为中心拿附近店铺，Key 只留服务端。给独立地图页 map.html 用。
+            p = urllib.parse.parse_qs(u.query)
+            try:
+                lat = float((p.get("lat") or [""])[0])
+                lng = float((p.get("lng") or [""])[0])
+            except Exception:
+                self._send(400, {"ok": False, "error": "坐标无效"})
+                return
+            radius = int((p.get("radius") or ["1500"])[0] or 1500)
+            kw = (p.get("kw") or [""])[0].strip()
+            cfg = load_cfg()
+            keys = _tencent_keys(cfg)
+            if not poi_tencent or not keys:
+                self._send(200, {"ok": False, "error": "NO_MAP_KEY"})
+                return
+            try:
+                if kw:
+                    rows = poi_tencent.nearby(kw, lat, lng, keys[0], radius=radius, pages=3)
+                else:
+                    # 空关键词一次只能拿40条且多是景点/小区/诊所，店铺漏太多。
+                    # 改成按业态分类扫，去重后按距离排序，把周边门店捞全。
+                    seen = set()
+                    rows = []
+                    for _k in ("美食", "小吃", "超市", "便利店", "药店", "水果", "早餐",
+                               "奶茶", "咖啡", "理发", "服装", "酒店", "烧烤", "洗衣",
+                               "女装", "鞋包", "美妆", "珠宝", "数码", "母婴", "宠物",
+                               "茶叶", "烟酒", "五金", "花店", "洗车"):
+                        for _r in poi_tencent.nearby(_k, lat, lng, keys[0], radius=radius, pages=3):
+                            _key = (_r.get("name"), _r.get("address"))
+                            if _key in seen:
+                                continue
+                            seen.add(_key)
+                            rows.append(_r)
+                    rows.sort(key=lambda r: float(r.get("dist") or 9e9))
+                if poi_tencent and poi_tencent.is_shop:
+                    import re as _re
+                    _MALL = _re.compile(r"购物中心|广场|商厦|百货|购物城|F\d|\d+层|专柜")
+                    rows = [r for r in rows if poi_tencent.is_shop(r.get("cat", ""), r.get("name", ""))
+                            or _MALL.search(r.get("address", "") or "")]
+                self._send(200, {"ok": True, "rows": rows[:200]})
+            except Exception as e:
+                self._send(200, {"ok": False, "error": ("扫周边失败:" + str(e))[:120]})
+            return
+
         if u.path == "/api/scans":
             qs = urllib.parse.parse_qs(u.query)
             kw = (qs.get("kw") or [""])[0].strip()
@@ -1333,6 +1378,37 @@ class H(BaseHTTPRequestHandler):
                 self._send(200, {"ok": False, "error": str(e)[:80]})
             return
 
+        if u.path == "/api/signal":
+            # 单店信号：给地图详情卡用。只跑信号池（头条+百度），不查 DataXAPI/豆包，复用 24h 信号缓存。
+            p = urllib.parse.parse_qs(u.query)
+            name = (p.get("name") or [""])[0].strip()
+            street = (p.get("street") or [""])[0].strip()
+            cfg = load_cfg()
+            city = (p.get("city") or [cfg.get("city", "青岛")])[0].strip()
+            strict = (p.get("strict") or [""])[0].strip() in ("1", "true", "yes")
+            if not name:
+                self._send(400, {"ok": False, "error": "缺店名"})
+                return
+            try:
+                cache = _sigc_load()
+                now = time.time()
+                ck = "%s|%s|%s|%s" % (name, street, city, "s" if strict else "a")
+                hit = cache.get(ck)
+                if hit and now - float(hit.get("ts") or 0) < SIG_CACHE_TTL:
+                    r = hit.get("r") or {}
+                else:
+                    r = _signal_one({"name": name, "address": "", "phone": "", "cat": ""}, street, city, strict=strict)
+                    cache[ck] = {"ts": time.time(), "r": r}
+                    _sigc_save(cache)
+                self._send(200, {"ok": True, "name": name,
+                                 "dy": bool(r.get("dy")), "group": bool(r.get("group")),
+                                 "mt": bool(r.get("mt")), "rank": r.get("rank", ""),
+                                 "degraded": bool(r.get("degraded")),
+                                 "evidence": r.get("evidence", [])[:3]})
+            except Exception as e:
+                self._send(200, {"ok": False, "error": ("查信号失败:" + str(e))[:120]})
+            return
+
         if u.path == "/api/quota":
             try:
                 q = dl.quota() if dl else {"used": 0, "limit": getattr(dl, "MONTHLY_LIMIT", 3000), "month": ""}
@@ -1422,8 +1498,30 @@ class H(BaseHTTPRequestHandler):
                 self._send(200, {"ok": False, "error": "缺地址"})
                 return
             try:
-                loc = geocode(addr, city)
-                lng, lat = loc.split(",")[0], loc.split(",")[1]
+                cfg = load_cfg()
+                if (cfg.get("amap_key") or "").strip():
+                    loc = geocode(addr, city)
+                    lng, lat = loc.split(",")[0], loc.split(",")[1]
+                else:
+                    # 没配高德 Key 时用腾讯兜底（map.html 手动地址定位要用）
+                    tkeys = _tencent_keys(cfg)
+                    if not poi_tencent or not tkeys:
+                        self._send(200, {"ok": False, "error": "NO_MAP_KEY"})
+                        return
+                    # 主 Key 的地理编码额度可能用完，逐个试备用 Key
+                    # 纯路名容易被匹配到外地城市，带上 city 前缀再解析
+                    geo_addr = addr if (city and city in addr) else (city + "市" + addr if city else addr)
+                    last_err = None
+                    for _k in tkeys:
+                        try:
+                            lat, lng, _ = poi_tencent.geocode(geo_addr, city, _k)
+                            lat, lng = str(lat), str(lng)
+                            last_err = None
+                            break
+                        except Exception as _e:
+                            last_err = _e
+                    if last_err is not None:
+                        raise RuntimeError(str(last_err))
                 self._send(200, {"ok": True, "lng": lng, "lat": lat})
             except RuntimeError as e:
                 self._send(200, {"ok": False, "error": str(e)})
@@ -1431,9 +1529,24 @@ class H(BaseHTTPRequestHandler):
                 self._send(200, {"ok": False, "error": ("编码失败:" + str(e))[:120]})
             return
 
-        if u.path in ("/", "/index.html"):
+        if u.path == "/cloud-sdk.js":
             try:
-                with open(os.path.join(BASE, "index.html"), "rb") as f:
+                with open(os.path.join(BASE, "cloud-sdk.js"), "rb") as f:
+                    body = f.read()
+                self.send_response(200)
+                self.send_header("Content-Type", "application/javascript; charset=utf-8")
+                self.send_header("Cache-Control", "no-cache, no-store, must-revalidate")
+                self.send_header("Content-Length", str(len(body)))
+                self.end_headers()
+                self.wfile.write(body)
+            except Exception:
+                self._send(404, {"error": "no sdk"})
+            return
+
+        if u.path in ("/", "/index.html", "/map.html"):
+            name = "map.html" if u.path == "/map.html" else "index.html"
+            try:
+                with open(os.path.join(BASE, name), "rb") as f:
                     body = f.read()
                 self.send_response(200)
                 self.send_header("Content-Type", "text/html; charset=utf-8")
@@ -1443,7 +1556,7 @@ class H(BaseHTTPRequestHandler):
                 self.end_headers()
                 self.wfile.write(body)
             except Exception:
-                self._send(404, {"error": "no index"})
+                self._send(404, {"error": "no page"})
             return
 
         self._send(404, {"error": "not found"})

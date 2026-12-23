@@ -1,0 +1,569 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>找店 · 地图</title>
+<script src="https://map.qq.com/api/gljs?v=1.exp&key=U2UBZ-HCM6Z-AZKXR-7IY2Q-NPQM2-E5BB3"></script>
+<style>
+  :root{--bg:#f6f3ef;--card:#fff;--ink:#2b2621;--sub:#8a8178;--line:#e8e1d8;--accent:#7a5c3e;--ok:#4a7c59;--warn:#b5673c}
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;height:100%;font-family:-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;color:var(--ink);background:var(--bg)}
+  #map{position:absolute;inset:0;z-index:0;background:var(--bg)}
+  .top{position:absolute;top:0;left:0;right:0;z-index:10;padding:10px 12px;background:linear-gradient(#f6f3ef 72%,transparent);display:flex;gap:8px;align-items:center}
+  .brand{font-weight:700;font-size:15px;white-space:nowrap}
+  .spacer{flex:1}
+  .btn{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:20px;padding:8px 14px;font-size:13px;cursor:pointer;box-shadow:0 1px 4px rgba(0,0,0,.06)}
+  .btn:active{transform:scale(.97)}
+  .btn.pri{background:var(--accent);color:#fff;border-color:var(--accent)}
+  .locbtn{position:absolute;left:12px;z-index:10;width:50px;height:50px;border-radius:50%;border:1px solid var(--line);background:var(--card);color:var(--accent);display:flex;align-items:center;justify-content:center;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.12)}
+  .locbtn:active{transform:scale(.94)}
+  #btnHere{top:152px}
+  #btnZoomIn{top:210px}
+  #btnZoomOut{top:268px}
+  .scanbar{position:absolute;top:102px;left:12px;right:12px;z-index:10;display:flex;gap:8px;align-items:center}
+  .scanbar .radlab{font-size:12px;color:var(--sub)}
+  .seg{display:flex;background:var(--card);border:1px solid var(--line);border-radius:18px;overflow:hidden}
+  .seg button{border:0;background:none;padding:7px 13px;font-size:12px;color:var(--sub);cursor:pointer}
+  .seg button.on{background:var(--accent);color:#fff}
+  .scanbar .spacer{flex:1}
+  .scanbar .btn{padding:8px 16px}
+  .tmap-zoom-control{display:none!important}
+  .searchbar{position:absolute;top:56px;left:12px;right:12px;z-index:10;display:flex;gap:8px}
+  .searchbar input{flex:1;border:1px solid var(--line);border-radius:20px;padding:10px 16px;font-size:14px;background:var(--card);outline:none}
+  .hint{position:absolute;left:12px;bottom:60px;z-index:5;font-size:11px;color:var(--sub);background:rgba(255,255,255,.85);padding:5px 9px;border-radius:8px;max-width:70%}
+  .panel{position:absolute;left:0;right:0;bottom:0;z-index:10;background:var(--card);border-radius:18px 18px 0 0;box-shadow:0 -4px 20px rgba(0,0,0,.1);max-height:52vh;display:flex;flex-direction:column}
+  .panel.hide{display:none}
+  .pill{position:absolute;left:50%;bottom:16px;transform:translateX(-50%);z-index:11;border:1px solid var(--line);background:var(--card);border-radius:22px;padding:9px 16px;font-size:13px;color:var(--ink);box-shadow:0 2px 10px rgba(0,0,0,.12);cursor:pointer;white-space:nowrap}
+  .pill.hide{display:none}
+  .ph .x{margin-left:8px;border:0;background:none;color:var(--sub);font-size:12px;font-weight:400;cursor:pointer;padding:0}
+  .card{position:absolute;left:10px;right:10px;bottom:12px;z-index:12;background:var(--card);border-radius:16px;box-shadow:0 4px 24px rgba(0,0,0,.18);padding:14px 16px;display:none}
+  .card.show{display:block}
+  .card .cname{font-weight:700;font-size:15px;padding-right:22px}
+  .card .cad{font-size:12px;color:var(--sub);margin-top:4px;line-height:1.5}
+  .card .crow{font-size:12px;color:var(--sub);margin-top:4px}
+  .card .cdetail{display:none;margin-top:8px;border-top:1px dashed var(--line);padding-top:8px;font-size:12px;color:var(--sub);line-height:1.7}
+  .card .cdetail.show{display:block}
+  .card .cbtns{display:flex;gap:8px;margin-top:10px}
+  .card .cbtns .btn{flex:1;text-align:center}
+  .card .xclose{position:absolute;top:8px;right:10px;border:0;background:none;font-size:16px;color:var(--sub);cursor:pointer;line-height:1}
+  .ph{padding:12px 16px;font-weight:700;font-size:14px;display:flex;align-items:center;gap:8px;border-bottom:1px solid var(--line)}
+  .ph .dot{width:8px;height:8px;border-radius:50%;background:var(--accent)}
+  .ph .cnt{font-weight:400;color:var(--sub);font-size:12px}
+  .list{overflow-y:auto;padding:6px 0}
+  .row{padding:11px 16px;border-bottom:1px solid var(--line);display:flex;gap:10px;align-items:center}
+  .row.sent{opacity:.45}
+.row.closed{opacity:.55}
+.row .st.closed{color:#8a8580}
+  .row .info{flex:1;min-width:0}
+  .row .nm{font-size:14px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .row .ad{font-size:12px;color:var(--sub);margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .row .tags{font-size:11px;color:var(--warn);margin-top:3px}
+  .row .st{font-size:11px;color:var(--ok);white-space:nowrap}
+  .empty{padding:30px 16px;text-align:center;color:var(--sub);font-size:13px}
+  .toast{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:30;background:rgba(43,38,33,.9);color:#fff;padding:12px 20px;border-radius:10px;font-size:14px;display:none;max-width:80%;text-align:center}
+  a.plain{color:var(--sub);font-size:12px;text-decoration:none}
+</style>
+</head>
+<body>
+<div id="map"></div>
+
+<div class="top">
+  <span class="brand">找店</span><span class="spacer"></span>
+  <a class="plain" id="btnHome" href="/" title="回找店首页">首页</a>
+  <button class="btn" id="btnLoc">定位</button>
+  <button class="btn" id="btnAll">一键全送</button>
+  <button class="btn pri" id="btnScan">扫周边</button>
+</div>
+<div class="searchbar">
+  <input id="kw" placeholder="精准查：店名或业态，如 奶茶、药店">
+  <button class="btn pri" id="btnSearch">查</button>
+</div>
+<div class="scanbar">
+  <span class="radlab">半径</span>
+  <span class="seg" id="radSeg">
+    <button type="button" data-r="1000">1km</button>
+    <button type="button" data-r="3000" class="on">3km</button>
+    <button type="button" data-r="5000">5km</button>
+  </span>
+  <span class="spacer"></span>
+  <button class="btn pri" id="btnScanHere" type="button">扫这里</button>
+</div>
+<button class="locbtn" id="btnHere" title="回到当前位置" aria-label="回到当前位置">
+  <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="4"/><circle cx="12" cy="12" r="9"/><path d="M12 1v3M12 20v3M1 12h3M20 12h3"/></svg>
+</button>
+<button class="locbtn" id="btnZoomIn" title="放大" aria-label="放大">
+  <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 5v14M5 12h14"/></svg>
+</button>
+<button class="locbtn" id="btnZoomOut" title="缩小" aria-label="缩小">
+  <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 12h14"/></svg>
+</button>
+<div class="hint" id="hint">点「定位」→「扫周边」；或拖地图到想扫的地方，点「扫这里」</div>
+
+<button class="pill hide" id="pill" type="button">周边店铺 ▾</button>
+
+<div class="panel hide" id="panel">
+  <div class="ph"><span class="dot"></span><span id="ptitle">周边店铺</span><span class="spacer"></span><span class="cnt" id="pcnt"></span><button class="x" id="panelClose" type="button">收起 ▾</button></div>
+  <div class="list" id="list"><div class="empty">还没有店铺，点「扫周边」</div></div>
+</div>
+
+<div class="card" id="infoCard">
+  <button class="xclose" id="icClose" type="button">✕</button>
+  <div class="cname" id="icName"></div>
+  <div class="cad" id="icAddr"></div>
+  <div class="crow" id="icMeta"></div>
+  <div class="cdetail" id="icDetail"></div>
+  <div class="cbtns">
+    <button class="btn pri" id="icSend" type="button">送记路</button>
+    <button class="btn" id="icDetailBtn" type="button">详情</button>
+    <a class="btn" id="icGoJilu" style="display:none" target="_blank" rel="noopener" href="YOUR_JILU_URL">去记店 ›</a>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script src="/cloud-sdk.js"></script>
+<script>
+var $=function(id){return document.getElementById(id)};
+function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+var _tt;
+function toast(m){var t=$('toast');t.textContent=m;t.style.display='block';clearTimeout(_tt);_tt=setTimeout(function(){t.style.display='none'},1800)}
+
+var API_BASE='';
+var SHARECODE=new URLSearchParams(location.search).get('sharecode')||'';
+try{var _bh=document.getElementById('btnHome');if(_bh)_bh.href='/'+(SHARECODE?'?sharecode='+encodeURIComponent(SHARECODE):'');}catch(e){}
+function api(path){
+  var u=API_BASE+path;
+  if(SHARECODE)u+=(u.indexOf('?')>=0?'&':'?')+'sharecode='+encodeURIComponent(SHARECODE);
+  return u;
+}
+
+var PEOPLE_URL=location.origin;
+var CLOUD=null,CLOUD_OK=false,SENT={},CLOSED={},ROWS=[],MY={lat:null,lng:null};
+var map=null,shopLayer=null,shopLabel=null,meLayer=null,myHeading=null;
+
+function initCloud(){
+  try{
+    CLOUD=WorkBuddyCloud.createWorkBuddyCloud({
+      endpoint:PEOPLE_URL,
+      oauthRelayBaseUrl:'https://www.workbuddy.cn/v2/as/genie-baas/oauth',
+      publishableKey:'YOUR_PUBLISHABLE_KEY'
+    });
+    CLOUD_OK=true;
+  }catch(e){CLOUD_OK=false}
+}
+function loadSent(){
+  if(!CLOUD_OK)return;
+  Promise.resolve(CLOUD.database.from('store_pipeline').select('store_name').limit(2000)).then(function(res){
+    (res.data||[]).forEach(function(r){SENT[r.store_name]=1});
+    render();
+  }).catch(function(){});
+  Promise.resolve(CLOUD.database.from('store_closed').select('store_name').limit(2000)).then(function(res){
+    (res.data||[]).forEach(function(r){CLOSED[r.store_name]=1});
+    render();
+  }).catch(function(){});
+}
+function pushOne(r){
+  var rec={store_name:r.name,address:r.address||'',phone:r.phone||'',cat:r.cat||'',
+    lng:String(r.lng||''),lat:String(r.lat||''),status:'想谈',from_tool:'找店',
+    updated_at:new Date().toISOString()};
+  return Promise.resolve(CLOUD.database.from('store_pipeline').upsert(rec,{onConflict:'store_name'})).then(function(res){
+    if(res&&res.error)return false;
+    SENT[r.name]=1;return true;
+  }).catch(function(){return false});
+}
+function sendStore(i){
+  var r=ROWS[i];if(!r)return;
+  if(SENT[r.name]){toast('这家已经送过了');return}
+  if(!CLOUD_OK){toast('云端没连上');return}
+  toast('正在送…');
+  pushOne(r).then(function(ok){render();if($('infoCard')&&$('infoCard').classList.contains('show'))fillCard();toast(ok?'已送去记录':'送失败，重试一次')});
+}
+function sendAll(){
+  if(!CLOUD_OK){toast('云端没连上');return}
+  var todo=ROWS.filter(function(r){return !SENT[r.name]});
+  if(!todo.length){toast('都送过了');return}
+  toast('正在送 '+todo.length+' 家…');
+  var done=0;
+  Promise.all(todo.map(function(r){
+    return pushOne(r).then(function(ok){if(ok)done++});
+  })).then(function(){render();toast('已送 '+done+' 家')});
+}
+
+var SEL=-1, SIG={};
+function syncPill(){
+  var p=$('pill'); if(!p)return;
+  var open=$('panel') && !$('panel').classList.contains('hide');
+  var cardShown=$('infoCard') && $('infoCard').classList.contains('show');
+  if(!ROWS.length || open || cardShown){p.classList.add('hide')}
+  else{p.textContent='周边 '+ROWS.length+' 家 ▾';p.classList.remove('hide')}
+}
+function openPanel(){ if($('panel'))$('panel').classList.remove('hide'); syncPill(); }
+function closePanel(){ if($('panel'))$('panel').classList.add('hide'); syncPill(); }
+function sigText(s){
+  if(!s)return '抖音/团购：点「详情」查询';
+  if(s.loading)return '抖音/团购：查询中…';
+  if(!s.ok)return '抖音/团购：查询失败';
+  if(s.degraded)return '抖音/团购：未核（信号源暂时取不到）';
+  return '抖音：'+(s.dy?'有':'无')+' · 团购：'+(s.group?'有':'无')+' · 美团点评：'+(s.mt?'有':'无');
+}
+function fillSigLine(name){
+  var el=document.getElementById('icSig');
+  if(!el||SEL<0||!ROWS[SEL]||ROWS[SEL].name!==name)return;
+  el.textContent=sigText(SIG[name]);
+}
+function loadSig(name){
+  if(!name)return;
+  if(SIG[name]&&!SIG[name].error)return;
+  SIG[name]={loading:true};fillSigLine(name);
+  Promise.resolve(fetch(api('/api/signal?name='+encodeURIComponent(name))).then(function(r){return r.json()})).then(function(d){
+    SIG[name]=d||{ok:false};fillSigLine(name);
+  }).catch(function(){SIG[name]={ok:false};fillSigLine(name)});
+}
+function fillCard(){
+  var r=ROWS[SEL]; if(!r)return;
+  var sent=!!SENT[r.name];
+  var closed=!!CLOSED[r.name];
+  $('icName').textContent=r.name||'';
+  $('icAddr').textContent=r.address||'暂无地址';
+  $('icMeta').textContent='类别：'+(r.cat||'未分类')+' · 距离：'+(r.dist!=null?(Math.round(r.dist)+'m'):'—')+' · '+(sent?'已送记路':'未送')+(closed?' · 已关门':'');
+  $('icDetail').innerHTML='<div>地址：'+esc(r.address||'暂无')+'</div>'+'<div>电话：'+esc(r.phone||'无')+'</div>'+'<div>类别：'+esc(r.cat||'未分类')+'</div>'+'<div>距离：'+(r.dist!=null?(Math.round(r.dist)+'m'):'—')+'</div>'+'<div>状态：'+(sent?'已送记路':'未送')+'</div>'+(closed?'<div>标记：已关门</div>':'')+'<div id="icSig">'+esc(sigText(SIG[r.name]))+'</div>';
+  $('icSend').textContent=sent?'已送':'送记路';
+  $('icSend').disabled=sent;
+  $('icSend').style.opacity=sent?'.5':'1';
+  if($('icGoJilu'))$('icGoJilu').style.display=sent?'':'none';
+}
+function selectStore(i){
+  var r=ROWS[i]; if(!r)return;
+  SEL=i;
+  fillCard();
+  $('infoCard').classList.add('show');
+  $('icDetail').classList.remove('show');
+  $('icDetailBtn').textContent='详情';
+  syncPill();
+}
+function hideCard(){ if($('infoCard'))$('infoCard').classList.remove('show'); SEL=-1; syncPill(); }
+
+function dot(color,r){return 'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(
+  '<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32"><circle cx="16" cy="16" r="'+r+'" fill="'+color+'" stroke="#fff" stroke-width="3"/></svg>')}
+// 我的位置：蓝点+朝北箭头，随手机方向转（仅本地，不上云、别人看不到）
+function meIcon(deg){return 'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(
+  '<svg xmlns="http://www.w3.org/2000/svg" width="44" height="44" viewBox="0 0 44 44">'+
+  '<circle cx="22" cy="22" r="12" fill="#2b7fd4" fill-opacity=".18"/>'+
+  '<circle cx="22" cy="22" r="6" fill="#2b7fd4" stroke="#fff" stroke-width="2.5"/>'+
+  '<path d="M22 2 L27 15 L22 12 L17 15 Z" fill="#2b7fd4" stroke="#fff" stroke-width="1.2" transform="rotate('+(deg||0)+' 22 22)"/>'+
+  '</svg>')}
+// TMap 的 MultiMarker geometry 不支持 rotation：方向只能改图标 src。
+// 所以缓存上次画过的 heading / 位置，只有真的变了才重建图标/挪点；静止时 0 次 setStyles。
+var _lastHeading=null, _lastPosKey='';
+function drawMe(){
+  if(!map)return;
+  var c=mapCenter();
+  if(!c||c.lat==null||c.lng==null){ if(MY.lat==null)return; c={lat:MY.lat,lng:MY.lng}; }
+  var pos=new TMap.LatLng(c.lat,c.lng);
+  var h=(myHeading==null?0:+myHeading);
+  var pk=c.lat.toFixed(6)+','+c.lng.toFixed(6);
+  var posChanged=(pk!==_lastPosKey);
+  if(!meLayer){
+    var st0=new TMap.MarkerStyle({width:44,height:44,src:meIcon(h),anchor:{x:22,y:22}});
+    meLayer=new TMap.MultiMarker({map:map,zIndex:100,styles:{me:st0},
+      geometries:[{id:'me',styleId:'me',position:pos}]});
+    _lastHeading=h; _lastPosKey=pk; return;
+  }
+  var hd=(_lastHeading==null)?999:Math.abs(((h-_lastHeading+540)%360)-180);
+  if(hd>=1.5){
+    _lastHeading=h;
+    try{
+      var st=new TMap.MarkerStyle({width:44,height:44,src:meIcon(h),anchor:{x:22,y:22}});
+      meLayer.setStyles({me:st});
+    }catch(e){}
+  }
+  if(posChanged){
+    _lastPosKey=pk;
+    try{ meLayer.updateGeometries([{id:'me',styleId:'me',position:pos}]); }catch(e){}
+  }
+}
+function initMap(lat,lng){
+  if(typeof TMap==='undefined'){$('hint').textContent='地图未配置，先用列表找店';return}
+  if(!map){
+    // 街道底图 + 3D 建筑 + 路名（label）；不含 point，底图 POI 文字仍隐藏
+    // 只画店铺点，不画「我的位置」。features: base=道路底图, building3d=立体建筑, point=POI图标
+    map=new TMap.Map($('map'),{
+      center:new TMap.LatLng(lat,lng),zoom:16,viewMode:'3D',pitch:45,rotation:0,
+      baseMap:{type:'vector',features:['base','building3d','label']}
+    });
+  }else{
+    map.setCenter(new TMap.LatLng(lat,lng));
+  }
+  drawMe();
+  if(map && !map._meFollowBound){
+    map._meFollowBound=true;
+    try{
+      map.on('drag',scheduleMeDraw);
+      map.on('dragend',scheduleMeDraw);
+      map.on('center_changed',scheduleMeDraw);
+      map.on('bounds_changed',scheduleMeDraw);
+      map.on('idle',scheduleMeDraw);
+    }catch(e){}
+  }
+  $('hint').textContent='蓝点在视野中心，拖动地图蓝点跟着走（箭头指方向） · 点店铺看信息→送记路/详情 · 灰点=已送';
+}
+function drawMarkers(){
+  if(!map)return;
+  if(shopLayer)shopLayer.setMap(null);
+  if(shopLabel)shopLabel.setMap(null);
+  var geos=[],labels=[];
+  ROWS.forEach(function(r,i){
+    if(r.lat==null||r.lng==null)return;
+    var p=new TMap.LatLng(parseFloat(r.lat),parseFloat(r.lng));
+    var sent=!!SENT[r.name];
+    var closed=!!CLOSED[r.name];
+    geos.push({id:'s'+i,styleId:closed?'closed':(sent?'sent':'shop'),position:p,properties:{i:i}});
+    var nm=String(r.name||'');
+    var tier=nm.length<=10?'s':(nm.length<=18?'m':'l');
+    // rank 越大越优先：越近的店名越容易被保留，挤在一起的远店自动让位
+    var dist=parseFloat(r.dist||9e9);
+    var rank=Math.max(1,Math.round(1000-dist));
+    labels.push({id:'l'+i,styleId:(closed?'dclosed':(sent?'dsent':'d'))+tier,position:p,content:nm,
+      rank:rank,properties:{i:i}});
+  });
+  shopLayer=new TMap.MultiMarker({map:map,styles:{
+    shop:new TMap.MarkerStyle({width:18,height:18,src:dot('#b5673c',8),anchor:{x:9,y:9}}),
+    sent:new TMap.MarkerStyle({width:14,height:14,src:dot('#9a948d',6),anchor:{x:7,y:7}}),
+    closed:new TMap.MarkerStyle({width:14,height:14,src:dot('#8a8580',6),anchor:{x:7,y:7}})
+  },geometries:geos});
+  shopLayer.on('click',function(evt){selectStore(evt.geometry.properties.i)});
+  function labelStyle(color,size){return new TMap.LabelStyle({color:color,size:size,
+    offset:{x:12,y:-9},angle:0,alignment:'left',verticalAlignment:'middle',
+    strokeColor:'#ffffff',strokeWidth:3})}
+  shopLabel=new TMap.MultiLabel({map:map,
+    collisionOptions:{sameSource:true,vectorBaseMapSource:true},
+    styles:{
+      ds:   labelStyle('#2b2621',13), dm:   labelStyle('#2b2621',12), dl:   labelStyle('#2b2621',11),
+      dsents:labelStyle('#9a948d',12), dsentm:labelStyle('#9a948d',11), dsentl:labelStyle('#9a948d',10),
+      dcloseds:labelStyle('#8a8580',12), dclosedm:labelStyle('#8a8580',11), dclosedl:labelStyle('#8a8580',10)
+    },geometries:labels});
+  shopLabel.on('click',function(evt){selectStore(evt.geometry.properties.i)});
+}
+function render(){
+  $('pcnt').textContent=ROWS.length?('共 '+ROWS.length+' 家'):'';
+  if(!ROWS.length){$('list').innerHTML='<div class="empty">还没有店铺，点「扫周边」</div>';drawMarkers();return}
+  $('list').innerHTML=ROWS.map(function(r,i){
+    var sent=!!SENT[r.name];
+    var closed=!!CLOSED[r.name];
+    return '<div class="row'+(sent?' sent':'')+(closed?' closed':'')+'" data-i="'+i+'">'+
+      '<div class="info"><div class="nm">'+esc(r.name)+'</div>'+
+      '<div class="ad">'+esc(r.address)+(r.dist?(' · '+Math.round(r.dist)+'m'):'')+'</div>'+
+      '<div class="tags">'+esc(r.cat||'')+'</div></div>'+
+      (sent?'<span class="st">已送</span>':'')+(closed?'<span class="st closed">已关门</span>':'')+'</div>';
+  }).join('');
+  drawMarkers();
+  syncPill();
+}
+
+// 定位失败时的兜底：手填地址（或店名），走 /api/geocode 拿坐标，不依赖浏览器定位
+function locateByAddress(cb){
+  var addr=prompt('定位不了，直接输入你在的街道或店名（如：香港中路、五四广场）：','');
+  if(!addr){toast('没定位也没填地址，暂时没法扫周边');return}
+  toast('正在定位…');
+  Promise.resolve(fetch(api('/api/geocode?addr='+encodeURIComponent(addr))).then(function(r){return r.json()})).then(function(d){
+    if(!d||!d.ok){toast(d&&d.error?d.error:'没找到这个地址，换个说法试试');return}
+    MY.lat=parseFloat(d.lat);MY.lng=parseFloat(d.lng);
+    initMap(MY.lat,MY.lng);
+    $('hint').textContent='已定位到：'+addr+' · 点「扫周边」找店';
+    if(cb)cb();
+  }).catch(function(){toast('地址解析失败')});
+}
+// 浏览器GPS是WGS84，腾讯地图是GCJ-02，国内差几百米。GPS坐标必须先转，手填地址(腾讯geocode)不用转。
+function wgs84ToGcj02(lat,lng){
+  function out(cLat,cLng){return !(cLng>73.66&&cLng<135.05&&cLat>3.86&&cLat<53.55)}
+  function tLat(x,y){var r=-100+2*x+3*y+.2*y*y+.1*x*y+.2*Math.sqrt(Math.abs(x));
+    r+=(20*Math.sin(6*x*Math.PI)+20*Math.sin(2*x*Math.PI))*2/3;
+    r+=(20*Math.sin(y*Math.PI)+40*Math.sin(y/3*Math.PI))*2/3;
+    r+=(160*Math.sin(y/12*Math.PI)+320*Math.sin(y*Math.PI/30))*2/3;return r}
+  function tLng(x,y){var r=300+x+2*y+.1*x*x+.1*x*y+.1*Math.sqrt(Math.abs(x));
+    r+=(20*Math.sin(6*x*Math.PI)+20*Math.sin(2*x*Math.PI))*2/3;
+    r+=(20*Math.sin(x*Math.PI)+40*Math.sin(x/3*Math.PI))*2/3;
+    r+=(150*Math.sin(x/12*Math.PI)+300*Math.sin(x/30*Math.PI))*2/3;return r}
+  if(out(lat,lng))return {lat:lat,lng:lng};
+  var a=6378245.0,ee=.00669342162296594323;
+  var dLat=tLat(lng-105,lat-35),dLng=tLng(lng-105,lat-35);
+  var rad=lat/180*Math.PI,magic=Math.sin(rad);magic=1-ee*magic*magic;
+  var sq=Math.sqrt(magic);
+  dLat=dLat*180/((a*(1-ee))/(magic*sq)*Math.PI);
+  dLng=dLng*180/(a/sq*Math.cos(rad)*Math.PI);
+  return {lat:lat+dLat,lng:lng+dLng};
+}
+var _dirStarted=false, _hasCompass=false, _drawTimer=null, _lastDirAt=0, _dirAsked=false;
+function compassHeading(a,b,g){
+  var d2r=Math.PI/180, x=(b||0)*d2r, y=(g||0)*d2r, z=(a||0)*d2r;
+  var cX=Math.cos(x), cY=Math.cos(y), cZ=Math.cos(z), sX=Math.sin(x), sY=Math.sin(y), sZ=Math.sin(z);
+  var Vx=-cZ*sY-sZ*sX*cY, Vy=-sZ*sY+cZ*sX*cY;
+  var h=Math.atan2(Vx,Vy)*180/Math.PI;
+  return (h+360)%360;
+}
+function smoothHeading(target){
+  if(myHeading==null){myHeading=target;return}
+  var d=((target-myHeading+540)%360)-180;
+  myHeading=(myHeading+d*0.28+360)%360;
+}
+function scheduleMeDraw(){
+  if(_drawTimer)return;
+  _drawTimer=setTimeout(function(){_drawTimer=null;drawMe()},80);
+}
+function onDir(e,absEvt){
+  var d=null;
+  if(e.webkitCompassHeading!=null&&!isNaN(e.webkitCompassHeading))d=e.webkitCompassHeading;
+  else if(absEvt===true||e.absolute===true){
+    if(e.alpha!=null)d=compassHeading(e.alpha,e.beta,e.gamma);
+  }else if(e.alpha!=null){
+    d=(360-e.alpha)%360;
+  }
+  if(d==null||isNaN(d))return;
+  var now=Date.now();
+  if(now-_lastDirAt<40)return;
+  _lastDirAt=now;
+  _hasCompass=true;
+  smoothHeading(d);
+  if(_lastHeading!=null){
+    var __dh=Math.abs(((myHeading-_lastHeading+540)%360)-180);
+    if(__dh<1.2)return; // 传感器抖动不重绘
+  }
+  scheduleMeDraw();
+}
+function startDirListeners(){
+  if(_dirStarted||!window.DeviceOrientationEvent)return;
+  _dirStarted=true;
+  var absSupported=('ondeviceorientationabsolute' in window);
+  if(absSupported){
+    window.addEventListener('deviceorientationabsolute',function(e){
+      if(e&&e.alpha!=null){_absSeen=true;onDir(e,true)}
+    });
+  }
+  window.addEventListener('deviceorientation',function(e){
+    if(e&&e.webkitCompassHeading!=null&&!isNaN(e.webkitCompassHeading)){onDir(e,false);return} // iOS
+    if(absSupported&&_absSeen)return; // 安卓有绝对方位时忽略相对事件
+    if(e&&e.alpha!=null)onDir(e,e.absolute===true);
+  });
+}
+var _absSeen=false, _dirPermPending=false, _dirHintShown=false;
+function askDirPermission(){
+  if(typeof DeviceOrientationEvent==='undefined')return;
+  if(typeof DeviceOrientationEvent.requestPermission!=='function'){startDirListeners();return}
+  if(_dirStarted||_dirPermPending)return;
+  _dirPermPending=true; // iOS 13+：requestPermission 只能在用户手势里调
+  var pr;
+  try{ pr=DeviceOrientationEvent.requestPermission(); }catch(e){ _dirPermPending=false; return; }
+  Promise.resolve(pr).then(function(s0){
+    _dirPermPending=false;
+    if(s0==='granted'){ startDirListeners(); }
+    else if(!_dirHintShown){
+      _dirHintShown=true;
+      if(typeof toast==='function')toast('方向未授权：设置 > Safari > 动作与方向访问 打开后刷新');
+    }
+  }).catch(function(){
+    _dirPermPending=false;
+    if(!_dirHintShown){
+      _dirHintShown=true;
+      if(typeof toast==='function')toast('方向需要允许：请再点一下屏幕');
+    }
+  });
+}
+function watchHeading(){
+  if(typeof DeviceOrientationEvent==='undefined')return;
+  if(typeof DeviceOrientationEvent.requestPermission==='function'){
+    // iOS 13+：页面加载时不能自动申请（会被拒且锁死）；等用户点屏幕时再申请
+    var ask=function(){ if(!_dirStarted)askDirPermission(); };
+    window.addEventListener('pointerdown',ask,{passive:true});
+    window.addEventListener('touchstart',ask,{passive:true});
+    window.addEventListener('click',ask,{passive:true});
+    try{ if(!localStorage.getItem('zd_dir_hint')){ localStorage.setItem('zd_dir_hint','1'); if(typeof toast==='function')toast('点一下屏幕，允许「运动与方向」，箭头才会跟着转'); } }catch(e){}
+  }else{
+    startDirListeners();
+  }
+}
+var _watching=false;
+function watchMe(){
+  if(_watching||!navigator.geolocation||!navigator.geolocation.watchPosition)return;
+  _watching=true;
+  navigator.geolocation.watchPosition(function(pos){
+    var g=wgs84ToGcj02(pos.coords.latitude,pos.coords.longitude);
+    MY.lat=g.lat;MY.lng=g.lng;
+    if(!_hasCompass&&pos.coords.heading!=null&&!isNaN(pos.coords.heading))myHeading=pos.coords.heading;
+    drawMe()  // 蓝点=地图中心，不自动回中；这里只刷新箭头方向/位置
+  },function(){},{enableHighAccuracy:true,maximumAge:2000,timeout:10000});
+}
+function locate(cb){
+  if(!navigator.geolocation){locateByAddress(cb);return}
+  navigator.geolocation.getCurrentPosition(function(pos){
+    var g=wgs84ToGcj02(pos.coords.latitude,pos.coords.longitude);
+    MY.lat=g.lat;MY.lng=g.lng;
+    initMap(MY.lat,MY.lng);
+    drawMe();watchMe();watchHeading();
+    Promise.resolve(fetch(api('/api/locate?lat='+MY.lat+'&lng='+MY.lng)).then(function(r){return r.json()})).then(function(d){
+      if(d&&d.ok&&(d.formatted||d.street))$('hint').textContent=(typeof TMap==='undefined'?'':$('hint').textContent+' · ')+'我在：'+(d.street||d.formatted);
+    }).catch(function(){});
+    if(cb)cb();
+  },function(){toast('定位失败，弹窗手填地址也能用');locateByAddress(cb)},{enableHighAccuracy:true,timeout:10000});
+}
+var RADIUS=3000;
+function mapCenter(){
+  if(!map)return null;
+  try{
+    var c=map.getCenter();
+    var la=(c&&typeof c.getLat==='function')?c.getLat():(c?c.lat:null);
+    var ln=(c&&typeof c.getLng==='function')?c.getLng():(c?c.lng:null);
+    if(la==null||ln==null||isNaN(la)||isNaN(ln))return null;
+    return {lat:la,lng:ln};
+  }catch(e){return null}
+}
+function scanHere(){
+  var c=mapCenter();
+  if(!c){toast('地图还没准备好');return}
+  scan('', c.lat, c.lng, RADIUS);
+}
+function scan(kw, cLat, cLng, radius){
+  if(cLat==null||cLng==null){
+    var cc=mapCenter();
+    if(cc){cLat=cc.lat;cLng=cc.lng;}
+    else if(MY.lat!=null){cLat=MY.lat;cLng=MY.lng;}
+    else{locate(function(){scan(kw)});return}
+  }
+  var rad=radius||RADIUS;
+  var url=api('/api/nearby?lat='+cLat+'&lng='+cLng+'&radius='+rad+(kw?('&kw='+encodeURIComponent(kw)):''));
+  toast('正在找店…');
+  Promise.resolve(fetch(url).then(function(r){return r.json()})).then(function(d){
+    if(!d.ok){toast(d.error||'没找到');return}
+    ROWS=d.rows||[];$('ptitle').textContent=kw?('「'+kw+'」结果'):'周边店铺';
+    render();
+    if(!ROWS.length)toast('周边没找到门店，换个位置或关键词');
+  }).catch(function(){toast('请求失败，检查后端地址')});
+}
+
+$('btnLoc').onclick=function(){locate()};
+function goHere(){if(!map||MY.lat==null){toast('正在定位…');locate(function(){goHere()});return}map.setCenter(new TMap.LatLng(MY.lat,MY.lng));map.setRotation(0)}
+$('btnHere').onclick=goHere;
+$('btnZoomIn').onclick=function(){if(!map)return;map.setZoom(Math.min(20,(map.getZoom()||16)+1))};
+$('btnZoomOut').onclick=function(){if(!map)return;map.setZoom(Math.max(12,(map.getZoom()||16)-1))};
+$('btnScan').onclick=function(){scan('')};
+$('btnScanHere').onclick=scanHere;
+document.querySelectorAll('#radSeg button').forEach(function(b){
+  b.onclick=function(){RADIUS=parseInt(b.getAttribute('data-r'),10)||3000;
+    document.querySelectorAll('#radSeg button').forEach(function(x){x.classList.toggle('on',x===b)});};
+});
+$('btnAll').onclick=function(){sendAll()};
+$('btnSearch').onclick=function(){scan($('kw').value.trim())};
+$('kw').addEventListener('keydown',function(e){if(e.key==='Enter')scan(this.value.trim())});
+$('pill').onclick=openPanel;
+$('panelClose').onclick=closePanel;
+$('icClose').onclick=hideCard;
+$('icSend').onclick=function(){ if(SEL>=0)sendStore(SEL); };
+$('icDetailBtn').onclick=function(){var d=$('icDetail');d.classList.toggle('show');$('icDetailBtn').textContent=d.classList.contains('show')?'收起详情':'详情';if(d.classList.contains('show')&&SEL>=0)loadSig(ROWS[SEL].name);};
+document.addEventListener('click',function(e){
+  var el=e.target.closest('#list .row[data-i]');if(!el)return;
+  selectStore(parseInt(el.getAttribute('data-i'),10));
+});
+
+initCloud();loadSent();locate(function(){scan('')});
+</script>
+</body>
+</html>

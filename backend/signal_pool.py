@@ -18,7 +18,7 @@ except Exception:
     bd = None
 
 
-def analyze(name, street="", city="青岛", gap=0, parallel=True):
+def analyze(name, street="", city="青岛", gap=0, parallel=True, strict=False):
     sources = []
     if ts:
         sources.append(("头条", ts.analyze))
@@ -33,7 +33,10 @@ def analyze(name, street="", city="青岛", gap=0, parallel=True):
     def run(item):
         tag, fn = item
         try:
-            r = fn(name, street, city, gap=gap)
+            if tag == "头条":
+                r = fn(name, street, city, gap=gap, strict=strict)
+            else:
+                r = fn(name, street, city, gap=gap)
             r["_tag"] = tag
             return r
         except Exception:
