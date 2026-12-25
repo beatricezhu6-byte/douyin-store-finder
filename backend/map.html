@@ -116,6 +116,7 @@
   <div class="cbtns">
     <button class="btn pri" id="icSend" type="button">送记路</button>
     <button class="btn" id="icDetailBtn" type="button">详情</button>
+    <a class="btn" id="icGoJiluCard" style="background:var(--accent);color:#fff;border-color:var(--accent);text-decoration:none" target="_blank" rel="noopener" href="YOUR_JILU_URL">去记店 ›</a>
   </div>
 </div>
 <a class="btn" id="icGoJilu" style="position:absolute;right:12px;bottom:16px;z-index:11;background:var(--accent);color:#fff;border-color:var(--accent);text-decoration:none" target="_blank" rel="noopener" href="YOUR_JILU_URL">去记店 ›</a>
@@ -196,6 +197,7 @@ function syncPill(){
   var cardShown=$('infoCard') && $('infoCard').classList.contains('show');
   if(!ROWS.length || open || cardShown){p.classList.add('hide')}
   else{p.textContent='周边 '+ROWS.length+' 家 ▾';p.classList.remove('hide')}
+  var go=$('icGoJilu'); if(go)go.style.display=(cardShown||open)?'none':'';
 }
 function openPanel(){ if($('panel'))$('panel').classList.remove('hide'); syncPill(); }
 function closePanel(){ if($('panel'))$('panel').classList.add('hide'); syncPill(); }
