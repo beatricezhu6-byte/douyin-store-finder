@@ -1269,10 +1269,12 @@ function navFromHere(name, pos, app){
   var uni = universalNav(app, pos, name, null);
   var scheme = appScheme(app, pos, name);
   var ua=navigator.userAgent.toLowerCase();
+  var web='https://uri.amap.com/search?keyword='+encodeURIComponent(((name||'')+' '+(window.__navAddr||'')).trim());
+  if(!/android|iphone|ipad|ipod/.test(ua)){ location.href=web; return; }
   var first = /android/.test(ua) ? intentUrl(app, pos, name) : scheme;   // 安卓优先 intent://，iOS 优先 scheme
   try{ location.href = first || uni; }catch(e){}
   setTimeout(function(){
-    if(!document.hidden){ try{ location.href = /android/.test(ua) ? scheme : uni; }catch(e){} }
+    if(!document.hidden){ try{ location.href = web; }catch(e){} }
   }, 1200);
 }
 // 安卓最稳的“直接拉起 App”：intent:// + package

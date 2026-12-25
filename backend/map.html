@@ -455,16 +455,10 @@ function askDirPermission(){
   Promise.resolve(pr).then(function(s0){
     _dirPermPending=false;
     if(s0==='granted'){ startDirListeners(); }
-    else if(!_dirHintShown){
-      _dirHintShown=true;
-      if(typeof toast==='function')toast('方向未授权：设置 > Safari > 动作与方向访问 打开后刷新');
-    }
+    else { _dirHintShown=true; }
   }).catch(function(){
     _dirPermPending=false;
-    if(!_dirHintShown){
-      _dirHintShown=true;
-      if(typeof toast==='function')toast('方向需要允许：请再点一下屏幕');
-    }
+    _dirHintShown=true;
   });
 }
 function watchHeading(){
@@ -475,7 +469,6 @@ function watchHeading(){
     window.addEventListener('pointerdown',ask,{passive:true});
     window.addEventListener('touchstart',ask,{passive:true});
     window.addEventListener('click',ask,{passive:true});
-    try{ if(!localStorage.getItem('zd_dir_hint')){ localStorage.setItem('zd_dir_hint','1'); if(typeof toast==='function')toast('点一下屏幕，允许「运动与方向」，箭头才会跟着转'); } }catch(e){}
   }else{
     startDirListeners();
   }
