@@ -116,9 +116,9 @@
   <div class="cbtns">
     <button class="btn pri" id="icSend" type="button">送记路</button>
     <button class="btn" id="icDetailBtn" type="button">详情</button>
-    <a class="btn" id="icGoJilu" style="display:none" target="_blank" rel="noopener" href="YOUR_JILU_URL">去记店 ›</a>
   </div>
 </div>
+<a class="btn" id="icGoJilu" style="position:absolute;right:12px;bottom:16px;z-index:11;background:var(--accent);color:#fff;border-color:var(--accent);text-decoration:none" target="_blank" rel="noopener" href="YOUR_JILU_URL">去记店 ›</a>
 <div class="toast" id="toast"></div>
 
 <script src="/cloud-sdk.js"></script>
@@ -230,7 +230,6 @@ function fillCard(){
   $('icSend').textContent=sent?'已送':'送记路';
   $('icSend').disabled=sent;
   $('icSend').style.opacity=sent?'.5':'1';
-  if($('icGoJilu'))$('icGoJilu').style.display=sent?'':'none';
 }
 function selectStore(i){
   var r=ROWS[i]; if(!r)return;
